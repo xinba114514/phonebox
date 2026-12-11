@@ -78,6 +78,7 @@
     wrap.append(a, b, tag);
     wrap.addEventListener("click", (e) => {
       e.stopPropagation();
+      if (touchStart && touchStart.moved) return;
       if (S.mode === "duo") setFocus(charId);
       poke(charId);
     });
@@ -454,6 +455,26 @@
     $("#menu-sheet").hidden = true;
     $("#outfit-sheet").hidden = true;
   }
+
+
+  /* 消息层不挡点击，所以用滑动来翻历史 */
+  let touchStart = null;
+  const logBox = () => $("#log");
+  $("#chat").addEventListener("touchstart", (e) => {
+    const t0 = e.touches[0];
+    touchStart = { y: t0.clientY, top: logBox().scrollTop, moved: false };
+  }, { passive: true });
+  $("#chat").addEventListener("touchmove", (e) => {
+    if (!touchStart) return;
+    const dy = e.touches[0].clientY - touchStart.y;
+    if (Math.abs(dy) > 8) {
+      touchStart.moved = true;
+      logBox().scrollTop = touchStart.top - dy;
+    }
+  }, { passive: true });
+  $("#chat").addEventListener("touchend", () => {
+    setTimeout(() => { touchStart = null; }, 120);
+  }, { passive: true });
 
   /* ---------------- 事件 ---------------- */
   document.querySelectorAll(".card").forEach(c => {
