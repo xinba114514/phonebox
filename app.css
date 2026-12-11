@@ -89,7 +89,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);
   overflow-y:auto;padding:8px 16px 10px;
   z-index:5;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #log-inner{display:flex;flex-direction:column;justify-content:flex-end;
-  min-height:100%;gap:8px}
+  min-height:100%;gap:8px;width:100%;box-sizing:border-box}
 #log::-webkit-scrollbar{display:none}
 
 .msg{max-width:78%;padding:10px 14px;border-radius:16px;font-size:15px;line-height:1.62;
