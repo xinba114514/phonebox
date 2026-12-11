@@ -23,7 +23,7 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 
 /* ---------- 照片 ---------- */
 #photo{position:absolute;left:calc(var(--u)*360);top:calc(var(--u)*54);
-  right:calc(var(--u)*40);bottom:calc(var(--u)*150);z-index:1;
+  right:calc(var(--u)*40);bottom:calc(var(--u)*150);z-index:1;overflow:hidden;
   transform:rotate(.55deg);background:#fff;padding:calc(var(--u)*9);
   box-shadow:0 calc(var(--u)*10) calc(var(--u)*26) rgba(60,44,30,.28);
   border-radius:calc(var(--u)*3)}
@@ -33,8 +33,8 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 #photo .bgimg.on{opacity:1}
 
 /* ---------- 立绘 ---------- */
-#actors{position:absolute;left:calc(var(--u)*470);right:calc(var(--u)*90);
-  bottom:calc(var(--u)*120);height:calc(var(--u)*540);z-index:2;
+#actors{position:absolute;left:calc(var(--u)*9);right:calc(var(--u)*9);
+  top:calc(var(--u)*9);bottom:calc(var(--u)*9);z-index:2;
   display:flex;align-items:flex-end;justify-content:center}
 .actor{position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center;
   transition:filter .3s,opacity .3s,transform .4s;cursor:pointer}
@@ -44,6 +44,7 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 #actors.single .actor{width:58%}
 #actors.duo .actor{width:44%}
 #actors.duo .actor.dim{opacity:.5;filter:brightness(.75) saturate(.9)}
+#actors.single .tag{display:none}
 
 /* ---------- 标题 ---------- */
 #head{position:absolute;left:calc(var(--u)*44);top:calc(var(--u)*30);z-index:6;
