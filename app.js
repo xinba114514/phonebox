@@ -16,6 +16,7 @@
   const EMO_LIST = "normal smile happy shy worry sad angry cold tease okfine cute fun scared";
   const VOICE_EMO = { angry: "angry", sad: "sad", worry: "fearful", happy: "happy", smile: "happy" };
   const BGS = ["room", "bar", "rain", "bedroom", "piano", "night"];
+  const ASSET_V = "v3";   // 换版本号可强制手机重新下载资源
 
   const $ = (s) => document.querySelector(s);
   const el = (tag, cls, text) => {
@@ -51,7 +52,7 @@
     const o = outfitOf(charId);
     if (!o) return "";
     const file = (o.faces || {})[emo] || (o.faces || {}).normal || Object.values(o.faces || {})[0];
-    return file ? "assets/" + o.prefix + file + ".webp" : "";
+    return file ? "assets/" + o.prefix + file + ".webp?" + ASSET_V : "";
   }
 
   /* ---------------- 背景 ---------------- */
@@ -60,7 +61,7 @@
     const box = $("#bgs");
     const old = box.querySelector(".bg.on");
     const layer = el("div", "bg");
-    layer.style.backgroundImage = "url(assets/bg/" + name + ".webp)";
+    layer.style.backgroundImage = "url(assets/bg/" + name + ".webp?" + ASSET_V + ")";
     box.appendChild(layer);
     requestAnimationFrame(() => layer.classList.add("on"));
     if (old) { old.classList.remove("on"); setTimeout(() => old.remove(), 1000); }
@@ -369,7 +370,7 @@
   function preloadFaces(charId) {
     const o = outfitOf(charId);
     if (!o) return;
-    Object.values(o.faces || {}).forEach(f => { const i = new Image(); i.src = "assets/" + o.prefix + f + ".webp"; });
+    Object.values(o.faces || {}).forEach(f => { const i = new Image(); i.src = "assets/" + o.prefix + f + ".webp?" + ASSET_V; });
   }
 
   function enter(mode) {
