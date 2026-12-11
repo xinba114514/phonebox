@@ -117,8 +117,8 @@
   }
   function moodText() {
     if (S.aff >= 85) return "安心";
-    if (S.aff >= 70) return "平静";
-    if (S.aff >= 62) return "有点远";
+    if (S.aff >= 68) return "平静";
+    if (S.aff >= 60) return "有点远";
     return "冷淡";
   }
 
