@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#05070b">
+<meta name="theme-color" content="#0a0c10">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
 <title>空盒子</title>
@@ -13,7 +13,6 @@
 </head>
 <body>
 
-<!-- 竖屏提示 -->
 <div id="rotate">
   <div class="rot-icon">▭</div>
   <div class="rot-title">请横过来玩</div>
@@ -24,50 +23,40 @@
 <div id="app">
   <div id="stage16">
 
-    <!-- 背景 -->
-    <div id="bgs"></div>
-    <div class="vignette"></div>
+    <div id="paper"></div>
 
-    <!-- 立绘 -->
+    <div id="photo">
+      <div class="bgimg"></div>
+      <div class="bgimg"></div>
+    </div>
+
     <div id="actors"></div>
 
-    <!-- HUD -->
-    <div id="hud">
-      <div class="hud-name" id="hud-name">Load</div>
-      <div class="hud-date" id="hud-date">第 1 天</div>
-      <div class="hud-aff"><span class="heart">♥</span><span id="hud-aff-val">69</span></div>
-      <div class="hud-mood" id="hud-mood">安心</div>
-      <div class="hud-loc" id="hud-loc">家</div>
+    <div id="head">今天 · <span id="head-name">左见</span><i class="rule"></i></div>
+
+    <div id="pin"><span class="dot"></span>
+      <div class="meta"><div id="hud-date">第 1 天</div><div id="hud-loc">家</div></div>
     </div>
 
-    <!-- 左侧按钮 -->
-    <div id="side">
-      <button class="sbtn" data-act="map"><i>◎</i>地图</button>
-      <button class="sbtn" data-act="talk"><i>❝</i>说话</button>
-      <button class="sbtn" data-act="touch"><i>✋</i>亲近</button>
-      <button class="sbtn" data-act="menu"><i>⋯</i>更多</button>
+    <div id="affbox"><span class="lb">好感</span>
+      <div id="aff-sq"></div>
+      <div id="hud-mood">安心</div>
     </div>
 
-    <!-- 事件卡 -->
-    <div id="event-card" hidden>
-      <div class="ec-tag">今天</div>
-      <div class="ec-title" id="ec-title"></div>
-      <div class="ec-hint" id="ec-hint"></div>
+    <div id="notes"></div>
+
+    <div id="stickers">
+      <button class="stk" data-act="map">地图</button>
+      <button class="stk" data-act="talk">说话</button>
+      <button class="stk" data-act="touch">亲近</button>
+      <button class="stk" data-act="menu">更多</button>
     </div>
 
-    <!-- 字幕 -->
-    <div id="sub">
-      <div class="sub-name" id="sub-name">Load</div>
-      <div class="sub-text" id="sub-text">……你来了。</div>
+    <div id="inputline">
+      <input id="input" type="text" placeholder="写点什么…" autocomplete="off">
+      <button id="send">写</button>
     </div>
 
-    <!-- 输入 -->
-    <div id="inputrow">
-      <input id="input" type="text" placeholder="想说什么…" autocomplete="off">
-      <button id="send">说</button>
-    </div>
-
-    <!-- 地图 -->
     <div id="map" hidden>
       <div id="map-wrap">
         <img id="map-img" src="assets/map.png" alt="地图">
@@ -75,21 +64,20 @@
       </div>
       <button id="map-close">合上</button>
       <div id="map-info" hidden>
-        <div class="mi-name" id="mi-name">冰雪乐园</div>
+        <div class="mi-name" id="mi-name"></div>
         <div class="mi-sub" id="mi-sub"></div>
-        <button id="mi-go">去这儿</button>
         <div class="mi-hint" id="mi-hint"></div>
+        <button id="mi-go">去这儿</button>
       </div>
     </div>
 
-    <!-- 菜单 -->
     <div id="menu" class="sheet" hidden>
       <button data-act="outfit">换衣服</button>
       <button data-act="voice">语音：<span id="voice-state">关</span></button>
-      <button data-act="autotalk">自主对话：<span id="auto-state">关</span></button>
+      <button data-act="autotalk">自己说话：<span id="auto-state">关</span></button>
       <button data-act="settings">设置</button>
-      <button data-act="reset">重新开始</button>
-      <button data-act="close">收起</button>
+      <button data-act="reset">换一本新的</button>
+      <button data-act="close">收起来</button>
     </div>
 
     <div id="outfit" class="sheet" hidden></div>
@@ -97,26 +85,26 @@
     <div id="settings" class="sheet" hidden>
       <div class="sheet-title">设置</div>
       <label>DeepSeek Key<input id="k-deepseek" type="password" placeholder="sk-..."></label>
-      <label>MiniMax Key（语音用）<input id="k-minimax" type="password" placeholder="可选"></label>
+      <label>MiniMax Key（想听声音才填）<input id="k-minimax" type="password" placeholder="可选"></label>
       <label>音量<input id="vol" type="range" min="0" max="1" step="0.05"></label>
-      <div class="row"><button data-act="save">保存</button><button data-act="close">关闭</button></div>
+      <div class="row"><button data-act="save">保存</button><button data-act="close">收起来</button></div>
     </div>
 
-    <!-- 选人 -->
     <div id="pick">
       <div class="pick-title">空盒子</div>
+      <div class="pick-sub">挑一本，写你们的事</div>
       <div class="pick-cards">
         <button class="pcard" data-mode="load">
           <img src="assets/load/front/normal.webp" alt="">
-          <div><b>只有 Load</b><span>学生会长 · 话少、冷</span></div>
+          <b>Load</b><span>学生会长 · 话少、冷</span>
         </button>
         <button class="pcard" data-mode="zuo">
           <img src="assets/zuo/front/xf_normal.webp" alt="">
-          <div><b>只有 左见</b><span>乐队主唱 · 话多、爱笑</span></div>
+          <b>左见</b><span>乐队主唱 · 话多、爱笑</span>
         </button>
         <button class="pcard" data-mode="duo">
           <div class="pair"><img src="assets/load/front/normal.webp" alt=""><img src="assets/zuo/front/xf_normal.webp" alt=""></div>
-          <div><b>两个人都在</b><span>点谁，就换谁说话</span></div>
+          <b>两个人</b><span>点谁，就换谁说话</span>
         </button>
       </div>
     </div>
