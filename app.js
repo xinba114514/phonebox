@@ -124,13 +124,12 @@
 
   /* ---------------- 背景 / 立绘 ---------------- */
   function setBg(name) {
-    const box = $("#bgs");
-    const old = box.querySelector(".bg.on");
-    const layer = el("div", "bg");
-    layer.style.backgroundImage = "url(assets/loc/" + name + ".webp?v=4)";
-    box.appendChild(layer);
-    requestAnimationFrame(() => layer.classList.add("on"));
-    if (old) { old.classList.remove("on"); setTimeout(() => old.remove(), 900); }
+    const box = $("#photo");
+    const layers = Array.from(box.querySelectorAll(".bgimg"));
+    const cur = layers.find(l => l.classList.contains("on")) || layers[0];
+    const nxt = layers.find(l => l !== cur) || layers[1];
+    nxt.style.backgroundImage = "url(assets/loc/" + name + ".webp?v=5)";
+    requestAnimationFrame(() => { nxt.classList.add("on"); if (cur) cur.classList.remove("on"); });
   }
   function outfitOf(id) {
     const outfits = F[id] || [];
@@ -140,7 +139,7 @@
   function faceSrc(id, emo) {
     const o = outfitOf(id); if (!o) return "";
     const f = (o.faces || {})[emo] || (o.faces || {}).normal || Object.values(o.faces || {})[0];
-    return f ? "assets/" + o.prefix + f + ".webp?v=4" : "";
+    return f ? "assets/" + o.prefix + f + ".webp?v=5" : "";
   }
   function buildActors(list) {
     const box = $("#actors");
@@ -163,7 +162,7 @@
   }
   function preload(id) {
     const o = outfitOf(id); if (!o) return;
-    Object.values(o.faces || {}).forEach(f => { const i = new Image(); i.src = "assets/" + o.prefix + f + ".webp?v=4"; });
+    Object.values(o.faces || {}).forEach(f => { const i = new Image(); i.src = "assets/" + o.prefix + f + ".webp?v=5"; });
   }
   function setFace(id, emo) {
     const st = S.actors[id]; if (!st) return;
@@ -180,17 +179,26 @@
       st.el.classList.toggle("focus", k === id);
       st.el.classList.toggle("dim", k !== id);
     });
-    $("#hud-name").textContent = Object.keys(S.actors).length > 1
-      ? "两个人在 · " + CHAR[id].name : (CHAR[S.mode] ? CHAR[S.mode].name : "");
+    $("#head-name").textContent = Object.keys(S.actors).length > 1
+      ? CHAR[id].name + " 和 " + (id === "load" ? "左见" : "Load")
+      : (CHAR[S.mode] ? CHAR[S.mode].name : "");
   }
 
   function renderHud() {
     const loc = LOCS.find(l => l.id === S.loc) || LOCS[0];
-    $("#hud-aff-val").textContent = S.aff;
-    $("#hud-mood").textContent = moodText();
     $("#hud-date").textContent = "第 " + S.day + " 天";
     $("#hud-loc").textContent = loc.name;
+    $("#hud-mood").textContent = moodText();
+    const sq = $("#aff-sq");
+    sq.innerHTML = "";
+    const on = Math.round(S.aff / 10);
+    for (let i = 0; i < 10; i++) {
+      const c = document.createElement("i");
+      if (i < on) c.className = "on";
+      sq.appendChild(c);
+    }
   }
+
   function addAff(n) { S.aff = Math.max(0, Math.min(100, S.aff + n)); renderHud(); saveState(); }
 
   /* ---------------- 字幕 ---------------- */
@@ -200,15 +208,16 @@
     renderSub();
   }
   function renderSub() {
-    const box = $("#sub");
+    const box = $("#notes");
     box.innerHTML = "";
     const lines = S.subLines.slice(-3);
     lines.forEach((ln, i) => {
       const last = i === lines.length - 1;
-      const name = el("div", "sub-name", ln.who === "me" ? "你" : (CHAR[ln.who] ? CHAR[ln.who].name : ""));
-      const txt = el("div", "sub-text", ln.text);
-      if (!last) { name.style.opacity = ".35"; txt.style.opacity = ".35"; txt.style.fontSize = "calc(var(--u)*15)"; }
-      box.append(name, txt);
+      const note = el("div", "note" + (last ? "" : " dim"));
+      const nm = el("div", "n-name", ln.who === "me" ? "你" : (CHAR[ln.who] ? CHAR[ln.who].name : ""));
+      const tx = el("div", "n-text", ln.text);
+      note.append(nm, tx);
+      box.appendChild(note);
     });
   }
 
@@ -490,7 +499,7 @@
 
   /* ---------------- 事件 ---------------- */
   document.querySelectorAll(".pcard").forEach(c => c.addEventListener("click", () => enter(c.dataset.mode)));
-  $("#side").addEventListener("click", (e) => {
+  $("#stickers").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     const act = b.dataset.act;
     if (act === "map") openMap();
@@ -537,6 +546,8 @@
     setTimeout(() => toast("Key 已保存"), 500);
   })();
 
+  window.onerror = function (m, s, l, c) { document.title = "ERR " + m + " @" + l + ":" + c; };
+  try {
   layout();
   $("#voice-state").textContent = LS.get("box_voice", false) ? "开" : "关";
   $("#auto-state").textContent = LS.get("box_auto", false) ? "开" : "关";
@@ -546,4 +557,5 @@
     enter(q.get("m") || "load");
     if (q.get("map") === "1") setTimeout(openMap, 200);
   }
+  } catch (e) { document.title = "ERR " + e.message; }
 })();
