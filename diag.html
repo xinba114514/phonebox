@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>诊断</title>
+<style>
+body{background:#0b0d12;color:#e8ecf5;font:14px/1.7 -apple-system,"PingFang SC",sans-serif;margin:0;padding:16px}
+h1{font-size:17px;margin:0 0 12px}
+pre{white-space:pre-wrap;word-break:break-all;background:#141922;border:1px solid #232a36;
+  border-radius:12px;padding:12px;font-size:12px;line-height:1.6}
+.ok{color:#7ee787}.bad{color:#ff7b72}
+img{width:120px;border:1px solid #333;margin:4px}
+</style>
+</head>
+<body>
+<h1>空盒子 · 资源诊断</h1>
+<pre id="out">检测中…</pre>
+<div id="imgs"></div>
+<script>
+const out = document.getElementById("out");
+const lines = [];
+function log(s, cls) { lines.push((cls ? "[" + cls + "] " : "") + s); out.textContent = lines.join("\n"); }
+
+log("UA: " + navigator.userAgent);
+log("URL: " + location.href);
+log("iOS webp 支持: " + (document.createElement("canvas").toDataURL("image/webp").indexOf("image/webp") > 5));
+
+const base = location.href.replace(/[^/]*$/, "");
+const tests = ["assets/bg/room.webp", "assets/load/front/normal.webp", "assets/zuo/front/xf_normal.webp", "faces.js"];
+
+(async () => {
+  for (const p of tests) {
+    const url = base + p;
+    // 1) fetch 能不能拿到
+    try {
+      const r = await fetch(url, { cache: "no-store" });
+      const b = await r.blob();
+      log("fetch " + p + " -> " + r.status + " " + r.headers.get("content-type") + " " + b.size + "B", "ok");
+    } catch (e) {
+      log("fetch " + p + " 失败: " + e.message, "bad");
+    }
+    // 2) 能不能当图片解码
+    await new Promise((res) => {
+      const img = new Image();
+      const t = setTimeout(() => { log("img " + p + " 超时", "bad"); res(); }, 8000);
+      img.onload = () => { clearTimeout(t); log("img " + p + " 解码成功 " + img.naturalWidth + "x" + img.naturalHeight, "ok");
+        const d = document.createElement("img"); d.src = url; document.getElementById("imgs").appendChild(d); res(); };
+      img.onerror = () => { clearTimeout(t); log("img " + p + " 解码失败", "bad"); res(); };
+      img.src = url;
+    });
+  }
+  log("—— 完成 ——");
+})();
+
+window.addEventListener("error", (e) => log("JS 错误: " + e.message, "bad"), true);
+window.addEventListener("unhandledrejection", (e) => log("Promise 错误: " + e.reason, "bad"));
+</script>
+</body>
+</html>
