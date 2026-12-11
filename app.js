@@ -156,7 +156,7 @@
       sys += "可以无视对方，可以冷嘲，但不和解、不温情。";
       sys += "\n\n【格式】每行以 <load> 或 <zuo> 开头，紧跟 <表情>，再写台词：\n" +
         "<load><cold>你也在这儿。\n<zuo><fun>哟，会长。\n" +
-        "表情只能取：" + EMO_LIST + "。1~3 行，句子短。不要旁白。";
+        "表情只能取：" + EMO_LIST + "。1~3 行，句子短。不要旁白、不要日语、不要翻译、不要出现 <ja> 之类标签。";
     } else {
       sys += charBlock(S.mode);
       sys += "\n\n【输出格式】每行以 <表情> 开头（只能取：" + EMO_LIST + "），后面是台词。1~3 行，短。不要旁白。";
@@ -170,19 +170,27 @@
   /* ---------------- 解析 ---------------- */
   function parse(raw, fallbackChar) {
     const out = [];
+    // 去掉模型自作主张加的日语译文
+    raw = (raw || "")
+      .replace(/<ja>[\s\S]*?<\/ja>/gi, "")
+      .replace(/^\s*<ja>.*$/gim, "")
+      .replace(/<ja>/gi, "");
+    const OK = EMO_LIST.split(" ");
     if (S.mode === "duo") {
       const re = /<(load|zuo)>\s*<([a-zA-Z_]+)>\s*([^\n<]+)/g;
       let m;
-      while ((m = re.exec(raw || ""))) {
+      while ((m = re.exec(raw))) {
+        const emo = m[2].toLowerCase();
         const t = m[3].trim();
-        if (t) out.push({ who: m[1], emo: m[2].toLowerCase(), text: t });
+        if (t && OK.includes(emo)) out.push({ who: m[1], emo, text: t });
       }
     } else {
       const re = /<([a-zA-Z_]+)>\s*([^\n<]+)/g;
       let m;
-      while ((m = re.exec(raw || ""))) {
+      while ((m = re.exec(raw))) {
+        const emo = m[1].toLowerCase();
         const t = m[2].trim();
-        if (t) out.push({ who: S.mode, emo: m[1].toLowerCase(), text: t });
+        if (t && OK.includes(emo)) out.push({ who: S.mode, emo, text: t });
       }
     }
     if (!out.length && (raw || "").trim()) {
