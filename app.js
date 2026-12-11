@@ -237,7 +237,8 @@
 
   /* ---------------- 对话渲染 ---------------- */
   function addMsg(who, text, opts = {}) {
-    const box = $("#log");
+    const box = $("#log-inner") || $("#log");
+    const scroller = $("#log");
     const m = el("div", "msg " + (who === "me" ? "her" : "them"));
     if (who !== "me" && opts.showWho !== false) {
       m.appendChild(el("span", "who", CHARS[S.char].name));
@@ -246,7 +247,7 @@
     if (text) body.textContent = text;
     m.appendChild(body);
     box.appendChild(m);
-    box.scrollTop = box.scrollHeight;
+    if (scroller) scroller.scrollTop = scroller.scrollHeight;
     return body;
   }
 
@@ -258,8 +259,8 @@
       const timer = setInterval(() => {
         i += 1;
         node.textContent = text.slice(0, i);
-        const box = $("#log");
-        box.scrollTop = box.scrollHeight;
+        const sc = $("#log");
+        if (sc) sc.scrollTop = sc.scrollHeight;
         if (i >= text.length) {
           clearInterval(timer);
           parent.classList.remove("typing");
@@ -319,7 +320,7 @@
     loadMem();
     setBg(LS.get("box_bg", BGS[0]), false);
     setFace(CHARS[char].def);
-    $("#log").innerHTML = "";
+    $("#log-inner").innerHTML = "";
     const log = (S.mem.log || []).slice(-10);
     for (const it of log) {
       addMsg(it.role === "me" ? "me" : "them", it.text, { showWho: false });
@@ -370,7 +371,7 @@
     } else if (act === "clear") {
       S.mem = { summary: "", log: [], last: 0 };
       saveMem();
-      $("#log").innerHTML = "";
+      $("#log-inner").innerHTML = "";
       toast("记忆清空了");
     } else if (act === "close") {
       $("#menu-sheet").hidden = true;
