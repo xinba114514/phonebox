@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b0d12">
-<title>空盒子 · 陪伴</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
+<title>空盒子 · 陪伴</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -16,17 +16,31 @@
 <!-- 选人 -->
 <div id="pick" class="screen">
   <div class="pick-title">空盒子</div>
-  <div class="pick-sub">选一个人</div>
+  <div class="pick-sub">选一个场景</div>
   <div class="pick-cards">
-    <button class="card" data-char="load">
-      <img src="assets/load/normal.webp" alt="Load">
-      <div class="card-name">Load</div>
-      <div class="card-desc">学生会长。话少，冷，偶尔会软下来。</div>
+    <button class="card" data-mode="load">
+      <img src="assets/load/front/normal.webp" alt="Load">
+      <div class="card-body">
+        <div class="card-name">只有 Load</div>
+        <div class="card-desc">学生会长。话少，冷，偶尔会软下来。</div>
+      </div>
     </button>
-    <button class="card" data-char="zuo">
-      <img src="assets/zuo/xf_normal.webp" alt="左见">
-      <div class="card-name">左见</div>
-      <div class="card-desc">乐队主唱。话多，爱笑，记得循环。</div>
+    <button class="card" data-mode="zuo">
+      <img src="assets/zuo/front/xf_normal.webp" alt="左见">
+      <div class="card-body">
+        <div class="card-name">只有 左见</div>
+        <div class="card-desc">乐队主唱。话多，爱笑，记得循环。</div>
+      </div>
+    </button>
+    <button class="card" data-mode="duo">
+      <div class="card-pair">
+        <img src="assets/load/front/normal.webp" alt="">
+        <img src="assets/zuo/front/xf_normal.webp" alt="">
+      </div>
+      <div class="card-body">
+        <div class="card-name">两个人都在</div>
+        <div class="card-desc">他们同处一室。点谁，就换谁说话。</div>
+      </div>
     </button>
   </div>
   <button id="open-settings" class="ghost">设置</button>
@@ -36,44 +50,42 @@
 <div id="chat" class="screen" hidden>
   <div id="bgs"></div>
   <div class="vignette"></div>
-
-  <div id="stage">
-    <img class="portrait" id="p1" alt="">
-    <img class="portrait" id="p2" alt="">
-  </div>
+  <div id="stage"></div>
 
   <header id="topbar">
-    <button id="back" class="icon" aria-label="返回">‹</button>
+    <button id="back" class="icon">‹</button>
     <div id="who">Load</div>
-    <button id="menu" class="icon" aria-label="菜单">⋯</button>
+    <button id="menu" class="icon">⋯</button>
   </header>
 
   <div id="log"><div id="log-inner"></div></div>
 
   <div id="bar">
     <textarea id="input" rows="1" placeholder="说点什么…"></textarea>
-    <button id="send" class="send" aria-label="发送">↑</button>
+    <button id="send" class="send">↑</button>
   </div>
 
   <div id="menu-sheet" class="sheet" hidden>
     <button data-act="bg">换背景</button>
+    <button data-act="outfit">换衣服</button>
+    <button data-act="auto">自主对话：<span id="auto-state">关</span></button>
     <button data-act="voice">语音：<span id="voice-state">关</span></button>
     <button data-act="settings">设置</button>
     <button data-act="clear">清空这段记忆</button>
     <button data-act="close">收起</button>
   </div>
 
+  <div id="outfit-sheet" class="sheet" hidden></div>
+
   <div id="settings" class="sheet" hidden>
     <div class="sheet-title">设置</div>
     <label>DeepSeek Key
       <input id="key-deepseek" type="password" placeholder="sk-...">
     </label>
-    <label>MiniMax Key（语音用，可留空）
+    <label>MiniMax Key（想听声音才填）
       <input id="key-minimax" type="password" placeholder="可选">
     </label>
-    <label>语音音量
-      <input id="vol" type="range" min="0" max="1" step="0.05">
-    </label>
+    <label>语音音量<input id="vol" type="range" min="0" max="1" step="0.05"></label>
     <div class="row">
       <button data-act="save">保存</button>
       <button data-act="close">关闭</button>
@@ -83,6 +95,7 @@
   <div id="toast"></div>
 </div>
 
+<script src="faces.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>
