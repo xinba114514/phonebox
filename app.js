@@ -78,12 +78,8 @@
     wrap.append(a, b, tag);
     wrap.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (S.mode === "duo") {
-        setFocus(charId);
-        toast("现在是对着 " + CHAR[charId].name + " 说");
-      } else {
-        poke(charId);
-      }
+      if (S.mode === "duo") setFocus(charId);
+      poke(charId);
     });
     S.actors[charId] = { el: wrap, imgs: [a, b], front: 0, emo: "normal" };
     return wrap;
