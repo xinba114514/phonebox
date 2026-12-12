@@ -223,9 +223,11 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 #stage16.photo-full #photo .bgimg{left:0;right:0;top:0;bottom:0}
 #stage16.photo-full #actors{left:0;right:0;top:0;bottom:0}
 
-/* 全屏后：便签变透，别挡画面 */
-#stage16.photo-full #notes{opacity:.38}
-#stage16.photo-full .note{background:rgba(255,252,242,.5)}
-#stage16.photo-full #head,#stage16.photo-full #pin,#stage16.photo-full #affbox,
-#stage16.photo-full #stickers{opacity:0;pointer-events:none}
-#stage16.photo-full #inputline{opacity:.45}
+/* 全屏后：界面照常能用，只有便签变淡 */
+#stage16.photo-full #notes{opacity:.62}
+#stage16.photo-full .note{background:rgba(255,252,242,.42);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#stage16.photo-full #head,#stage16.photo-full #pin,
+#stage16.photo-full #affbox,#stage16.photo-full #stickers{opacity:.92}
+#stage16.photo-full #inputline{opacity:1}
+#stage16.photo-full #photo{cursor:zoom-out}
