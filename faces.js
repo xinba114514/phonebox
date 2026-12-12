@@ -136,4 +136,30 @@ window.BOX_FACES = {
    }
   }
  ]
+,
+ "lc": [
+  {
+   "id": "lc_uniform",
+   "name": "校服",
+   "prefix": "lc/uniform/",
+   "faces": {
+    "normal": "normal",
+    "smile": "smile",
+    "shy": "shy",
+    "shy_smile": "shy_smile",
+    "worry": "worry",
+    "sad": "sad",
+    "angry": "angry",
+    "cold": "cold",
+    "eye": "eye",
+    "think": "think",
+    "surprise": "surprise",
+    "tease": "tease",
+    "cute": "cute",
+    "fun": "fun",
+    "okfine": "okfine",
+    "happy": "happy"
+   }
+  }
+ ]
 };
