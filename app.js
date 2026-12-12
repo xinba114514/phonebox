@@ -758,6 +758,8 @@
     enter(q.get("m") || "load");
     if (q.get("map") === "1") setTimeout(openMap, 200);
     if (q.get("full") === "1") setTimeout(togglePhotoFull, 300);
+    const of = q.get("outfit");
+    if (of != null) LS.set("box_outfit_load", Number(of) || 0);
     const lc = q.get("loc");
     if (lc) setTimeout(() => { S.aff = 100; goTo(lc); }, 250);
   }
