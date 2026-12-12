@@ -12,6 +12,12 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 #stage16{position:relative;width:100vw;height:100vh;height:100dvh;
   overflow:hidden;background:var(--paper);font-size:calc(var(--u)*16)}
 
+/* ---------- 安全区 ---------- */
+#frame{position:absolute;inset:0;
+  padding-left:env(safe-area-inset-left,0px);
+  padding-right:env(safe-area-inset-right,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px)}
+
 /* ---------- 纸 ---------- */
 #paper{position:absolute;inset:0;z-index:0;
   background:
@@ -69,8 +75,10 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 #hud-mood{margin-left:calc(var(--u)*6);color:var(--brass)}
 
 /* ---------- 便签 ---------- */
-#notes{position:absolute;left:calc(var(--u)*42);top:calc(var(--u)*92);width:calc(var(--u)*340);
-  z-index:6;display:flex;flex-direction:column;gap:calc(var(--u)*12)}
+#notes{position:absolute;left:calc(var(--u)*42);top:calc(var(--u)*92);
+  width:calc(var(--u)*340);bottom:calc(var(--u)*330);
+  z-index:6;display:flex;flex-direction:column;justify-content:flex-end;
+  gap:calc(var(--u)*10);overflow:hidden}
 .note{background:var(--paper2);padding:calc(var(--u)*10) calc(var(--u)*14);
   border-radius:calc(var(--u)*8);box-shadow:0 calc(var(--u)*4) calc(var(--u)*10) rgba(70,52,36,.18);
   border:1px solid rgba(190,170,140,.35)}
