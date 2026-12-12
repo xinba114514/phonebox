@@ -13,10 +13,17 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
   overflow:hidden;background:var(--paper);font-size:calc(var(--u)*16)}
 
 /* ---------- 安全区 ---------- */
-#frame{position:absolute;inset:0;
-  padding-left:env(safe-area-inset-left,0px);
-  padding-right:env(safe-area-inset-right,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px)}
+#frame{position:absolute;
+  left:env(safe-area-inset-left,0px);
+  right:env(safe-area-inset-right,0px);
+  top:0;bottom:env(safe-area-inset-bottom,0px)}
+
+/* 手机横屏：左边中部会被灵动岛/刘海挡住，整列往右让 */
+@media (max-height:560px){
+  /* 左边中部有灵动岛：整块内缩，右边不缩 */
+  #frame{left:max(env(safe-area-inset-left,0px), calc(var(--u)*112))}
+  #notes{width:calc(var(--u)*286)}
+}
 
 /* ---------- 纸 ---------- */
 #paper{position:absolute;inset:0;z-index:0;
@@ -66,7 +73,7 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 #pin .meta{font-size:calc(var(--u)*16);color:var(--soft);line-height:1.5}
 
 /* ---------- 好感 ---------- */
-#affbox{position:absolute;left:calc(var(--u)*44);top:calc(var(--u)*182);z-index:6;
+#affbox{position:absolute;left:calc(var(--u)*44);top:calc(var(--u)*104);z-index:6;
   display:flex;align-items:center;gap:calc(var(--u)*8);font-size:calc(var(--u)*15);color:var(--soft)}
 #aff-sq{display:flex;gap:calc(var(--u)*4)}
 #aff-sq i{display:block;width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:calc(var(--u)*3);
