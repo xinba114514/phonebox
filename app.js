@@ -589,6 +589,7 @@
     S.subLines = [];
     const who = mode === "duo" ? "load" : mode;
     pushLine(who, (loc[who] || ["……"])[0]);
+    setPhotoFull(LS.get("box_full", false));
     layout();
   }
 
@@ -615,9 +616,14 @@
     box.appendChild(c);
     box.hidden = false; $("#menu").hidden = true;
   }
+  function setPhotoFull(on) {
+    $("#stage16").classList.toggle("photo-full", !!on);
+    LS.set("box_full", !!on);
+  }
   function togglePhotoFull() {
-    const on = $("#stage16").classList.toggle("photo-full");
-    toast(on ? "再点相框空白处，缩回去" : "相框已还原");
+    const on = !$("#stage16").classList.contains("photo-full");
+    setPhotoFull(on);
+    toast(on ? "相框已放大 · 再点空白处缩回" : "相框已还原");
   }
 
   function goHome() {
