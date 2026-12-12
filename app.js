@@ -19,12 +19,16 @@
   /* ---------------- 地点 ---------------- */
   const LOCS = [
     { id: "home", name: "家", x: 330, y: 800, bg: "home", unlock: 0,
+      bgVariants: { day: "home", evening: "home_even" },
       load: ["回来了。", "伞放门口，别弄湿地板。"], zuo: ["哟，回来了。", "屋里暖和吧。"] },
     { id: "school", name: "学校", x: 470, y: 300, bg: "school", unlock: 0,
+      bgVariants: { day: "school", evening: "school_even" },
       load: ["走廊里没人。", "第二节是自习。"], zuo: ["这楼梯我走了三年。", "下课钟还是那么难听。"] },
     { id: "library", name: "图书馆", x: 690, y: 215, bg: "library", unlock: 0,
+      bgVariants: { day: "library", evening: "library_even" },
       load: ["别在这儿说话。", "书看完放回原位。"], zuo: ["嘘——", "我在这儿睡过一觉。"] },
     { id: "street", name: "小巷", x: 800, y: 585, bg: "street", unlock: 0,
+      bgVariants: { day: "street", evening: "street_night" },
       load: ["人多，跟紧。", "这家店换了招牌。"], zuo: ["这条街我熟。", "前头那家小吃摊还在。"] },
     { id: "store", name: "便利店", x: 1000, y: 700, bg: "store", unlock: 0,
       load: ["要买什么。", "别拿过期的。"], zuo: ["冰淇淋，两盒。", "老板认得我。"] },
@@ -52,6 +56,7 @@
     { id: "art", name: "美术馆", x: 430, y: 470, bg: "art", unlock: 80,
       load: ["灯有点暗。", "这幅我看过。"], zuo: ["他画得比我好。", "别碰，颜料没干。"] },
     { id: "roof", name: "天台", x: 600, y: 136, bg: "roof", unlock: 80,
+      bgVariants: { day: "roof", evening: "roof_night" },
       load: ["上来干什么。", "栏杆不高，别靠。"], zuo: ["这上面能看见整个学校。", "逃课圣地。"] },
     { id: "arcade", name: "游戏厅", x: 1040, y: 560, bg: "arcade", unlock: 80,
       load: ["你玩这个？", "别投太多币。"], zuo: ["来一局。", "输的人请可乐。"] },
@@ -225,13 +230,18 @@
   }
 
   /* ---------------- 背景 / 立绘 ---------------- */
-  function hourNow() { return new Date().getHours(); }
+  const HOUR_FORCE = (() => {
+    const v = Number(new URLSearchParams(location.search).get("hour"));
+    return Number.isFinite(v) && v >= 0 && v <= 23 ? v : null;
+  })();
+  function hourNow() { return HOUR_FORCE != null ? HOUR_FORCE : new Date().getHours(); }
+
   function bgFor(loc) {
     if (!loc || !loc.bgVariants) return loc ? loc.bg : "home";
-    const h = hourNow();
-    if (h >= 18 || h < 5) return loc.bgVariants.evening;
-    if (h >= 13) return loc.bgVariants.afternoon;
-    return loc.bgVariants.day;
+    const v = loc.bgVariants, h = hourNow();
+    if (h >= 18 || h < 5) return v.evening || v.day || loc.bg;
+    if (h >= 13 && v.afternoon) return v.afternoon;
+    return v.day || loc.bg;
   }
 
   function setBg(name) {
