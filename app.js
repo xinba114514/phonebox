@@ -318,6 +318,16 @@
       note.append(nm, tx);
       box.appendChild(note);
     });
+    renderBox();
+  }
+
+  function renderBox() {
+    const gb = $("#gamebox");
+    if (!gb) return;
+    const last = S.subLines[S.subLines.length - 1];
+    gb.querySelector(".gb-name").textContent =
+      !last ? "" : (last.who === "me" ? "你" : (CHAR[last.who] ? CHAR[last.who].name : ""));
+    gb.querySelector(".gb-text").textContent = last ? last.text : "";
   }
 
   /* ---------------- 模型 ---------------- */
