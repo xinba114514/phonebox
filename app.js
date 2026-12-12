@@ -41,8 +41,11 @@
       load: ["人太多。", "要买什么就快点。"], zuo: ["陪我逛一会儿。", "这层有家店不错。"] },
     { id: "cafe", name: "咖啡馆", x: 930, y: 455, bg: "cafe", unlock: 70,
       load: ["坐窗边。", "他们的豆子还行。"], zuo: ["两杯，谢谢。", "你喝甜的？"] },
-    { id: "park", name: "公园", x: 165, y: 470, bg: "park", unlock: 70,
-      load: ["长椅上全是鸽子。", "风小了再走。"], zuo: ["喂，鸽子。", "小时候来过这儿。"] },
+    { id: "park", name: "公园", x: 165, y: 470, bg: "park_day", unlock: 70,
+      bgVariants: { day: "park_day", afternoon: "park_after", evening: "park_even" },
+      load: ["长椅上全是鸽子。", "风小了再走。"], zuo: ["喂，鸽子。", "小时候来过这儿。"],
+      lc: ["风把叶子吹下来了。", "……这里的树，长得很好。"],
+      night: ["……天黑了。", "坐一会儿再走。"] },
 
     { id: "bookstore", name: "书店", x: 700, y: 330, bg: "bookstore", unlock: 80,
       load: ["你要找哪本。", "角落那本不错。"], zuo: ["这家店没人。", "我翻过那本。"] },
@@ -222,12 +225,21 @@
   }
 
   /* ---------------- 背景 / 立绘 ---------------- */
+  function hourNow() { return new Date().getHours(); }
+  function bgFor(loc) {
+    if (!loc || !loc.bgVariants) return loc ? loc.bg : "home";
+    const h = hourNow();
+    if (h >= 18 || h < 5) return loc.bgVariants.evening;
+    if (h >= 13) return loc.bgVariants.afternoon;
+    return loc.bgVariants.day;
+  }
+
   function setBg(name) {
     const box = $("#photo");
     const layers = Array.from(box.querySelectorAll(".bgimg"));
     const cur = layers.find(l => l.classList.contains("on")) || layers[0];
     const nxt = layers.find(l => l !== cur) || layers[1];
-    nxt.style.backgroundImage = "url(assets/loc/" + name + ".webp?v=6)";
+    nxt.style.backgroundImage = "url(assets/loc/" + name + ".webp?v=7)";
     requestAnimationFrame(() => { nxt.classList.add("on"); if (cur) cur.classList.remove("on"); });
   }
   function outfitOf(id) {
@@ -238,7 +250,7 @@
   function faceSrc(id, emo) {
     const o = outfitOf(id); if (!o) return "";
     const f = (o.faces || {})[emo] || (o.faces || {}).normal || Object.values(o.faces || {})[0];
-    return f ? "assets/" + o.prefix + f + ".webp?v=6" : "";
+    return f ? "assets/" + o.prefix + f + ".webp?v=7" : "";
   }
   function buildActors(list) {
     const box = $("#actors");
@@ -261,7 +273,7 @@
   }
   function preload(id) {
     const o = outfitOf(id); if (!o) return;
-    Object.values(o.faces || {}).forEach(f => { const i = new Image(); i.src = "assets/" + o.prefix + f + ".webp?v=6"; });
+    Object.values(o.faces || {}).forEach(f => { const i = new Image(); i.src = "assets/" + o.prefix + f + ".webp?v=7"; });
   }
   function setFace(id, emo) {
     const st = S.actors[id]; if (!st) return;
@@ -503,9 +515,10 @@
     S.loc = id;
     if (!S.mem.visited) S.mem.visited = [];
     if (first) S.mem.visited.push(id);
-    setBg(loc.bg); renderHud();
+    setBg(bgFor(loc)); renderHud();
     const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
-    const pool = loc[who] || loc.load || ["……"];
+    const isNight = loc.id === "park" && (hourNow() >= 18 || hourNow() < 5);
+    const pool = (isNight && S.aff >= 85 && loc.night) ? loc.night : (loc[who] || loc.load || ["……"]);
     S.subLines = [];
     pushLine(who, pool[Math.floor(Math.random() * pool.length)]);
     setFace(who, "normal");
@@ -595,7 +608,7 @@
     S.voice = LS.get("box_voice", false);
     renderHud();
     const loc = LOCS.find(l => l.id === S.loc) || LOCS[0];
-    setBg(loc.bg);
+    setBg(bgFor(loc));
     S.subLines = [];
     const who = mode === "duo" ? "load" : mode;
     pushLine(who, (loc[who] || ["……"])[0]);
