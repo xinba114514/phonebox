@@ -588,6 +588,32 @@
     box.appendChild(c);
     box.hidden = false; $("#menu").hidden = true;
   }
+  function goHome() {
+    stopAuto();
+    S.actors = {};
+    S.subLines = [];
+    $("#actors").innerHTML = "";
+    $("#notes").innerHTML = "";
+    $("#map").hidden = true;
+    $("#menu").hidden = true;
+    $("#outfit").hidden = true;
+    $("#settings").hidden = true;
+    $("#pick").hidden = false;
+    S.mode = null;
+  }
+
+  let resetArmed = 0;
+  function askReset(btn) {
+    if (Date.now() < resetArmed) {
+      ["aff", "day", "loc", "mem", "seen"].forEach(k => localStorage.removeItem(saveKey(k)));
+      location.reload();
+      return;
+    }
+    resetArmed = Date.now() + 4000;
+    if (btn) btn.textContent = "再点一次，确定清空";
+    setTimeout(() => { if (btn) btn.textContent = "清空这本（记忆+好感）"; }, 4000);
+  }
+
   function openSettings() {
     const k = LS.get("box_keys", {});
     $("#k-deepseek").value = k.deepseek || "";
@@ -609,7 +635,8 @@
   $("#menu").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     const act = b.dataset.act;
-    if (act === "outfit") openOutfits();
+    if (act === "home") goHome();
+    else if (act === "outfit") openOutfits();
     else if (act === "voice") {
       S.voice = !S.voice; LS.set("box_voice", S.voice);
       $("#voice-state").textContent = S.voice ? "开" : "关";
@@ -619,10 +646,8 @@
       $("#auto-state").textContent = S.auto ? "开" : "关";
       if (S.auto) startAuto(); else stopAuto();
     } else if (act === "settings") openSettings();
-    else if (act === "reset") {
-      ["aff", "day", "loc", "mem", "seen"].forEach(k => localStorage.removeItem(saveKey(k)));
-      location.reload();
-    } else if (act === "close") $("#menu").hidden = true;
+    else if (act === "reset") askReset(b);
+    else if (act === "close") $("#menu").hidden = true;
   });
   $("#settings").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
