@@ -80,7 +80,7 @@
   function layout() {
     const st = $("#stage16");
     if (!st) return;
-    st.style.setProperty("--u", (st.clientWidth / 1280) + "px");
+    st.style.setProperty("--u", Math.min(st.clientWidth / 1280, st.clientHeight / 720) + "px");
   }
   window.addEventListener("resize", layout);
   window.addEventListener("orientationchange", () => setTimeout(layout, 120));
