@@ -366,27 +366,54 @@
     return ((j.choices || [{}])[0].message || {}).content || "";
   }
 
+  function normEmo(e) {
+    const s = String(e || "").toLowerCase();
+    const ok = EMO.split(" ");
+    if (ok.includes(s)) return s;
+    const base = s.split("_")[0];
+    if (ok.includes(base)) return base;
+    if (s.includes("smile")) return "smile";
+    if (s.includes("shy")) return "shy";
+    if (s.includes("angry")) return "angry";
+    if (s.includes("sad")) return "sad";
+    if (s.includes("worry")) return "worry";
+    if (s.includes("think")) return "think";
+    if (s.includes("eye")) return "eye";
+    if (s.includes("surprise") || s.includes("shock")) return "surprise";
+    return null;
+  }
+
   function parse(raw) {
     const out = [];
-    const text = (raw || "").replace(/<ja>[\s\S]*?<\/ja>/gi, "").replace(/<ja>/gi, "");
+    const EMO_RE = /^(normal|smile|happy|shy|worry|sad|angry|cold|tease|okfine|cute|fun|scared)\b[:：]?[ \t]*/i;
+    let text = (raw || "")
+      .replace(/<ja>[\s\S]*?<\/ja>/gi, "").replace(/<ja>/gi, "")
+      .replace(/<\s*(normal|smile|happy|shy|worry|sad|angry|cold|tease|okfine|cute|fun|scared)\s*>/gi, (m, e) => "<" + e.toLowerCase() + ">")
+      .replace(/^[ \t]*(normal|smile|happy|shy|worry|sad|angry|cold|tease|okfine|cute|fun|scared)[ \t]*[:：]?[ \t]*/gim,
+        (m, e) => "<" + e.toLowerCase() + ">");
     const ok = EMO.split(" ");
     const duo = Object.keys(S.actors).length > 1;
     if (duo) {
       const re = /<(load|zuo)>\s*<([a-zA-Z_]+)>\s*([^\n<]+)/g;
       let m;
       while ((m = re.exec(text))) {
-        const emo = m[2].toLowerCase(), t = m[3].trim();
-        if (t && ok.includes(emo)) out.push({ who: m[1], emo, text: t });
+        const emo = normEmo(m[2]);
+        const t = m[3].trim();
+        if (t && emo) out.push({ who: m[1], emo, text: t.replace(EMO_RE, "").trim() });
       }
     } else {
       const re = /<([a-zA-Z_]+)>\s*([^\n<]+)/g;
       let m;
       while ((m = re.exec(text))) {
-        const emo = m[1].toLowerCase(), t = m[2].trim();
-        if (t && ok.includes(emo)) out.push({ who: S.mode, emo, text: t });
+        const emo = normEmo(m[1]);
+        const t = m[2].trim();
+        if (t && emo) out.push({ who: S.mode, emo, text: t.replace(EMO_RE, "").trim() });
       }
     }
-    if (!out.length && text.trim()) out.push({ who: duo ? S.focus : S.mode, emo: "normal", text: text.trim() });
+    if (!out.length && text.trim()) {
+      const clean = text.replace(/<[^>]*>/g, "").replace(/^[ \t]*(normal|smile|happy|shy|worry|sad|angry|cold|tease|okfine|cute|fun|scared)[ \t]*[:：]?[ \t]*/gim, "").trim();
+      if (clean) out.push({ who: duo ? S.focus : S.mode, emo: "normal", text: clean });
+    }
     return out.slice(0, 3);
   }
 
@@ -588,6 +615,11 @@
     box.appendChild(c);
     box.hidden = false; $("#menu").hidden = true;
   }
+  function togglePhotoFull() {
+    const on = $("#stage16").classList.toggle("photo-full");
+    toast(on ? "再点相框空白处，缩回去" : "相框已还原");
+  }
+
   function goHome() {
     stopAuto();
     S.actors = {};
@@ -659,6 +691,10 @@
   });
   $("#send").addEventListener("click", send);
   $("#input").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); send(); } });
+  $("#photo").addEventListener("click", (e) => {
+    if (e.target.closest(".actor, button, input")) return;
+    togglePhotoFull();
+  });
   $("#map-close").addEventListener("click", () => { $("#map").hidden = true; });
   $("#rot-ok").addEventListener("click", () => { $("#rotate").classList.add("ok"); setTimeout(layout, 80); });
 
@@ -680,6 +716,7 @@
     const q = new URLSearchParams(location.search);
     enter(q.get("m") || "load");
     if (q.get("map") === "1") setTimeout(openMap, 200);
+    if (q.get("full") === "1") setTimeout(togglePhotoFull, 300);
   }
   } catch (e) { document.title = "ERR " + e.message; }
 })();
