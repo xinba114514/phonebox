@@ -11,6 +11,7 @@
   const CHAR = {
     load: { name: "Load", voice: "loadclone1128" },
     zuo: { name: "左见", voice: "Chinese (Mandarin)_Gentle_Youth" },
+    lc: { name: "林创", voice: "Chinese (Mandarin)_Gentleman" },
   };
   const EMO = "normal smile happy shy worry sad angry cold tease okfine cute fun scared";
   const VEMO = { angry: "angry", sad: "sad", worry: "fearful", happy: "happy", smile: "happy" };
@@ -68,6 +69,103 @@
       load: ["手套戴上。", "雪是假的，冷是真的。"], zuo: ["打雪仗？", "这地方是新建的。"] },
   ];
 
+
+  /* 林创在各处的台词 */
+  const LC_LINES = {
+  "home": [
+    "……我在这里。",
+    "你回来了。我把灯留着。"
+  ],
+  "school": [
+    "走廊里没有别人。",
+    "你的脚步，我听得出来。"
+  ],
+  "library": [
+    "这里安静。",
+    "我常坐在最里面那张桌子。"
+  ],
+  "street": [
+    "人多。你跟紧我。",
+    "这家店的味道，变了一点。"
+  ],
+  "store": [
+    "甜的。谢谢。",
+    "……我不太会挑东西。"
+  ],
+  "station": [
+    "车还要三分钟。",
+    "你站在我这边。别站太外面。"
+  ],
+  "river": [
+    "水声会盖住声音。",
+    "我偶尔来这里画东西。"
+  ],
+  "bar": [
+    "我不喝酒。",
+    "这里的光很适合画人。"
+  ],
+  "cinema": [
+    "灯灭了就安静了。",
+    "……你选什么，我都看。"
+  ],
+  "mall": [
+    "人有点多。",
+    "如果你要逛，我跟着。"
+  ],
+  "cafe": [
+    "甜的。谢谢。",
+    "这个位置的光，很好。"
+  ],
+  "park": [
+    "椅子是干净的。",
+    "我坐一会儿就好。"
+  ],
+  "bookstore": [
+    "我在找一本旧书。",
+    "这一排，我翻过。"
+  ],
+  "art": [
+    "这里的光线太暗了。",
+    "这幅画……我看了很久。"
+  ],
+  "roof": [
+    "风有点大。",
+    "……这里能看见整个学校。"
+  ],
+  "arcade": [
+    "太吵了。",
+    "你要玩的话，我看你玩。"
+  ],
+  "livehouse": [
+    "太吵。",
+    "站在后面就行。"
+  ],
+  "gym": [
+    "水是凉的。",
+    "……我不太会游泳。"
+  ],
+  "oldschool": [
+    "这里早就该拆了。",
+    "断口很新。别碰。"
+  ],
+  "sea": [
+    "海是灰的。",
+    "……声音很大。我喜欢。"
+  ],
+  "ferris": [
+    "转到最高处要一会儿。",
+    "……你怕高吗。"
+  ],
+  "hospital": [
+    "我不喜欢这里。",
+    "快点走。走廊的灯坏了。"
+  ],
+  "snowpark": [
+    "手套戴上。",
+    "雪是假的。冷是真的。"
+  ]
+};
+
   const $ = (s) => document.querySelector(s);
   const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
 
@@ -76,6 +174,7 @@
     actors: {}, mem: null, busy: false, voice: false, auto: false,
     vol: LS.get("box_vol", 0.8) || 0.8, subLines: [], autoTimer: null, lastAct: Date.now(),
   };
+  LOCS.forEach(l => { l.lc = LC_LINES[l.id] || l.load; });
 
   function layout() {
     const st = $("#stage16");
