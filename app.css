@@ -231,3 +231,11 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 #stage16.photo-full #affbox,#stage16.photo-full #stickers{opacity:.92}
 #stage16.photo-full #inputline{opacity:1}
 #stage16.photo-full #photo{cursor:zoom-out}
+
+/* ---------- 退出全屏小按钮 ---------- */
+#exit-full{position:absolute;right:calc(var(--u)*44);bottom:calc(var(--u)*112);z-index:9;
+  padding:calc(var(--u)*7) calc(var(--u)*14);border-radius:calc(var(--u)*16);font-family:inherit;
+  font-size:calc(var(--u)*14);color:var(--ink);background:rgba(255,252,242,.82);
+  border:1px dashed rgba(176,142,84,.6);backdrop-filter:blur(6px);
+  box-shadow:0 calc(var(--u)*3) calc(var(--u)*8) rgba(70,52,36,.18)}
+#exit-full:active{background:#fff6e6}
