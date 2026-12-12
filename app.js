@@ -589,7 +589,7 @@
     S.subLines = [];
     const who = mode === "duo" ? "load" : mode;
     pushLine(who, (loc[who] || ["……"])[0]);
-    setPhotoFull(LS.get("box_full", false));
+    setPhotoFull(LS.get("box_full", true));
     layout();
   }
 
@@ -618,6 +618,7 @@
   }
   function setPhotoFull(on) {
     $("#stage16").classList.toggle("photo-full", !!on);
+    $("#exit-full").hidden = !on;
     LS.set("box_full", !!on);
   }
   function togglePhotoFull() {
@@ -701,6 +702,7 @@
     if (e.target.closest(".actor, button, input")) return;
     togglePhotoFull();
   });
+  $("#exit-full").addEventListener("click", (e) => { e.stopPropagation(); setPhotoFull(false); });
   $("#map-close").addEventListener("click", () => { $("#map").hidden = true; });
   $("#rot-ok").addEventListener("click", () => { $("#rotate").classList.add("ok"); setTimeout(layout, 80); });
 
