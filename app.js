@@ -249,7 +249,7 @@
     const layers = Array.from(box.querySelectorAll(".bgimg"));
     const cur = layers.find(l => l.classList.contains("on")) || layers[0];
     const nxt = layers.find(l => l !== cur) || layers[1];
-    nxt.style.backgroundImage = "url(assets/loc/" + name + ".webp?v=7)";
+    nxt.style.backgroundImage = "url(assets/loc/" + name + ".webp?v=8)";
     requestAnimationFrame(() => { nxt.classList.add("on"); if (cur) cur.classList.remove("on"); });
   }
   function outfitOf(id) {
@@ -260,7 +260,7 @@
   function faceSrc(id, emo) {
     const o = outfitOf(id); if (!o) return "";
     const f = (o.faces || {})[emo] || (o.faces || {}).normal || Object.values(o.faces || {})[0];
-    return f ? "assets/" + o.prefix + f + ".webp?v=7" : "";
+    return f ? "assets/" + o.prefix + f + ".webp?v=8" : "";
   }
   function buildActors(list) {
     const box = $("#actors");
@@ -283,7 +283,7 @@
   }
   function preload(id) {
     const o = outfitOf(id); if (!o) return;
-    Object.values(o.faces || {}).forEach(f => { const i = new Image(); i.src = "assets/" + o.prefix + f + ".webp?v=7"; });
+    Object.values(o.faces || {}).forEach(f => { const i = new Image(); i.src = "assets/" + o.prefix + f + ".webp?v=8"; });
   }
   function setFace(id, emo) {
     const st = S.actors[id]; if (!st) return;
