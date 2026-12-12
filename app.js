@@ -24,7 +24,7 @@
       load: ["走廊里没人。", "第二节是自习。"], zuo: ["这楼梯我走了三年。", "下课钟还是那么难听。"] },
     { id: "library", name: "图书馆", x: 690, y: 215, bg: "library", unlock: 0,
       load: ["别在这儿说话。", "书看完放回原位。"], zuo: ["嘘——", "我在这儿睡过一觉。"] },
-    { id: "street", name: "商店街", x: 800, y: 585, bg: "street", unlock: 0,
+    { id: "street", name: "小巷", x: 800, y: 585, bg: "street", unlock: 0,
       load: ["人多，跟紧。", "这家店换了招牌。"], zuo: ["这条街我熟。", "前头那家小吃摊还在。"] },
     { id: "store", name: "便利店", x: 1000, y: 700, bg: "store", unlock: 0,
       load: ["要买什么。", "别拿过期的。"], zuo: ["冰淇淋，两盒。", "老板认得我。"] },
@@ -35,7 +35,7 @@
       load: ["水声把话都盖住了。", "再往前走一段。"], zuo: ["这儿风大。", "我常来这儿写歌。"] },
     { id: "bar", name: "酒吧", x: 900, y: 540, bg: "bar", unlock: 70,
       load: ["我不喝。", "杯子放下。"], zuo: ["这儿的酒不错。", "老板，老样子。"] },
-    { id: "cinema", name: "电影院", x: 640, y: 445, bg: "classroom", unlock: 70,
+    { id: "cinema", name: "电影院", x: 640, y: 445, bg: "cinema", unlock: 70,
       load: ["灯关了就安静了。", "你选片。"], zuo: ["爆米花要甜的。", "别看睡着了。"] },
     { id: "mall", name: "商场", x: 860, y: 345, bg: "store", unlock: 70,
       load: ["人太多。", "要买什么就快点。"], zuo: ["陪我逛一会儿。", "这层有家店不错。"] },
@@ -735,6 +735,8 @@
     enter(q.get("m") || "load");
     if (q.get("map") === "1") setTimeout(openMap, 200);
     if (q.get("full") === "1") setTimeout(togglePhotoFull, 300);
+    const lc = q.get("loc");
+    if (lc) setTimeout(() => { S.aff = 100; goTo(lc); }, 250);
   }
   } catch (e) { document.title = "ERR " + e.message; }
 })();
