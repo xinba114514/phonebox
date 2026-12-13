@@ -293,7 +293,7 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 .gate-dev b{color:#c66e58;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em}
 
 /* ---------- 沙地书写 ---------- */
-#sand{position:fixed;inset:0;z-index:150;background:#d9c39a url("assets/sand_texture.webp?v=39") center/cover no-repeat}
+#sand{position:fixed;inset:0;z-index:150;background:#d9c39a url("assets/sand_texture.webp?v=44") center/cover no-repeat}
 #sand-canvas-wrap{position:absolute;inset:0}
 #sand-canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 #sand-bar{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:10px;z-index:2}
@@ -304,7 +304,7 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
   color:rgba(70,54,36,.65);letter-spacing:.08em;z-index:2}
 
 /* ---------- 沙地书写 ---------- */
-#sand{position:fixed;inset:0;z-index:150;background:#d9c39a url("assets/sand_texture.webp?v=39") center/cover no-repeat}
+#sand{position:fixed;inset:0;z-index:150;background:#d9c39a url("assets/sand_texture.webp?v=44") center/cover no-repeat}
 #sand-canvas-wrap{position:absolute;inset:0}
 #sand-canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 #sand-bar{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:10px;z-index:2}
@@ -315,7 +315,7 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
   color:rgba(70,54,36,.65);letter-spacing:.08em;z-index:2}
 
 /* ---------- 沙地书写 ---------- */
-#sand{position:fixed;inset:0;z-index:150;background:#d9c39a url("assets/sand_texture.webp?v=39") center/cover no-repeat}
+#sand{position:fixed;inset:0;z-index:150;background:#d9c39a url("assets/sand_texture.webp?v=44") center/cover no-repeat}
 #sand-canvas-wrap{position:absolute;inset:0}
 #sand-canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 #sand-bar{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:10px;z-index:2}
@@ -326,7 +326,7 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
   color:rgba(70,54,36,.65);letter-spacing:.08em;z-index:2}
 
 /* ---------- 沙地书写 ---------- */
-#sand{position:fixed;inset:0;z-index:150;background:#d9c39a url("assets/sand_texture.webp?v=39") center/cover no-repeat}
+#sand{position:fixed;inset:0;z-index:150;background:#d9c39a url("assets/sand_texture.webp?v=44") center/cover no-repeat}
 #sand-canvas-wrap{position:absolute;inset:0}
 #sand-canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 #sand-bar{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:10px;z-index:2}
