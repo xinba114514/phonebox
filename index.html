@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
 <title>空盒子</title>
-<link rel="stylesheet" href="app.css?v=31">
+<link rel="stylesheet" href="app.css?v=32">
 </head>
 <body>
 
@@ -27,9 +27,12 @@
     <div class="gate-sub">输入激活口令</div>
     <input id="gate-input" type="text" inputmode="latin" autocomplete="off"
            spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="14">
+    <input id="gate-name" type="text" autocomplete="off" maxlength="16"
+           placeholder="给这台设备起个名（例如：小林的手机）">
     <button id="gate-btn">进入</button>
     <div id="gate-msg"></div>
     <div class="gate-tip">一个口令只能在一台设备上使用一次</div>
+    <div class="gate-dev">本机设备码：<b id="gate-dev-code">—</b></div>
   </div>
 </div>
 
@@ -133,9 +136,9 @@
   </div>
 </div>
 
-<script src="faces.js?v=31"></script>
-<script src="data.js?v=31"></script>
-<script src="gate.js?v=31"></script>
-<script src="app.js?v=31"></script>
+<script src="faces.js?v=32"></script>
+<script src="data.js?v=32"></script>
+<script src="gate.js?v=32"></script>
+<script src="app.js?v=32"></script>
 </body>
 </html>
