@@ -32,9 +32,9 @@
   }
 
   const CHAR = {
-    load: { name: "Load", voice: "Japanese_SeriousMan", fallback: "Japanese_IntellectualSenior" },
-    zuo: { name: "左见", voice: "Japanese_UpbeatYouth", fallback: "Japanese_SeriousMan" },
-    lc: { name: "林创", voice: "Japanese_IntellectualSenior", fallback: "Japanese_SeriousMan" },
+    load: { name: "Load", voice: "loadclone1128", fallback: "Japanese_GentleButler", speed: 0.9 },
+    zuo: { name: "左见", voice: "Japanese_GentleButler", fallback: "Japanese_InnocentBoy", speed: 0.95 },
+    lc: { name: "林创", voice: "Japanese_LoyalKnight", fallback: "Japanese_GentleButler", speed: 0.9 },
   };
   const EMO = "normal smile happy shy worry sad angry cold tease okfine cute fun scared";
   const VEMO = { angry: "angry", sad: "sad", worry: "fearful", happy: "happy", smile: "happy" };
@@ -586,24 +586,24 @@
   const vcache = new Map();
 
   // 语音 API：国内/国际两个域名、几个模型名都试一遍，把真实错误抛出来
-  async function tts(text, voiceId, emo) {
+  async function tts(text, voiceId, emo, speed) {
     const keys = LS.get("box_keys", {});
     keys.minimax = cleanKey(keys.minimax);
     if (!keys.minimax) throw new Error("没填 MiniMax Key");
     const hosts = ["api.minimax.cn", "api.minimaxi.com"];
-    const models = ["speech-2.5-hd-preview", "speech-02-hd", "speech-02-turbo"];
+    const models = ["speech-2.8-hd", "speech-02-hd", "speech-02-turbo"];
     let lastErr = "未知错误";
 
     for (const host of hosts) {
       for (const model of models) {
         try {
-          const vs = { voice_id: voiceId, speed: 0.95, vol: 1, pitch: 0 };
+          const vs = { voice_id: voiceId, speed: typeof speed === "number" ? speed : 0.9, vol: 1, pitch: 0 };
           if (VEMO[emo]) vs.emotion = VEMO[emo];
           const r = await fetch("https://" + host + "/v1/t2a_v2", {
             method: "POST",
             headers: { "Content-Type": "application/json", Authorization: "Bearer " + keys.minimax },
             body: JSON.stringify({
-              model, text, stream: false, voice_setting: vs,
+              model, text, stream: false, voice_setting: vs, language_boost: "Japanese",
               audio_setting: { format: "mp3", sample_rate: 32000, bitrate: 128000, channel: 1 },
             }),
           });
@@ -641,9 +641,9 @@
         const ja = await toJapanese(clean);  // 翻成日语
         const say = ja || clean;
         try {
-          url = await tts(say, meta.voice, emo);
+          url = await tts(say, meta.voice, emo, meta.speed);
         } catch (e1) {
-          if (meta.fallback) url = await tts(say, meta.fallback, emo);
+          if (meta.fallback) url = await tts(say, meta.fallback, emo, meta.speed);
           else throw e1;
         }
         vcache.set(key, url);
@@ -661,7 +661,7 @@
     const who = Object.keys(S.actors).length ? Object.keys(S.actors)[0] : "load";
     try {
       const ja = await toJapanese("你好，我是" + CHAR[who].name + "。");
-      const url = await tts(ja || "こんにちは。", CHAR[who].voice, "normal");
+      const url = await tts(ja || "こんにちは。", CHAR[who].voice, "normal", CHAR[who].speed);
       const a = new Audio(url); a.volume = 1;
       await a.play();
       return "ok";
