@@ -9,9 +9,9 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   };
   const CHAR = {
-    load: { name: "Load", voice: "loadclone1128" },
-    zuo: { name: "左见", voice: "Chinese (Mandarin)_Gentle_Youth" },
-    lc: { name: "林创", voice: "Chinese (Mandarin)_Gentleman" },
+    load: { name: "Load", voice: "loadclone1128", fallback: "male-qn-qingse" },
+    zuo: { name: "左见", voice: "Chinese (Mandarin)_Gentle_Youth", fallback: "male-qn-qingse" },
+    lc: { name: "林创", voice: "Chinese (Mandarin)_Gentleman", fallback: "male-qn-qingse" },
   };
   const EMO = "normal smile happy shy worry sad angry cold tease okfine cute fun scared";
   const VEMO = { angry: "angry", sad: "sad", worry: "fearful", happy: "happy", smile: "happy" };
@@ -521,33 +521,87 @@
 
   /* ---------------- 语音 ---------------- */
   const vcache = new Map();
-  async function speak(who, text, emo) {
-    if (!S.voice) return;
+
+  // 语音 API：国内/国际两个域名、几个模型名都试一遍，把真实错误抛出来
+  async function tts(text, voiceId, emo) {
     const keys = LS.get("box_keys", {});
-    if (!keys.minimax) return;
-    const meta = CHAR[who]; if (!meta) return;
+    if (!keys.minimax) throw new Error("没填 MiniMax Key");
+    const hosts = ["api.minimax.cn", "api.minimaxi.com"];
+    const models = ["speech-2.5-hd-preview", "speech-02-hd", "speech-02-turbo"];
+    let lastErr = "未知错误";
+
+    for (const host of hosts) {
+      for (const model of models) {
+        try {
+          const vs = { voice_id: voiceId, speed: 0.95, vol: 1, pitch: 0 };
+          if (VEMO[emo]) vs.emotion = VEMO[emo];
+          const r = await fetch("https://" + host + "/v1/t2a_v2", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: "Bearer " + keys.minimax },
+            body: JSON.stringify({
+              model, text, stream: false, voice_setting: vs,
+              audio_setting: { format: "mp3", sample_rate: 32000, bitrate: 128000, channel: 1 },
+            }),
+          });
+          const j = await r.json().catch(() => ({}));
+          const hex = j && j.data && j.data.audio;
+          if (hex) {
+            const bytes = new Uint8Array(hex.match(/.{2}/g).map(h => parseInt(h, 16)));
+            return URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
+          }
+          const be = j && (j.base_resp || {});
+          lastErr = (be.status_msg || (j && j.message) || ("HTTP " + r.status)) +
+                    (be.status_code ? " (" + be.status_code + ")" : "");
+          // voice 不存在的错误码，换域名也没用，直接跳出
+          if (be.status_code === 2054 || be.status_code === 2013) throw new Error(lastErr);
+        } catch (e) {
+          lastErr = e.message || String(e);
+        }
+      }
+    }
+    throw new Error(lastErr);
+  }
+
+  async function speak(who, text, emo) {
+    if (!S.voice) return;                       // 语音开关没开
+    const meta = CHAR[who];
+    if (!meta) return;
     const key = who + "|" + emo + "|" + text;
     try {
       let url = vcache.get(key);
       if (!url) {
-        const vs = { voice_id: meta.voice, speed: 0.95, vol: 1, pitch: 0 };
-        if (VEMO[emo]) vs.emotion = VEMO[emo];
-        const r = await fetch("https://api.minimax.cn/v1/t2a_v2", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: "Bearer " + keys.minimax },
-          body: JSON.stringify({ model: "speech-2.8-hd", text, stream: false, voice_setting: vs,
-            audio_setting: { format: "mp3", sample_rate: 44100, bitrate: 256000, channel: 1 } }),
-        });
-        const j = await r.json();
-        const hex = j && j.data && j.data.audio;
-        if (!hex) return;
-        const bytes = new Uint8Array(hex.match(/.{2}/g).map(h => parseInt(h, 16)));
-        url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
+        try {
+          url = await tts(text, meta.voice, emo);
+        } catch (e1) {
+          if (meta.fallback && /20(54|13)|voice/i.test(e1.message || "")) {
+            url = await tts(text, meta.fallback, emo);     // 克隆音色不可用 → 换默认
+            toast("音色 " + meta.voice + " 不可用，已换成默认音色");
+          } else {
+            throw e1;
+          }
+        }
         vcache.set(key, url);
       }
-      const a = new Audio(url); a.volume = S.vol; await a.play().catch(() => {});
-    } catch (e) {}
+      const a = new Audio(url);
+      a.volume = S.vol;
+      await a.play().catch((e) => { throw new Error("浏览器拒绝播放：" + (e.message || e)); });
+    } catch (e) {
+      toast("语音：" + (e.message || e));        // 把真实错误显示出来
+    }
   }
+
+  /* 设置里的「试听」 */
+  window.BOX_TTS_TEST = async function () {
+    const who = Object.keys(S.actors).length ? Object.keys(S.actors)[0] : "load";
+    try {
+      const url = await tts("你好，我是" + CHAR[who].name + "。", CHAR[who].voice, "normal");
+      const a = new Audio(url); a.volume = 1;
+      await a.play();
+      return "ok";
+    } catch (e) {
+      return e.message || String(e);
+    }
+  };
 
   /* ---------------- 海滩写字（沙地上的热点） ---------------- */
   function updateSandSpot() {
@@ -797,6 +851,13 @@
     else if (act === "reset") askReset(b);
     else if (act === "close") $("#menu").hidden = true;
   });
+  $("#tts-test") && $("#tts-test").addEventListener("click", async () => {
+    if (!LS.get("box_keys", {}).minimax) { toast("先填 MiniMax Key 再试听"); return; }
+    toast("试听中…");
+    const r = await window.BOX_TTS_TEST();
+    toast(r === "ok" ? "试听成功，有声音吗？" : ("失败：" + r));
+  });
+
   $("#settings").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.act === "save") {
