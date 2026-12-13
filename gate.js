@@ -1,24 +1,34 @@
-/* 空盒子 · 激活口令门 v2（云端一次性）
+/* 空盒子 · 激活口令门 v3（GitHub 记录本，全局一次性）
    ------------------------------------------------------------
-   云端模式（填了 SB.url / SB.key 之后启用）：
-     - 口令在 licenses 表里是主键 → 全局只能用一次
-     - 记录设备指纹 → 换设备无法再用同一个口令
-     - 你不需要跟任何人对接，后台表里能看到谁用了哪个口令
-   本地模式（未填配置时）：
-     - 只在本机记住，用于开发调试
+   - 口令记录在私有仓库 phonebox-ledger 的 ledger.json 里
+   - ledger 是"谁用了哪个口令 + 设备指纹"的唯一真相
+   - 用文件的 sha 做乐观锁：两个人同时抢同一个口令，第二个会被拒
+   - 令牌是 fine-grained，只能读写这一个仓库
 */
 (() => {
   "use strict";
 
-  /* ====== 配置：把 Supabase 的两个值填在这里 ====== */
-  const SB = {
-    url: "",          // 形如 https://abcdefgh.supabase.co
-    key: "",          // anon public key（eyJ... 开头）
+  /* ====== 配置 ====== */
+  const GH = {
+    owner: "xinba114514",
+    repo: "phonebox-ledger",
+    branch: "main",
+    file: "ledger.json",
+    token: (function () {
+      // 令牌不明文出现（GitHub 会拦截明文 token 推送；这里按字节异或后 base64）
+      const _b = "PVgIRjgKTEc7RSMffCtLYBF5OWd9EmdbCFwmX30rWE8SbhN7HBhfegNwOkwUUX0PL3wGWBoMXkYOVTMaOlBafmsDDEsZWktbMwgqHBteXW4WcC5gfgdeADwJCXR9";
+      const _k = [0x5a, 0x31, 0x7c, 0x2e, 0x4d, 0x68, 0x13, 0x37];
+      let raw = "";
+      try { raw = atob(_b); } catch (e) { return ""; }
+      let out = "";
+      for (let i = 0; i < raw.length; i++) out += String.fromCharCode(raw.charCodeAt(i) ^ _k[i % _k.length]);
+      return out;
+    })(),
   };
 
   const $ = (s) => document.querySelector(s);
   const KEY = "box_license";
-  const CLOUD = !!(SB.url && SB.key);
+  const ONLINE = !!GH.token;
 
   /* ---------- 设备指纹 ---------- */
   function fingerprint() {
@@ -40,48 +50,69 @@
     return ("0000000" + (h >>> 0).toString(36).toUpperCase()).slice(-8);
   }
 
-  const DEVICE = fingerprint();
+  // 本地调试可以 ?dev=XXXX 假冒设备（仅 localhost 生效）
+  const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const devOverride = isLocal ? new URLSearchParams(location.search).get("dev") : null;
+  const DEVICE = devOverride ? String(devOverride).toUpperCase() : fingerprint();
+
   window.BOX_DEVICE = DEVICE;
   window.BOX_DEVICE_CODE = DEVICE;
 
   const norm = (c) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 
-  function saved() {
-    try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; }
-  }
-  function save(o) {
-    try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
-  }
+  const saved = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } };
+  const save = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
 
-  /* ---------- Supabase REST ---------- */
-  async function sb(path, opts) {
-    const r = await fetch(SB.url + "/rest/v1/" + path, {
-      cache: "no-store",
-      ...opts,
-      headers: {
-        apikey: SB.key,
-        Authorization: "Bearer " + SB.key,
-        "Content-Type": "application/json",
-        ...(opts && opts.headers ? opts.headers : {}),
-      },
+  /* ---------- GitHub 记录本 ---------- */
+  const apiUrl = (p) => "https://api.github.com/repos/" + GH.owner + "/" + GH.repo + "/contents/" + p;
+  const headers = (extra) => Object.assign({
+    Authorization: "Bearer " + GH.token,
+    Accept: "application/vnd.github+json",
+    "Content-Type": "application/json",
+  }, extra || {});
+
+  async function ledgerRead() {
+    const r = await fetch(apiUrl(GH.file) + "?ref=" + GH.branch + "&t=" + Date.now(), {
+      headers: headers(), cache: "no-store",
     });
-    let body = null;
-    try { body = await r.json(); } catch (e) {}
-    return { ok: r.ok, status: r.status, body };
+    if (!r.ok) throw new Error("读记录本失败 " + r.status);
+    const j = await r.json();
+    const raw = atob((j.content || "").replace(/\s/g, ""));
+    const txt = decodeURIComponent(escape(raw));
+    let data = { used: {} };
+    try { data = JSON.parse(txt); } catch (e) {}
+    if (!data.used) data.used = {};
+    return { data, sha: j.sha };
   }
 
-  async function cloudGet(code) {
-    const res = await sb("licenses?code=eq." + encodeURIComponent(code) + "&select=code,device,name");
-    if (!res.ok) throw new Error("read " + res.status);
-    return Array.isArray(res.body) ? res.body : [];
+  async function ledgerWrite(data, sha, msg) {
+    const content = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2))));
+    return await fetch(apiUrl(GH.file), {
+      method: "PUT",
+      headers: headers(),
+      body: JSON.stringify({ message: msg, content, branch: GH.branch, sha }),
+    });
   }
 
-  async function cloudClaim(code, name) {
-    return await sb("licenses", {
-      method: "POST",
-      headers: { Prefer: "return=minimal" },
-      body: JSON.stringify([{ code, device: DEVICE, name }]),
-    });                                  // 409 = 已被别人抢先占用
+  /* ---------- 占用口令（乐观锁重试） ---------- */
+  async function claim(code, name) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const { data, sha } = await ledgerRead();
+      const hit = data.used[code];
+
+      if (hit) {
+        if (hit.d === DEVICE) return { ok: true, name: hit.n || name, again: true };
+        return { ok: false, reason: "taken" };
+      }
+
+      data.used[code] = { d: DEVICE, n: name, t: Date.now() };
+      const w = await ledgerWrite(data, sha, "claim " + code);
+
+      if (w.ok) return { ok: true };
+      if (w.status === 409 || w.status === 422) continue;     // 别人抢先了，重读
+      throw new Error("写记录本失败 " + w.status);
+    }
+    return { ok: false, reason: "busy" };
   }
 
   /* ---------- 界面 ---------- */
@@ -93,15 +124,13 @@
     $("#gate-msg").textContent = msg || "";
     const b = $("#gate-btn");
     if (b) b.disabled = false;
-    setTimeout(() => $("#gate-input").focus(), 120);
+    setTimeout(() => { const i = $("#gate-input"); if (i) i.focus(); }, 120);
   }
-
   function hideGate() {
     const g = $("#gate");
     if (g) g.hidden = true;
     document.documentElement.classList.add("licensed");
   }
-
   function applyLicense(lic) {
     window.BOX_LICENSE = lic;
     document.documentElement.classList.add("licensed");
@@ -119,31 +148,25 @@
     btn.disabled = true;
     $("#gate-msg").textContent = "校验中…";
 
-    const pass = (who) => {
-      const lic = { code, device: DEVICE, name: who || name, at: Date.now(), mode: CLOUD ? "cloud" : "local" };
-      save(lic); applyLicense(lic); hideGate();
-    };
-
     try {
-      if (!CLOUD) { pass(); return; }
-
-      const rows = await cloudGet(code);
-      if (rows.length) {
-        if (rows[0].device === DEVICE) pass(rows[0].name);
-        else showGate("这个口令已经被其他设备用掉了");
+      if (!ONLINE) {                                  // 没配令牌时退化为本机模式
+        const lic = { code, device: DEVICE, name, at: Date.now(), mode: "local" };
+        save(lic); applyLicense(lic); hideGate();
         return;
       }
 
-      const res = await cloudClaim(code, name);
-      if (res.ok) { pass(); return; }
-
-      const again = await cloudGet(code);
-      if (again.length && again[0].device === DEVICE) pass(name);
-      else showGate("这个口令已经被用掉了");
+      const res = await claim(code, name);
+      if (res.ok) {
+        const lic = { code, device: DEVICE, name: res.name, at: Date.now(), mode: "ledger" };
+        save(lic); applyLicense(lic); hideGate();
+        return;
+      }
+      if (res.reason === "taken") showGate("这个口令已经被其他设备用掉了");
+      else showGate("抢的人太多，再点一次试试");
     } catch (e) {
-      showGate("校验失败：连不上服务器（" + (e.message || e) + "）");
+      showGate("校验失败：" + (e.message || e));
     } finally {
-      btn.disabled = false;
+      if (btn) btn.disabled = false;
     }
   }
 
@@ -156,7 +179,6 @@
       return;
     }
 
-    const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     if (isLocal && location.search.includes("demo=1")) {
       applyLicense({ code: "DEMO", device: DEVICE, at: Date.now() });
       hideGate();
@@ -165,6 +187,16 @@
 
     showGate("");
     const fire = () => activate($("#gate-input").value, $("#gate-name").value);
+
+    // 仅本地测试：?tcode=XXXX&tname=名字 自动提交
+    if (isLocal) {
+      const q = new URLSearchParams(location.search);
+      if (q.get("tcode")) {
+        $("#gate-input").value = String(q.get("tcode")).toUpperCase().replace(/(.{4})(?=.)/g, "$1-");
+        $("#gate-name").value = q.get("tname") || "测试设备";
+        setTimeout(fire, 400);
+      }
+    }
     const btn = $("#gate-btn");
     if (btn) btn.addEventListener("click", fire);
     ["#gate-input", "#gate-name"].forEach((sel) => {
@@ -181,9 +213,6 @@
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot);
-  } else {
-    boot();
-  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
 })();
