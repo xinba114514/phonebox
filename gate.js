@@ -26,6 +26,12 @@
     })(),
   };
 
+  /* 白名单：只有这些口令能用（大小写/横线无关） */
+  const ALLOWED = [
+    "AJLXK9CHCM6P", "9VAER GWM47Y9".replace(" ", ""), "XECMWU67MMR6", "679VUNRW7DNF",
+    "E9LLJ3TLNTYY",
+  ];
+
   const $ = (s) => document.querySelector(s);
   const KEY = "box_license";
   const ONLINE = !!GH.token;
@@ -142,6 +148,7 @@
     const name = String(nameRaw || "").trim().slice(0, 16);
 
     if (code.length !== 12) { showGate("口令是 12 位，检查一下"); return; }
+    if (!ALLOWED.includes(code)) { showGate("口令不存在"); return; }
     if (!name) { showGate("给这台设备起个名"); return; }
 
     const btn = $("#gate-btn");
@@ -174,9 +181,12 @@
   function boot() {
     const lic = saved();
     if (lic && lic.code && lic.device === DEVICE) {
-      applyLicense(lic);
-      hideGate();
-      return;
+      if (!ONLINE || lic.mode === "ledger") {      // 云端模式下只认云端授权的记录
+        applyLicense(lic);
+        hideGate();
+        return;
+      }
+      try { localStorage.removeItem(KEY); } catch (e) {}   // 旧的本地授权作废
     }
 
     if (isLocal && location.search.includes("demo=1")) {
