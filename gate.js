@@ -57,10 +57,24 @@
     return ("0000000" + (h >>> 0).toString(36).toUpperCase()).slice(-8);
   }
 
+  /* 持久设备 ID：存 localStorage，浏览器升级/转屏都不会变 */
+  const IDKEY = "box_device_id";
+  function deviceId() {
+    let id = null;
+    try { id = localStorage.getItem(IDKEY); } catch (e) {}
+    if (!id || id.length < 6) {
+      id = "D" + Math.random().toString(36).slice(2, 10).toUpperCase();
+      try { localStorage.setItem(IDKEY, id); } catch (e) {}
+    }
+    return id;
+  }
+  const DID = deviceId();
+  const FP = fingerprint();
+
   // 本地调试可以 ?dev=XXXX 假冒设备（仅 localhost 生效）
   const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const devOverride = isLocal ? new URLSearchParams(location.search).get("dev") : null;
-  const DEVICE = devOverride ? String(devOverride).toUpperCase() : fingerprint();
+  const DEVICE = devOverride ? String(devOverride).toUpperCase() : DID;
 
   window.BOX_DEVICE = DEVICE;
   window.BOX_DEVICE_CODE = DEVICE;
@@ -108,11 +122,16 @@
       const hit = data.used[code];
 
       if (hit) {
-        if (hit.d === DEVICE) return { ok: true, name: hit.n || name, again: true };
-        return { ok: false, reason: "taken" };
+        const sameDevice = (hit.d === DEVICE) || (hit.f && hit.f === FP);
+        if (!sameDevice) return { ok: false, reason: "taken" };
+        // 同一台设备：刷新记录（补上/更新双标识）
+        data.used[code] = { d: DEVICE, f: FP, n: hit.n || name, t: hit.t || Date.now() };
+        const w2 = await ledgerWrite(data, sha, "refresh " + code);
+        if (w2.ok) return { ok: true, name: hit.n || name };
+        return { ok: true, name: hit.n || name };   // 刷新失败也放行，不影响使用
       }
 
-      data.used[code] = { d: DEVICE, n: name, t: Date.now() };
+      data.used[code] = { d: DEVICE, f: FP, n: name, t: Date.now() };
       const w = await ledgerWrite(data, sha, "claim " + code);
 
       if (w.ok) return { ok: true };
