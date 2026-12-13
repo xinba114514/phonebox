@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
 <title>空盒子</title>
-<link rel="stylesheet" href="app.css?v=30">
+<link rel="stylesheet" href="app.css?v=31">
 </head>
 <body>
 
@@ -18,6 +18,19 @@
   <div class="rot-title">请横过来玩</div>
   <div class="rot-sub">画面是横向的，转一下手机</div>
   <button id="rot-ok">就这样继续</button>
+</div>
+
+
+<div id="gate" hidden>
+  <div class="gate-card">
+    <div class="gate-title">空盒子</div>
+    <div class="gate-sub">输入激活口令</div>
+    <input id="gate-input" type="text" inputmode="latin" autocomplete="off"
+           spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="14">
+    <button id="gate-btn">进入</button>
+    <div id="gate-msg"></div>
+    <div class="gate-tip">一个口令只能在一台设备上使用一次</div>
+  </div>
 </div>
 
 <div id="app">
@@ -120,8 +133,9 @@
   </div>
 </div>
 
-<script src="faces.js?v=30"></script>
-<script src="data.js?v=30"></script>
-<script src="app.js?v=30"></script>
+<script src="faces.js?v=31"></script>
+<script src="data.js?v=31"></script>
+<script src="gate.js?v=31"></script>
+<script src="app.js?v=31"></script>
 </body>
 </html>
