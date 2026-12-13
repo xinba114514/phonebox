@@ -35,19 +35,11 @@
     ["Japanese_SportyStudent", "运动系学生（青年·活泼）"],
     ["Japanese_OptimisticYouth", "乐观青年"],
     ["Japanese_GentleButler", "温柔执事"],
+    ["Japanese_IntellectualSenior", "知性年长"],
     ["Japanese_LoyalKnight", "忠诚骑士"],
     ["Japanese_InnocentBoy", "纯真少年"],
-    ["Japanese_IntellectualSenior", "知性年长"],
-    ["Japanese_DominantMan", "强势男性"],
-    ["Japanese_SeriousCommander", "严肃指挥官"],
-    ["Japanese_GenerousIzakayaOwner", "居酒屋大叔"],
-    ["Japanese_KindLady", "温柔女性"],
-    ["Japanese_CalmLady", "沉静女性"],
-    ["Japanese_DependableWoman", "可靠女性"],
-    ["Japanese_GracefulMaiden", "优雅少女"],
-    ["Japanese_ColdQueen", "冷艳女王"],
-    ["Japanese_DecisivePrincess", "果决公主"],
   ];
+  const VOICE_CUSTOM = "__custom__";
 
   const CHAR = {
     load: { name: "Load", voice: "Japanese_SportyStudent", fallback: "Japanese_GentleButler", speed: 0.9 },
@@ -613,6 +605,7 @@
     const keys = LS.get("box_keys", {});
     keys.minimax = cleanKey(keys.minimax);
     if (!keys.minimax) throw new Error("没填 MiniMax Key");
+    const ttsCfg = LS.get("box_tts", {}) || {};
     const hosts = ["api.minimax.cn", "api.minimaxi.com"];
     const models = ["speech-2.8-hd", "speech-02-hd", "speech-02-turbo"];
     let lastErr = "未知错误";
@@ -620,7 +613,13 @@
     for (const host of hosts) {
       for (const model of models) {
         try {
-          const vs = { voice_id: voiceId, speed: typeof speed === "number" ? speed : 0.9, vol: 3, pitch: 0 };
+          const baseSpeed = typeof speed === "number" ? speed : 0.9;
+          const vs = {
+            voice_id: voiceId,
+            speed: Math.max(0.5, Math.min(2, baseSpeed * (ttsCfg.speedMul || 1))),
+            vol: 3,
+            pitch: Math.max(-12, Math.min(12, ttsCfg.pitch || 0)),
+          };
           if (VEMO[emo]) vs.emotion = VEMO[emo];
           const r = await fetch("https://" + host + "/v1/t2a_v2", {
             method: "POST",
@@ -955,15 +954,62 @@
       sel.dataset.who = k;
       VOICES.forEach(([id, cn]) => {
         const o = document.createElement("option");
-        o.value = id; o.textContent = cn + "  (" + id + ")";
+        o.value = id; o.textContent = cn;
         sel.appendChild(o);
       });
-      sel.value = cur[k] || CHAR[k].voice;
+      const oc = document.createElement("option");
+      oc.value = VOICE_CUSTOM; oc.textContent = "自定义（填音色 ID）";
+      sel.appendChild(oc);
+
+      // 自定义输入框（默认隐藏）
+      const inp = document.createElement("input");
+      inp.className = "voice-custom";
+      inp.placeholder = "音色 ID，例如 loadclone1128";
+      inp.value = "";
+      inp.hidden = true;
+
+      const val = cur[k] || CHAR[k].voice;
+      const known = VOICES.some(([id]) => id === val);
+      sel.value = known ? val : VOICE_CUSTOM;
+      if (!known) { inp.hidden = false; inp.value = val; }
+
+      sel.addEventListener("change", () => {
+        inp.hidden = sel.value !== VOICE_CUSTOM;
+      });
+
       row.appendChild(sel);
+      row.appendChild(inp);
       box.appendChild(row);
     });
   }
   buildVoicePicks();
+
+  /* 音色单独保存 */
+  (function initVoiceSave() {
+    const btn = $("#voicesave");
+    if (!btn) return;
+    const sp = $("#tts-speed"), pt = $("#tts-pitch");
+    const cfg = LS.get("box_tts", {}) || {};
+    if (sp) sp.value = cfg.speedMul || 1;
+    if (pt) pt.value = cfg.pitch || 0;
+    btn.addEventListener("click", () => {
+      const vs = {};
+      document.querySelectorAll("#voice-picks .voice-row").forEach((row) => {
+        const sel = row.querySelector("select");
+        const inp = row.querySelector(".voice-custom");
+        let v = sel.value;
+        if (v === VOICE_CUSTOM) v = cleanKey(inp.value);
+        if (v) vs[sel.dataset.who] = v;
+      });
+      LS.set("box_voices", vs);
+      LS.set("box_tts", {
+        speedMul: sp ? Number(sp.value) : 1,
+        pitch: pt ? Number(pt.value) : 0,
+      });
+      applyVoiceChoices();
+      toast("音色和语速已保存");
+    });
+  })();
 
   $("#tts-test") && $("#tts-test").addEventListener("click", async () => {
     if (!LS.get("box_keys", {}).minimax) { toast("先填 MiniMax Key 再试听"); return; }
@@ -981,9 +1027,16 @@
       const kd = cleanKey(rawD), km = cleanKey(rawM);
       LS.set("box_keys", { deepseek: kd, minimax: km });
       const vs = {};
-      document.querySelectorAll("#voice-picks select").forEach((s) => { vs[s.dataset.who] = s.value; });
+      document.querySelectorAll("#voice-picks .voice-row").forEach((row) => {
+        const sel = row.querySelector("select");
+        const inp = row.querySelector(".voice-custom");
+        let v = sel.value;
+        if (v === VOICE_CUSTOM) v = cleanKey(inp.value);      // 自定义音色 ID
+        if (v) vs[sel.dataset.who] = v;
+      });
       LS.set("box_voices", vs);
       applyVoiceChoices();
+      toast("音色已保存");
       if (kd !== rawD.trim() || km !== rawM.trim()) toast("Key 里有非法字符，已自动清掉");
       S.vol = parseFloat($("#vol").value) || 1; LS.set("box_vol", S.vol);
       $("#settings").hidden = true; toast("保存好了");
