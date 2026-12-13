@@ -73,7 +73,12 @@
       load: ["转一圈十二分钟。", "灯亮了。"], zuo: ["坐这个？", "晚上看最好。"] },
     { id: "hospital", name: "医院", x: 1360, y: 660, bg: "hospital", unlock: 90,
       load: ["别来这种地方。", "走廊尽头的灯坏了。"], zuo: ["我不喜欢这儿。", "快点走。"] },
-    { id: "snowpark", name: "冰雪乐园", x: 1300, y: 175, bg: "snowpark", unlock: 90,
+    { id: "beach", name: "海滩", x: 210, y: 880, bg: "beach", unlock: 70,
+      load: ["沙是热的。", "站远一点，浪会上来。"],
+      zuo: ["海把声音都吃了。", "……别站在潮线上。"],
+      lc: ["风把沙吹平了。", "……你想写什么？"],
+      sand: true },
+    { id: "snowpark", name: "雪山", x: 1300, y: 175, bg: "snowpark", unlock: 90,
       load: ["手套戴上。", "雪是假的，冷是真的。"], zuo: ["打雪仗？", "这地方是新建的。"] },
   ];
 
@@ -543,6 +548,34 @@
     } catch (e) {}
   }
 
+  /* ---------------- 海滩写字 ---------------- */
+  function updateSandBtn() {
+    const bar = $("#stickers");
+    if (!bar) return;
+    let b = $("#write-sand");
+    const loc = LOCS.find(l => l.id === S.loc);
+    const need = !!(loc && loc.sand);
+    if (need && !b) {
+      b = el("button", "stk", "写字");
+      b.id = "write-sand";
+      b.onclick = async (ev) => {
+        ev.stopPropagation();
+        if (!window.BOX_SAND) return;
+        await window.BOX_SAND.open((n) => {
+          const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
+          const txt = n > 12 ? "写了这么多。……我看完了。" : (n > 4 ? "……我看见了。" : "就写这几个字？");
+          pushLine(who, txt);
+          setFace(who, "smile");
+          S.mem.log.push({ role: "them", who, text: txt, t: Date.now() });
+          saveState();
+        });
+      };
+      bar.appendChild(b);
+    } else if (!need && b) {
+      b.remove();
+    }
+  }
+
   /* ---------------- 移动 ---------------- */
   function goTo(id, opts) {
     const loc = LOCS.find(l => l.id === id);
@@ -559,6 +592,7 @@
     pushLine(who, pool[Math.floor(Math.random() * pool.length)]);
     setFace(who, "normal");
     if (first) { addAff(5); toast("第一次来「" + loc.name + "」 好感 +5"); }
+    updateSandBtn();
     saveState();
   }
 
@@ -649,6 +683,7 @@
     const who = mode === "duo" ? "load" : mode;
     pushLine(who, (loc[who] || ["……"])[0]);
     setPhotoFull(LS.get("box_full", true));
+    updateSandBtn();
     layout();
   }
 
@@ -785,6 +820,7 @@
 
   window.onerror = function (m, s, l, c) { document.title = "ERR " + m + " @" + l + ":" + c; };
   try {
+  if (window.BOX_SAND) window.BOX_SAND.bind();
   layout();
   $("#voice-state").textContent = LS.get("box_voice", false) ? "开" : "关";
   $("#auto-state").textContent = LS.get("box_auto", false) ? "开" : "关";
@@ -794,6 +830,9 @@
     enter(q.get("m") || "load");
     if (q.get("map") === "1") setTimeout(openMap, 200);
     if (q.get("full") === "1") setTimeout(togglePhotoFull, 300);
+    if (q.get("sand") === "1") setTimeout(async () => {
+      if (window.BOX_SAND) { await window.BOX_SAND.open(() => {}); window.BOX_SAND.demo(); }
+    }, 400);
     const of = q.get("outfit");
     if (of != null) LS.set("box_outfit_load", Number(of) || 0);
     const lc = q.get("loc");
