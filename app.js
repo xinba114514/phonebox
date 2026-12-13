@@ -687,6 +687,8 @@
   }
 
   function openSettings() {
+    const dc = $("#dev-code");
+    if (dc) dc.textContent = window.BOX_DEVICE_CODE || "—";
     const k = LS.get("box_keys", {});
     $("#k-deepseek").value = k.deepseek || "";
     $("#k-minimax").value = k.minimax || "";
