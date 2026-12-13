@@ -31,8 +31,26 @@
     };
   }
 
+  const VOICES = [
+    ["Japanese_SportyStudent", "运动系学生（青年·活泼）"],
+    ["Japanese_OptimisticYouth", "乐观青年"],
+    ["Japanese_GentleButler", "温柔执事"],
+    ["Japanese_LoyalKnight", "忠诚骑士"],
+    ["Japanese_InnocentBoy", "纯真少年"],
+    ["Japanese_IntellectualSenior", "知性年长"],
+    ["Japanese_DominantMan", "强势男性"],
+    ["Japanese_SeriousCommander", "严肃指挥官"],
+    ["Japanese_GenerousIzakayaOwner", "居酒屋大叔"],
+    ["Japanese_KindLady", "温柔女性"],
+    ["Japanese_CalmLady", "沉静女性"],
+    ["Japanese_DependableWoman", "可靠女性"],
+    ["Japanese_GracefulMaiden", "优雅少女"],
+    ["Japanese_ColdQueen", "冷艳女王"],
+    ["Japanese_DecisivePrincess", "果决公主"],
+  ];
+
   const CHAR = {
-    load: { name: "Load", voice: "loadclone1128", fallback: "Japanese_GentleButler", speed: 0.9 },
+    load: { name: "Load", voice: "Japanese_SportyStudent", fallback: "Japanese_GentleButler", speed: 0.9 },
     zuo: { name: "左见", voice: "Japanese_LoyalKnight", fallback: "Japanese_InnocentBoy", speed: 0.95 },
     lc: { name: "林创", voice: "Japanese_InnocentBoy", fallback: "Japanese_GentleButler", speed: 0.92 },
   };
@@ -541,6 +559,14 @@
   }
 
   /* ---------------- 语音 ---------------- */
+  function applyVoiceChoices() {
+    const v = LS.get("box_voices", {}) || {};
+    ["load", "zuo", "lc"].forEach((k) => {
+      if (v[k] && CHAR[k]) CHAR[k].voice = v[k];
+    });
+  }
+  applyVoiceChoices();
+
   /* 只读台词，不读括号里的动作 */
   function spokenText(t) {
     return String(t || "")
@@ -916,6 +942,29 @@
     else if (act === "reset") askReset(b);
     else if (act === "close") $("#menu").hidden = true;
   });
+  function buildVoicePicks() {
+    const box = $("#voice-picks");
+    if (!box || box.dataset.built) return;
+    box.dataset.built = "1";
+    const cur = LS.get("box_voices", {}) || {};
+    ["load", "zuo", "lc"].forEach((k) => {
+      const row = document.createElement("label");
+      row.className = "voice-row";
+      row.innerHTML = "<span>" + CHAR[k].name + " 的音色</span>";
+      const sel = document.createElement("select");
+      sel.dataset.who = k;
+      VOICES.forEach(([id, cn]) => {
+        const o = document.createElement("option");
+        o.value = id; o.textContent = cn + "  (" + id + ")";
+        sel.appendChild(o);
+      });
+      sel.value = cur[k] || CHAR[k].voice;
+      row.appendChild(sel);
+      box.appendChild(row);
+    });
+  }
+  buildVoicePicks();
+
   $("#tts-test") && $("#tts-test").addEventListener("click", async () => {
     if (!LS.get("box_keys", {}).minimax) { toast("先填 MiniMax Key 再试听"); return; }
     toast("试听中…");
@@ -931,6 +980,10 @@
       const rawD = $("#k-deepseek").value, rawM = $("#k-minimax").value;
       const kd = cleanKey(rawD), km = cleanKey(rawM);
       LS.set("box_keys", { deepseek: kd, minimax: km });
+      const vs = {};
+      document.querySelectorAll("#voice-picks select").forEach((s) => { vs[s.dataset.who] = s.value; });
+      LS.set("box_voices", vs);
+      applyVoiceChoices();
       if (kd !== rawD.trim() || km !== rawM.trim()) toast("Key 里有非法字符，已自动清掉");
       S.vol = parseFloat($("#vol").value) || 1; LS.set("box_vol", S.vol);
       $("#settings").hidden = true; toast("保存好了");
