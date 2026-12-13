@@ -32,9 +32,9 @@
   }
 
   const CHAR = {
-    load: { name: "Load", voice: "loadclone1128", fallback: "male-qn-qingse" },
-    zuo: { name: "左见", voice: "Chinese (Mandarin)_Gentle_Youth", fallback: "male-qn-qingse" },
-    lc: { name: "林创", voice: "Chinese (Mandarin)_Gentleman", fallback: "male-qn-qingse" },
+    load: { name: "Load", voice: "Japanese_SeriousMan", fallback: "Japanese_IntellectualSenior" },
+    zuo: { name: "左见", voice: "Japanese_UpbeatYouth", fallback: "Japanese_SeriousMan" },
+    lc: { name: "林创", voice: "Japanese_IntellectualSenior", fallback: "Japanese_SeriousMan" },
   };
   const EMO = "normal smile happy shy worry sad angry cold tease okfine cute fun scared";
   const VEMO = { angry: "angry", sad: "sad", worry: "fearful", happy: "happy", smile: "happy" };
@@ -544,6 +544,45 @@
   }
 
   /* ---------------- 语音 ---------------- */
+  /* 只读台词，不读括号里的动作 */
+  function spokenText(t) {
+    return String(t || "")
+      .replace(/（[^）]*）/g, "")
+      .replace(/\([^)]*\)/g, "")
+      .replace(/【[^】]*】/g, "")
+      .replace(/〔[^〕]*〕/g, "")
+      .replace(/\*[^*]*\*/g, "")
+      .replace(/[（）]/g, "")
+      .trim();
+  }
+
+  /* 中文 → 日语（配音用），结果缓存在本地 */
+  const jaCache = LS.get("box_ja_cache", {}) || {};
+  async function toJapanese(text) {
+    if (jaCache[text]) return jaCache[text];
+    const keys = LS.get("box_keys", {});
+    keys.deepseek = cleanKey(keys.deepseek);
+    if (!keys.deepseek) return null;
+    try {
+      const r = await fetch("https://api.deepseek.com/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + keys.deepseek },
+        body: JSON.stringify({
+          model: "deepseek-chat", temperature: 0.4, max_tokens: 120,
+          messages: [{ role: "user", content:
+            "把下面这句中文台词翻成自然的日语口语（动漫台词口吻），只输出日语，不要引号、不要解释、不要中文：\n" + text }],
+        }),
+      });
+      const j2 = await r.json();
+      let ja = ((j2.choices || [{}])[0].message || {}).content || "";
+      ja = ja.replace(/^["「『]|["」』]$/g, "").trim();
+      if (!ja) return null;
+      jaCache[text] = ja;
+      LS.set("box_ja_cache", jaCache);
+      return ja;
+    } catch (e) { return null; }
+  }
+
   const vcache = new Map();
 
   // 语音 API：国内/国际两个域名、几个模型名都试一遍，把真实错误抛出来
@@ -588,22 +627,24 @@
   }
 
   async function speak(who, text, emo) {
-    if (!S.voice) return;                       // 语音开关没开
+    if (!S.voice) return;
     const meta = CHAR[who];
     if (!meta) return;
-    const key = who + "|" + emo + "|" + text;
+
+    const clean = spokenText(text);          // 括号里的动作不读
+    if (!clean) return;
+
+    const key = who + "|" + emo + "|" + clean;
     try {
       let url = vcache.get(key);
       if (!url) {
+        const ja = await toJapanese(clean);  // 翻成日语
+        const say = ja || clean;
         try {
-          url = await tts(text, meta.voice, emo);
+          url = await tts(say, meta.voice, emo);
         } catch (e1) {
-          if (meta.fallback && /20(54|13)|voice/i.test(e1.message || "")) {
-            url = await tts(text, meta.fallback, emo);     // 克隆音色不可用 → 换默认
-            toast("音色 " + meta.voice + " 不可用，已换成默认音色");
-          } else {
-            throw e1;
-          }
+          if (meta.fallback) url = await tts(say, meta.fallback, emo);
+          else throw e1;
         }
         vcache.set(key, url);
       }
@@ -611,7 +652,7 @@
       a.volume = S.vol;
       await a.play().catch((e) => { throw new Error("浏览器拒绝播放：" + (e.message || e)); });
     } catch (e) {
-      toast("语音：" + (e.message || e));        // 把真实错误显示出来
+      toast("语音：" + (e.message || e));
     }
   }
 
@@ -619,7 +660,8 @@
   window.BOX_TTS_TEST = async function () {
     const who = Object.keys(S.actors).length ? Object.keys(S.actors)[0] : "load";
     try {
-      const url = await tts("你好，我是" + CHAR[who].name + "。", CHAR[who].voice, "normal");
+      const ja = await toJapanese("你好，我是" + CHAR[who].name + "。");
+      const url = await tts(ja || "こんにちは。", CHAR[who].voice, "normal");
       const a = new Audio(url); a.volume = 1;
       await a.play();
       return "ok";
