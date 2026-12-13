@@ -90,56 +90,30 @@ window.BOX_FACES = {
    "name": "校服",
    "prefix": "zuo/front/",
    "faces": {
-    "normal": "xf_normal",
-    "smile": "xf_smile",
-    "cold": "xf_eye",
-    "happy": "xf_happy",
-    "angry": "xf_angry",
-    "worry": "xf_worry",
-    "sad": "xf_shy_worry",
-    "shy": "xf_shy",
-    "okfine": "xf_smile_say",
-    "cute": "xf_happy_say",
-    "tease": "xf_fun_say",
-    "fun": "xf_fun_normal"
+    "normal": "xf_normal", "smile": "xf_smile", "cold": "xf_eye", "happy": "xf_happy",
+    "angry": "xf_angry", "worry": "xf_worry", "sad": "xf_shy_worry", "shy": "xf_shy",
+    "okfine": "xf_smile_say", "cute": "xf_happy_say", "tease": "xf_fun_say", "fun": "xf_fun_smile"
    }
   },
   {
-   "id": "front2",
-   "name": "私服 A",
-   "prefix": "zuo/front2/",
+   "id": "dog",
+   "name": "小狗套装",
+   "prefix": "zuo/dog/",
    "faces": {
-    "normal": "2xf_normal",
-    "smile": "2xf_smile",
-    "cold": "2xf_eye",
-    "happy": "2xf_happy",
-    "angry": "2xf_eye_angry",
-    "worry": "2xf_worry",
-    "sad": "2xf_cry",
-    "shy": "2xf_eye_smile",
-    "okfine": "2xf_smile_say",
-    "cute": "2xf_happy_say",
-    "tease": "2xf_smile_say",
-    "fun": "2xf_normal_say"
+    "normal": "smile", "smile": "smile", "happy": "happy", "shy": "shy",
+    "worry": "worry", "sad": "shy_worry_smile", "angry": "worry",
+    "cold": "eye_shy", "okfine": "smile_say", "cute": "happy_say",
+    "tease": "smile_say", "fun": "happy"
    }
   },
   {
-   "id": "front3",
-   "name": "私服 B",
-   "prefix": "zuo/front3/",
+   "id": "jacket",
+   "name": "皮夹克",
+   "prefix": "zuo/jacket/",
    "faces": {
-    "normal": "3xf_normal",
-    "smile": "3xf_smile",
-    "cold": "3xf_eye",
-    "happy": "3xf_happy",
-    "angry": "3xf_angry",
-    "worry": "3xf_worry",
-    "sad": "3xf_worry",
-    "shy": "3xf_eye_smile",
-    "okfine": "3xf_smile_say",
-    "cute": "3xf_happy_say",
-    "tease": "3xf_fun_say",
-    "fun": "3xf_fun"
+    "normal": "normal", "smile": "smile", "happy": "happy", "shy": "shy",
+    "worry": "worry", "sad": "sad", "angry": "angry", "cold": "eye",
+    "okfine": "normal_say", "cute": "happy", "tease": "fun_say", "fun": "fun"
    }
   }
  ]
