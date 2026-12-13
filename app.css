@@ -265,3 +265,22 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 
 #stage16.photo-full #gamebox{display:block}
 #stage16.photo-full #notes{display:none}
+
+/* ---------- 激活口令门 ---------- */
+#gate{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
+  background:#0a0c10;padding:24px}
+.gate-card{width:min(420px,92vw);background:#fbf6ec;border-radius:18px;
+  padding:26px 24px 20px;text-align:center;
+  box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.gate-title{font-size:26px;letter-spacing:.35em;text-indent:.35em;color:#3a322c}
+.gate-sub{font-size:13px;color:#8b7f6f;margin:6px 0 18px}
+#gate-input{width:100%;box-sizing:border-box;padding:13px 10px;text-align:center;
+  font-size:20px;letter-spacing:.18em;font-family:ui-monospace,Menlo,Consolas,monospace;
+  border:1px solid rgba(140,120,95,.45);border-radius:12px;background:#fff;
+  color:#3a322c;outline:none;text-transform:uppercase}
+#gate-input:focus{border-color:#c66e58;box-shadow:0 0 0 3px rgba(198,110,88,.18)}
+#gate-btn{margin-top:14px;width:100%;padding:12px 0;border:none;border-radius:12px;
+  background:#c66e58;color:#fff8f1;font-size:16px;font-family:inherit}
+#gate-btn:disabled{opacity:.55}
+#gate-msg{min-height:20px;margin-top:10px;font-size:13px;color:#c2452f}
+.gate-tip{margin-top:8px;font-size:11px;color:#9a8f7f}
