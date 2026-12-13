@@ -284,3 +284,21 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 #gate-btn:disabled{opacity:.55}
 #gate-msg{min-height:20px;margin-top:10px;font-size:13px;color:#c2452f}
 .gate-tip{margin-top:8px;font-size:11px;color:#9a8f7f}
+
+#gate-name{width:100%;box-sizing:border-box;margin-top:10px;padding:11px 12px;text-align:center;
+  font-size:15px;font-family:inherit;border:1px solid rgba(140,120,95,.35);border-radius:12px;
+  background:#fffaf1;color:#3a322c;outline:none}
+#gate-name:focus{border-color:#c66e58}
+.gate-dev{margin-top:12px;font-size:11px;color:#8b7f6f;letter-spacing:.04em}
+.gate-dev b{color:#c66e58;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em}
+
+/* ---------- 沙地书写 ---------- */
+#sand{position:fixed;inset:0;z-index:150;background:#d9c39a url("assets/sand_texture.webp?v=39") center/cover no-repeat}
+#sand-canvas-wrap{position:absolute;inset:0}
+#sand-canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#sand-bar{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:10px;z-index:2}
+#sand-bar button{padding:11px 20px;border-radius:999px;border:none;font-family:inherit;font-size:15px;
+  background:rgba(255,250,240,.9);color:#3a322c;box-shadow:0 4px 14px rgba(90,70,45,.28)}
+#sand-done{background:#c66e58 !important;color:#fff8f1 !important}
+#sand-hint{position:absolute;left:50%;top:26px;transform:translateX(-50%);font-size:13px;
+  color:rgba(70,54,36,.65);letter-spacing:.08em;z-index:2}
