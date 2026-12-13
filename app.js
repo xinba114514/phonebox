@@ -549,31 +549,35 @@
     } catch (e) {}
   }
 
-  /* ---------------- 海滩写字 ---------------- */
-  function updateSandBtn() {
-    const bar = $("#stickers");
-    if (!bar) return;
-    let b = $("#write-sand");
+  /* ---------------- 海滩写字（沙地上的热点） ---------------- */
+  function updateSandSpot() {
+    const spot = $("#beach-spot");
+    const tip = $("#sand-tip");
+    if (!spot) return;
     const loc = LOCS.find(l => l.id === S.loc);
     const need = !!(loc && loc.sand);
-    if (need && !b) {
-      b = el("button", "stk", "写字");
-      b.id = "write-sand";
-      b.onclick = async (ev) => {
+    spot.hidden = !need;
+    if (tip) tip.hidden = !need;
+
+    if (need && tip && !tip.dataset.bound) {
+      tip.dataset.bound = "1";
+      tip.addEventListener("click", (e) => { e.stopPropagation(); spot.click(); });
+    }
+    if (need && !spot.dataset.bound) {
+      spot.dataset.bound = "1";
+      spot.addEventListener("click", async (ev) => {
         ev.stopPropagation();
         if (!window.BOX_SAND) return;
         await window.BOX_SAND.open((n) => {
           const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
-          const txt = n > 12 ? "写了这么多。……我看完了。" : (n > 4 ? "……我看见了。" : "就写这几个字？");
+          const txt = n > 12 ? "写了这么多。……我看完了。"
+                    : (n > 4 ? "……我看见了。" : "就写这几个字？");
           pushLine(who, txt);
           setFace(who, "smile");
           S.mem.log.push({ role: "them", who, text: txt, t: Date.now() });
           saveState();
         });
-      };
-      bar.appendChild(b);
-    } else if (!need && b) {
-      b.remove();
+      });
     }
   }
 
@@ -593,7 +597,7 @@
     pushLine(who, pool[Math.floor(Math.random() * pool.length)]);
     setFace(who, "normal");
     if (first) { addAff(5); toast("第一次来「" + loc.name + "」 好感 +5"); }
-    updateSandBtn();
+    updateSandSpot();
     saveState();
   }
 
@@ -684,7 +688,7 @@
     const who = mode === "duo" ? "load" : mode;
     pushLine(who, (loc[who] || ["……"])[0]);
     setPhotoFull(LS.get("box_full", true));
-    updateSandBtn();
+    updateSandSpot();
     layout();
   }
 
