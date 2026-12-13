@@ -34,7 +34,7 @@
   const CHAR = {
     load: { name: "Load", voice: "loadclone1128", fallback: "Japanese_GentleButler", speed: 0.9 },
     zuo: { name: "左见", voice: "Japanese_LoyalKnight", fallback: "Japanese_InnocentBoy", speed: 0.95 },
-    lc: { name: "林创", voice: "Japanese_IntellectualSenior", fallback: "Japanese_GentleButler", speed: 0.9 },
+    lc: { name: "林创", voice: "Japanese_InnocentBoy", fallback: "Japanese_GentleButler", speed: 0.92 },
   };
   const EMO = "normal smile happy shy worry sad angry cold tease okfine cute fun scared";
   const VEMO = { angry: "angry", sad: "sad", worry: "fearful", happy: "happy", smile: "happy" };
@@ -252,10 +252,7 @@
     LS.set(saveKey("seen"), Date.now());
   }
   function moodText() {
-    if (S.aff >= 85) return "安心";
-    if (S.aff >= 68) return "平静";
-    if (S.aff >= 60) return "有点远";
-    return "冷淡";
+    return String(S.aff);          // 直接显示好感度数值
   }
 
   /* ---------------- 背景 / 立绘 ---------------- */
