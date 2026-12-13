@@ -67,8 +67,9 @@
 
     { id: "oldschool", name: "旧校舍", x: 360, y: 395, bg: "old_school", unlock: 90, isNew: true,
       load: ["这里早该拆了。", "别乱碰。"], zuo: ["传说有鬼。", "我在这儿待过一晚。"] },
-    { id: "sea", name: "海边", x: 130, y: 700, bg: "sea", unlock: 90, isNew: true,
-      load: ["很远。", "海是灰的。"], zuo: ["叫一声试试。", "浪打上来，鞋湿了。"] },
+    { id: "sea", name: "跨海大桥", x: 130, y: 700, bg: "sea", unlock: 90, isNew: true,
+      load: ["风大，站里面。", "桥下有船。"], zuo: ["栏杆是凉的。", "……往下看会腿软。"],
+      lc: ["桥在震。", "……车过的时候，声音很大。"] },
     { id: "ferris", name: "摩天轮", x: 1250, y: 780, bg: "ferris", unlock: 90, isNew: true,
       load: ["转一圈十二分钟。", "灯亮了。"], zuo: ["坐这个？", "晚上看最好。"] },
     { id: "hospital", name: "医院", x: 1360, y: 660, bg: "hospital", unlock: 90,
