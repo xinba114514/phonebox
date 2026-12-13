@@ -973,7 +973,7 @@
       if (window.BOX_SAND) { await window.BOX_SAND.open(() => {}); window.BOX_SAND.demo(); }
     }, 400);
     const of = q.get("outfit");
-    if (of != null) LS.set("box_outfit_load", Number(of) || 0);
+    if (of != null) LS.set("box_outfit_" + (q.get("m") || "load"), Number(of) || 0);
     const lc = q.get("loc");
     if (lc) setTimeout(() => { S.aff = 100; goTo(lc); }, 250);
   }
