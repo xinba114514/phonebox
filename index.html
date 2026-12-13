@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
 <title>空盒子</title>
-<link rel="stylesheet" href="app.css?v=38">
+<link rel="stylesheet" href="app.css?v=39">
 </head>
 <body>
 
@@ -79,6 +79,16 @@
 
     </div>
 
+    <div id="sand" hidden>
+      <div id="sand-canvas-wrap"><canvas id="sand-canvas"></canvas></div>
+      <div id="sand-bar">
+        <button id="sand-clear">抹平</button>
+        <button id="sand-done">写完了</button>
+        <button id="sand-close">收起</button>
+      </div>
+      <div id="sand-hint">用手指(或鼠标)在沙上写字</div>
+    </div>
+
     <div id="map" hidden>
       <div id="map-wrap">
         <img id="map-img" src="assets/map.png" alt="地图">
@@ -136,9 +146,10 @@
   </div>
 </div>
 
-<script src="faces.js?v=38"></script>
-<script src="data.js?v=38"></script>
-<script src="gate.js?v=38"></script>
-<script src="app.js?v=38"></script>
+<script src="faces.js?v=39"></script>
+<script src="data.js?v=39"></script>
+<script src="gate.js?v=39"></script>
+<script src="sand.js?v=39"></script>
+<script src="app.js?v=39"></script>
 </body>
 </html>
