@@ -385,3 +385,10 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
   0%,100%{transform:translateY(0);opacity:.92}
   50%{transform:translateY(calc(var(--u)*-3));opacity:1}
 }
+
+/* 设置里的音色选择 */
+.voice-picks{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+.voice-row{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:13px;color:#4a4038}
+.voice-row select{flex:1;max-width:62%;padding:7px 10px;border-radius:10px;
+  border:1px solid #e0d2be;background:#fffaf2;color:#3a322c;font-family:inherit;font-size:12.5px}
