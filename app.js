@@ -33,8 +33,8 @@
 
   const CHAR = {
     load: { name: "Load", voice: "loadclone1128", fallback: "Japanese_GentleButler", speed: 0.9 },
-    zuo: { name: "左见", voice: "Japanese_GentleButler", fallback: "Japanese_InnocentBoy", speed: 0.95 },
-    lc: { name: "林创", voice: "Japanese_LoyalKnight", fallback: "Japanese_GentleButler", speed: 0.9 },
+    zuo: { name: "左见", voice: "Japanese_LoyalKnight", fallback: "Japanese_InnocentBoy", speed: 0.95 },
+    lc: { name: "林创", voice: "Japanese_IntellectualSenior", fallback: "Japanese_GentleButler", speed: 0.9 },
   };
   const EMO = "normal smile happy shy worry sad angry cold tease okfine cute fun scared";
   const VEMO = { angry: "angry", sad: "sad", worry: "fearful", happy: "happy", smile: "happy" };
