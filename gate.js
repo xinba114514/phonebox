@@ -41,9 +41,10 @@
     const s = [
       navigator.userAgent || "",
       navigator.language || "",
-      (navigator.languages || []).join(","),
-      screen.width, screen.height, screen.colorDepth,
-      window.devicePixelRatio || 1,
+      (navigator.languages || []).slice(0, 2).join(","),
+      Math.min(screen.width, screen.height), Math.max(screen.width, screen.height),
+      screen.colorDepth,
+      Math.round((window.devicePixelRatio || 1) * 20) / 20,
       new Date().getTimezoneOffset(),
       navigator.hardwareConcurrency || 0,
       navigator.maxTouchPoints || 0,
