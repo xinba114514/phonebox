@@ -10,10 +10,25 @@
   };
   /* 清洗 key：去掉中文全角、空格、引号等会让 HTTP 头报错的字符 */
   function cleanKey(s) {
-    return String(s || "")
-      .replace(/[\u0080-\uffff]/g, "")     // 非 ASCII 全删
-      .replace(/[\s\u00a0]+/g, "")          // 空白
-      .replace(/[^\x21-\x7e]/g, "");        // 保险：只留可见 ASCII
+    let t = String(s || "")
+      .replace(/[\u0080-\uffff]/g, "")       // 非 ASCII 全删
+      .replace(/[\s\u00a0]+/g, "")            // 空白
+      .replace(/[^\x21-\x7e]/g, "");          // 只留可见 ASCII
+    t = t.replace(/^["'`]+|["'`]+$/g, "");      // 引号
+    t = t.replace(/^authorization:?/i, "");     // 误粘贴的字段名
+    t = t.replace(/^bearer/i, "");              // 误粘贴的 Bearer
+    return t;
+  }
+
+  /* 诊断用：告诉用户 key 现在长什么样（不泄露全文） */
+  function keyInfo() {
+    const k = cleanKey((LS.get("box_keys", {}) || {}).minimax || "");
+    return {
+      len: k.length,
+      head: k.slice(0, 8),
+      tail: k.slice(-4),
+      jwt: k.startsWith("eyJ"),
+    };
   }
 
   const CHAR = {
@@ -609,7 +624,8 @@
       await a.play();
       return "ok";
     } catch (e) {
-      return e.message || String(e);
+      const i = keyInfo();
+      return (e.message || String(e)) + " ｜ key: 长度" + i.len + " 开头" + i.head + (i.jwt ? " (像JWT)" : "");
     }
   };
 
@@ -864,6 +880,8 @@
   $("#tts-test") && $("#tts-test").addEventListener("click", async () => {
     if (!LS.get("box_keys", {}).minimax) { toast("先填 MiniMax Key 再试听"); return; }
     toast("试听中…");
+    const i = keyInfo();
+    if (!i.len) { toast("Key 是空的（可能没保存，或被清洗光了）"); return; }
     const r = await window.BOX_TTS_TEST();
     toast(r === "ok" ? "试听成功，有声音吗？" : ("失败：" + r));
   });
