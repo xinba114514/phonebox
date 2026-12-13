@@ -281,18 +281,44 @@
       preload(id); setFace(id, "normal");
     });
   }
+  const imgCache = new Map();
+  function loadImg(src) {
+    if (imgCache.has(src)) return imgCache.get(src);
+    const pr = new Promise((res) => {
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = () => res(null);
+      im.src = src;
+    });
+    imgCache.set(src, pr);
+    return pr;
+  }
   function preload(id) {
     const o = outfitOf(id); if (!o) return;
-    Object.values(o.faces || {}).forEach(f => { const i = new Image(); i.src = "assets/" + o.prefix + f + ".webp?v=10"; });
+    Object.values(o.faces || {}).forEach(f => loadImg("assets/" + o.prefix + f + ".webp?v=10"));
   }
-  function setFace(id, emo) {
+  function preloadOutfit(id, idx) {
+    const outfits = F[id] || [];
+    const o = outfits[idx]; if (!o) return Promise.resolve();
+    return Promise.all(Object.values(o.faces || {}).map(f => loadImg("assets/" + o.prefix + f + ".webp?v=10")));
+  }
+  async function setFace(id, emo) {
     const st = S.actors[id]; if (!st) return;
     const src = faceSrc(id, emo); if (!src) return;
+
+    st.pending = src;
+    await loadImg(src);                       // 等这张图解码完再换
+    if (st.pending !== src) return;           // 期间又点了别的衣服 → 以最新的为准
+    if (st.cur === src) { st.emo = emo; return; }
+
     const back = st.imgs[1 - st.front], front = st.imgs[st.front];
-    if (back.dataset.src === src || front.dataset.src === src) { st.emo = emo; return; }
     back.src = src; back.dataset.src = src;
+    if (!back.complete) {
+      await new Promise((r) => { back.onload = r; setTimeout(r, 1500); });
+    }
+    if (st.pending !== src) return;
     back.classList.add("on"); front.classList.remove("on");
-    st.front = 1 - st.front; st.emo = emo;
+    st.front = 1 - st.front; st.emo = emo; st.cur = src;
   }
   function setFocus(id) {
     S.focus = id;
@@ -635,9 +661,12 @@
       (F[id] || []).forEach((o, i) => {
         const cur = outfitOf(id).id === o.id;
         const b = el("button", cur ? "on" : "", (cur ? "✓ " : "") + o.name);
-        b.onclick = () => {
+        b.onclick = async () => {
+          b.disabled = true;
+          b.textContent = "换装中…";
           LS.set("box_outfit_" + id, i);
-          setFace(id, S.actors[id].emo);
+          await preloadOutfit(id, i);                 // 整件衣服的表情图先下完
+          await setFace(id, S.actors[id].emo);
           openOutfits();
           toast(CHAR[id].name + " 换成「" + o.name + "」");
         };
@@ -689,6 +718,11 @@
   function openSettings() {
     const dc = $("#dev-code");
     if (dc) dc.textContent = window.BOX_DEVICE_CODE || "—";
+    const li = $("#lic-info");
+    const lic = window.BOX_LICENSE || {};
+    if (li) li.textContent = lic.code
+      ? ("激活信息：" + (lic.name || "未命名") + " · " + lic.code)
+      : "激活信息：—";
     const k = LS.get("box_keys", {});
     $("#k-deepseek").value = k.deepseek || "";
     $("#k-minimax").value = k.minimax || "";
