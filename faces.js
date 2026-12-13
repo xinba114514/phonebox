@@ -120,26 +120,23 @@ window.BOX_FACES = {
 ,
  "lc": [
   {
-   "id": "lc_uniform",
+   "id": "front",
    "name": "校服",
    "prefix": "lc/uniform/",
    "faces": {
-    "normal": "normal",
-    "smile": "smile",
-    "shy": "shy",
-    "shy_smile": "shy_smile",
-    "worry": "worry",
-    "sad": "sad",
-    "angry": "angry",
-    "cold": "cold",
-    "eye": "eye",
-    "think": "think",
-    "surprise": "surprise",
-    "tease": "tease",
-    "cute": "cute",
-    "fun": "fun",
-    "okfine": "okfine",
-    "happy": "happy"
+    "normal": "normal", "smile": "smile", "cold": "cold", "happy": "happy",
+    "angry": "angry", "worry": "worry", "sad": "sad", "shy": "shy",
+    "okfine": "okfine", "cute": "cute", "tease": "tease", "fun": "fun"
+   }
+  },
+  {
+   "id": "shirt",
+   "name": "条纹衬衫",
+   "prefix": "lc/shirt/",
+   "faces": {
+    "normal": "normal", "smile": "smile", "cold": "eye", "happy": "smile",
+    "angry": "eye_angry", "worry": "eye_angry", "sad": "eye", "shy": "eye",
+    "okfine": "normal_say", "cute": "smile", "tease": "eye_angry_say", "fun": "eye_angry_say"
    }
   }
  ]
