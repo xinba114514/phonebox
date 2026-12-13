@@ -8,6 +8,14 @@
     get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   };
+  /* 清洗 key：去掉中文全角、空格、引号等会让 HTTP 头报错的字符 */
+  function cleanKey(s) {
+    return String(s || "")
+      .replace(/[\u0080-\uffff]/g, "")     // 非 ASCII 全删
+      .replace(/[\s\u00a0]+/g, "")          // 空白
+      .replace(/[^\x21-\x7e]/g, "");        // 保险：只留可见 ASCII
+  }
+
   const CHAR = {
     load: { name: "Load", voice: "loadclone1128", fallback: "male-qn-qingse" },
     zuo: { name: "左见", voice: "Chinese (Mandarin)_Gentle_Youth", fallback: "male-qn-qingse" },
@@ -414,6 +422,7 @@
 
   async function ask(userText, hint) {
     const keys = LS.get("box_keys", {});
+    keys.deepseek = cleanKey(keys.deepseek);
     if (!keys.deepseek) throw new Error("先去设置里填 DeepSeek Key");
     const msgs = [{ role: "system", content: buildSystem() }];
     (S.mem.log || []).slice(-12).forEach(it => {
@@ -525,6 +534,7 @@
   // 语音 API：国内/国际两个域名、几个模型名都试一遍，把真实错误抛出来
   async function tts(text, voiceId, emo) {
     const keys = LS.get("box_keys", {});
+    keys.minimax = cleanKey(keys.minimax);
     if (!keys.minimax) throw new Error("没填 MiniMax Key");
     const hosts = ["api.minimax.cn", "api.minimaxi.com"];
     const models = ["speech-2.5-hd-preview", "speech-02-hd", "speech-02-turbo"];
@@ -861,7 +871,10 @@
   $("#settings").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.act === "save") {
-      LS.set("box_keys", { deepseek: $("#k-deepseek").value.trim(), minimax: $("#k-minimax").value.trim() });
+      const rawD = $("#k-deepseek").value, rawM = $("#k-minimax").value;
+      const kd = cleanKey(rawD), km = cleanKey(rawM);
+      LS.set("box_keys", { deepseek: kd, minimax: km });
+      if (kd !== rawD.trim() || km !== rawM.trim()) toast("Key 里有非法字符，已自动清掉");
       S.vol = parseFloat($("#vol").value) || 0.8; LS.set("box_vol", S.vol);
       $("#settings").hidden = true; toast("保存好了");
     } else $("#settings").hidden = true;
