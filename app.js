@@ -42,7 +42,7 @@
   const VOICE_CUSTOM = "__custom__";
 
   const CHAR = {
-    load: { name: "Load", voice: "Japanese_SportyStudent", fallback: "Japanese_GentleButler", speed: 0.9 },
+    load: { name: "Load", voice: "loadclone1128", fallback: "Japanese_SportyStudent", speed: 0.9 },
     zuo: { name: "左见", voice: "Japanese_LoyalKnight", fallback: "Japanese_InnocentBoy", speed: 0.95 },
     lc: { name: "林创", voice: "Japanese_InnocentBoy", fallback: "Japanese_GentleButler", speed: 0.92 },
   };
@@ -552,6 +552,11 @@
 
   /* ---------------- 语音 ---------------- */
   function applyVoiceChoices() {
+    // 默认音色改版：清一次用户存过的旧选择，避免盖住新默认
+    if (LS.get("box_voices_ver") !== "2") {
+      LS.set("box_voices", {});
+      LS.set("box_voices_ver", "2");
+    }
     const v = LS.get("box_voices", {}) || {};
     ["load", "zuo", "lc"].forEach((k) => {
       if (v[k] && CHAR[k]) CHAR[k].voice = v[k];
@@ -617,7 +622,7 @@
           const vs = {
             voice_id: voiceId,
             speed: Math.max(0.5, Math.min(2, baseSpeed * (ttsCfg.speedMul || 1))),
-            vol: 3,
+            vol: 4,
             pitch: Math.max(-12, Math.min(12, ttsCfg.pitch || 0)),
           };
           if (VEMO[emo]) vs.emotion = VEMO[emo];
