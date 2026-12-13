@@ -209,7 +209,7 @@
   const S = {
     mode: null, focus: "load", loc: "home", aff: 69, day: 1,
     actors: {}, mem: null, busy: false, voice: false, auto: false,
-    vol: LS.get("box_vol", 0.8) || 0.8, subLines: [], autoTimer: null, lastAct: Date.now(),
+    vol: LS.get("box_vol", 1) || 1, subLines: [], autoTimer: null, lastAct: Date.now(),
   };
   LOCS.forEach(l => { l.lc = LC_LINES[l.id] || l.load; });
 
@@ -597,7 +597,7 @@
     for (const host of hosts) {
       for (const model of models) {
         try {
-          const vs = { voice_id: voiceId, speed: typeof speed === "number" ? speed : 0.9, vol: 1, pitch: 0 };
+          const vs = { voice_id: voiceId, speed: typeof speed === "number" ? speed : 0.9, vol: 3, pitch: 0 };
           if (VEMO[emo]) vs.emotion = VEMO[emo];
           const r = await fetch("https://" + host + "/v1/t2a_v2", {
             method: "POST",
@@ -649,7 +649,7 @@
         vcache.set(key, url);
       }
       const a = new Audio(url);
-      a.volume = S.vol;
+      a.volume = Math.max(0.15, Math.min(1, S.vol || 1));   // 只调播放音量，不碰音频数据
       await a.play().catch((e) => { throw new Error("浏览器拒绝播放：" + (e.message || e)); });
     } catch (e) {
       toast("语音：" + (e.message || e));
@@ -935,7 +935,7 @@
       const kd = cleanKey(rawD), km = cleanKey(rawM);
       LS.set("box_keys", { deepseek: kd, minimax: km });
       if (kd !== rawD.trim() || km !== rawM.trim()) toast("Key 里有非法字符，已自动清掉");
-      S.vol = parseFloat($("#vol").value) || 0.8; LS.set("box_vol", S.vol);
+      S.vol = parseFloat($("#vol").value) || 1; LS.set("box_vol", S.vol);
       $("#settings").hidden = true; toast("保存好了");
     } else $("#settings").hidden = true;
   });
