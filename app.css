@@ -520,3 +520,38 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 
 .m3-cell.no{animation:m3no .26s ease}
 @keyframes m3no{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* ---------- 抓娃娃机 ---------- */
+#claw{position:fixed;inset:0;z-index:172;background:rgba(16,12,9,.92);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.claw-head{display:flex;align-items:center;gap:20px;color:#f6ecdc}
+.claw-title{font-size:16px;letter-spacing:.18em}
+.claw-stat{font-size:14px}
+.claw-stat b{color:#ffd9a8;font-size:18px}
+#claw-close{padding:8px 18px;border:none;border-radius:999px;background:#fffaf1;color:#3a322c;
+  font-family:inherit;font-size:13px;cursor:pointer}
+#claw-stage{position:relative;width:min(86vw,760px);height:min(52vh,380px);
+  background:linear-gradient(#2b1f2c,#1b1419);border-radius:16px;overflow:hidden;
+  box-shadow:inset 0 0 60px rgba(120,60,140,.35), 0 14px 40px rgba(0,0,0,.5)}
+#claw-stage::before{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 2px, transparent 2px 46px)}
+#claw-arm{position:absolute;top:0;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;transition:top .5s ease, left .55s ease;z-index:3}
+#claw-arm.down{top:calc(50% - 40px)}
+#claw-arm.carry{top:0}
+.claw-rod{width:3px;height:calc(min(52vh,380px) * 0.36);background:#d9c7a4}
+.claw-hook{font-size:34px;color:#e8d6ae;margin-top:-10px;transform:rotate(180deg)}
+#claw-pit{position:absolute;left:0;right:0;bottom:0;top:34%}
+.claw-toy{position:absolute;width:10%;transform:translate(-50%,-50%);
+  filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));pointer-events:none;transition:transform .2s ease}
+.claw-toy.grabbed{transform:translate(-50%,-130%) scale(.85)}
+#claw-hole{position:absolute;left:3%;bottom:4%;width:10%;height:12%;
+  background:radial-gradient(#120c10,#000);border-radius:50%;box-shadow:0 0 24px rgba(0,0,0,.9)}
+.claw-ctrl{display:flex;gap:14px}
+.claw-ctrl button{padding:11px 26px;border:none;border-radius:999px;font-family:inherit;
+  font-size:15px;background:#fffaf1;color:#3a322c;cursor:pointer;user-select:none;touch-action:none}
+#claw-drop{background:#c66e58;color:#fff8f1}
+#claw-bag{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:80vw}
+.claw-bagitem{display:flex;align-items:center;gap:6px;color:#f6ecdc;font-size:12.5px;
+  background:rgba(255,250,240,.10);padding:4px 10px;border-radius:999px}
+.claw-bagitem img{width:22px;height:22px;object-fit:contain}
