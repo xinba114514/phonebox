@@ -243,10 +243,27 @@
   }
 
   /* ---------------- 存档 ---------------- */
+  function startOfDay(ts) {
+    const d = new Date(ts);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  }
+  /* 第几天 = 从第一次打开那天算起（跨天自动 +1） */
+  function dayNow() {
+    let start = LS.get(saveKey("start"), 0);
+    if (!start || !Number.isFinite(start)) {
+      const seen = LS.get(saveKey("seen"), 0);          // 上次玩的日子
+      start = startOfDay(seen || Date.now());
+      LS.set(saveKey("start"), start);
+    }
+    const diff = startOfDay(Date.now()) - startOfDay(start);
+    return Math.max(1, Math.floor(diff / 86400000) + 1);
+  }
+
   function saveKey(s) { return "box3_" + S.mode + "_" + s; }
   function loadState() {
     S.aff = LS.get(saveKey("aff"), 69);
-    S.day = LS.get(saveKey("day"), 1);
+    S.day = dayNow();
+    LS.set(saveKey("day"), S.day);
     S.loc = LS.get(saveKey("loc"), "home");
     S.mem = LS.get(saveKey("mem"), { log: [], summary: "", visited: [] }) || {};
     if (!S.mem.log) S.mem.log = [];
@@ -1084,6 +1101,7 @@
     S.mode = mode;
     S.focus = mode === "duo" ? "load" : mode;
     loadState();
+    S.day = dayNow();
     $("#pick").hidden = true;
     const list = mode === "duo" ? ["load", "zuo"] : [mode];
     buildActors(list);
