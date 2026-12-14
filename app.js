@@ -1400,6 +1400,7 @@ function layout() {
   window.onerror = function (m, s, l, c) { document.title = "ERR " + m + " @" + l + ":" + c; };
   try {
   if (window.BOX_SAND) window.BOX_SAND.bind();
+  if (window.BOX_MATCH3) window.BOX_MATCH3.bind();
   layout();
   $("#voice-state").textContent = LS.get("box_voice", false) ? "开" : "关";
   $("#auto-state").textContent = LS.get("box_auto", false) ? "开" : "关";
@@ -1411,6 +1412,9 @@ function layout() {
     if (q.get("full") === "1") setTimeout(togglePhotoFull, 300);
     if (q.get("kitchen") === "1") setTimeout(() => { if (typeof goKitchen === "function") goKitchen(); }, 500);
     if (q.get("game") === "1") setTimeout(() => { if (window.BOX_MATCH3) window.BOX_MATCH3.open(() => {}); }, 600);
+    if (q.get("m3play") === "1") setTimeout(async () => {
+      if (window.BOX_MATCH3) await window.BOX_MATCH3.debugPlay();
+    }, 1400);
     if (q.get("buy") === "1") setTimeout(() => { if (window.BOX_FOOD) window.BOX_FOOD.openBuyMenu(() => {}); }, 500);
     if (q.get("order") === "1") setTimeout(() => { if (window.BOX_FOOD) window.BOX_FOOD.openOrderMenu(() => {}); }, 500);
     if (q.get("dish")) setTimeout(() => { if (window.BOX_FOOD) window.BOX_FOOD.show(q.get("dish")); }, 700);
