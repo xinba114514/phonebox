@@ -281,6 +281,7 @@
   }
 
   function setBg(name) {
+    window.BOX_BG_NAME = name;                 // 给拍照用
     const box = $("#photo");
     const layers = Array.from(box.querySelectorAll(".bgimg"));
     const cur = layers.find(l => l.classList.contains("on")) || layers[0];
@@ -932,7 +933,19 @@
   $("#menu").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     const act = b.dataset.act;
-    if (act === "home") goHome();
+    if (act === "camera") {
+      $("#menu").hidden = true;
+      const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
+      const last = S.subLines.length ? S.subLines[S.subLines.length - 1] : null;
+      window.BOX_CAM && window.BOX_CAM.preview({ who: CHAR[who] ? CHAR[who].name : "", text: last ? last.text : "" });
+      window.addEventListener("box-shot-saved", (ev) => {
+        if (!ev.detail) { toast("相册满了，先删几张"); return; }
+        pushLine(who, "……");
+        reply("（我把你拍了下来）", "她刚才举起手机/相机把你拍了下来。你说一句，一句话，符合你的性格。");
+      }, { once: true });
+    }
+    else if (act === "album") { $("#menu").hidden = true; window.BOX_CAM && window.BOX_CAM.openAlbum(); }
+    else if (act === "home") goHome();
     else if (act === "outfit") openOutfits();
     else if (act === "voice") {
       S.voice = !S.voice; LS.set("box_voice", S.voice);
@@ -1077,6 +1090,12 @@
     enter(q.get("m") || "load");
     if (q.get("map") === "1") setTimeout(openMap, 200);
     if (q.get("full") === "1") setTimeout(togglePhotoFull, 300);
+    if (q.get("shot") === "1") setTimeout(async () => {
+      if (!window.BOX_CAM) return;
+      const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
+      const last = S.subLines.length ? S.subLines[S.subLines.length - 1] : null;
+      await window.BOX_CAM.preview({ who: CHAR[who] ? CHAR[who].name : "", text: last ? last.text : "" });
+    }, 700);
     if (q.get("sand") === "1") setTimeout(async () => {
       if (window.BOX_SAND) { await window.BOX_SAND.open(() => {}); window.BOX_SAND.demo(); }
     }, 400);
