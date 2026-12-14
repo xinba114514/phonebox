@@ -817,6 +817,9 @@
     water: ["矿泉水", "你们在咖啡馆，她点了一瓶矿泉水。"],
     crepe: ["可丽饼", "你们在咖啡馆，她点了一份可丽饼。"],
     burger: ["芝士汉堡套餐", "你们在咖啡馆，她点了芝士汉堡套餐（汉堡＋咖啡）。"],
+    oden: ["关东煮", "你们在便利店，她买了一份关东煮（萝卜、蛋、魔芋）。"],
+    chips: ["薯片", "你们在便利店，她买了一包薯片。"],
+    soda: ["汽水", "你们在便利店，她买了一罐汽水。"],
   };
 
   function updateServiceBtns() {
@@ -829,6 +832,8 @@
       kBtn.querySelector("span").textContent = S.inKitchen ? "回" : "厨";
     }
     if (oBtn) oBtn.hidden = !atCafe;
+    const bBtn = $("#btn-buy");
+    if (bBtn) bBtn.hidden = !(loc && loc.id === "store");
     if (!atHome && S.inKitchen) { S.inKitchen = false; setBg(bgFor(loc)); }
     const km = $("#kitchen-menu");
     if (km && (!atHome || !S.inKitchen)) km.hidden = true;
@@ -1324,6 +1329,10 @@
   document.querySelectorAll("#kitchen-menu [data-dish]").forEach((b) => {
     b.addEventListener("click", (e) => { e.stopPropagation(); serveDish(b.dataset.dish); });
   });
+  $("#btn-buy") && $("#btn-buy").addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (window.BOX_FOOD) window.BOX_FOOD.openBuyMenu((k) => serveDish(k));
+  });
   $("#btn-order") && $("#btn-order").addEventListener("click", (e) => {
     e.stopPropagation();
     if (window.BOX_FOOD) window.BOX_FOOD.openOrderMenu((k) => serveDish(k));
@@ -1495,6 +1504,7 @@
     if (q.get("map") === "1") setTimeout(openMap, 200);
     if (q.get("full") === "1") setTimeout(togglePhotoFull, 300);
     if (q.get("kitchen") === "1") setTimeout(() => { if (typeof goKitchen === "function") goKitchen(); }, 500);
+    if (q.get("buy") === "1") setTimeout(() => { if (window.BOX_FOOD) window.BOX_FOOD.openBuyMenu(() => {}); }, 500);
     if (q.get("order") === "1") setTimeout(() => { if (window.BOX_FOOD) window.BOX_FOOD.openOrderMenu(() => {}); }, 500);
     if (q.get("dish")) setTimeout(() => { if (window.BOX_FOOD) window.BOX_FOOD.show(q.get("dish")); }, 700);
     if (q.get("shellview") === "1") setTimeout(() => { const v = $("#shell-view"); if (v) { $("#sv-who").textContent = "Load"; v.hidden = false; v.dataset.who = S.mode; } }, 500);
