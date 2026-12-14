@@ -491,3 +491,29 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 
 #buy-menu{left:auto !important;right:calc(var(--u)*42) !important;width:calc(var(--u)*236);
   top:calc(var(--u)*250) !important;bottom:auto !important;max-height:52%}
+
+/* ---------- 电玩城消消乐 ---------- */
+#match3{position:fixed;inset:0;z-index:170;background:rgba(18,14,10,.9);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.m3-head{display:flex;align-items:center;gap:22px;color:#f6ecdc;font-size:15px;letter-spacing:.08em}
+.m3-stat b{font-size:19px;color:#ffd9a8;font-weight:500}
+#m3-close{padding:8px 18px;border:none;border-radius:999px;background:#fffaf1;color:#3a322c;
+  font-family:inherit;font-size:13px;cursor:pointer}
+#m3-board{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;
+  padding:12px;border-radius:18px;background:rgba(255,250,240,.10);
+  box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.m3-cell{width:min(8.4vh,60px);height:min(8.4vh,60px);border-radius:14px;border:none;
+  background:#fbf5ea;display:flex;align-items:center;justify-content:center;
+  padding:2px;cursor:pointer;transition:transform .1s ease, box-shadow .12s ease}
+.m3-cell img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.m3-cell.pick{outline:3px solid #ffb066;transform:scale(1.06)}
+.m3-cell.pop{animation:m3pop .18s ease-out forwards}
+@keyframes m3pop{to{transform:scale(.2);opacity:0}}
+.m3-tip{color:rgba(246,236,220,.72);font-size:12.5px;letter-spacing:.08em}
+#m3-result{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:14px;background:rgba(18,14,10,.86)}
+.m3-res-title{font-size:26px;color:#ffd9a8;letter-spacing:.2em}
+.m3-res-sub{font-size:15px;color:#f6ecdc}
+#m3-result button{padding:11px 26px;border:none;border-radius:999px;font-family:inherit;
+  font-size:14px;background:#fffaf1;color:#3a322c;cursor:pointer}
+#m3-result button:first-of-type{background:#c66e58;color:#fff8f1}
