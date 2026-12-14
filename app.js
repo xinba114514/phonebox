@@ -548,7 +548,7 @@
         pushLine(s.who, s.text);
         await speak(s.who, s.text, s.emo);
         S.mem.log.push({ role: "them", who: s.who, text: s.text, t: Date.now() });
-        await new Promise(r => setTimeout(r, 260));
+        if (segs.indexOf(s) < segs.length - 1) await waitGap(260);
       }
       saveState(); compress();
     } catch (e) {
@@ -683,6 +683,28 @@
   let curAudio = null;
   let curStop = null;          // 正在等的那句的“停止”函数
 
+  /* 可跳过的等待：点一下人物 → 立刻说下一句 */
+  let lineSkip = null;
+  function setMore(v) {
+    const g = $("#gamebox");
+    if (g) g.classList.toggle("more", !!v);
+  }
+  function skipWait() {
+    if (!lineSkip) return false;
+    const f = lineSkip; lineSkip = null;
+    try { f(); } catch (e) {}
+    return true;
+  }
+  function waitGap(ms) {
+    return new Promise((res) => {
+      let done = false;
+      const fin = () => { if (!done) { done = true; lineSkip = null; setMore(false); res(); } };
+      lineSkip = fin;
+      setMore(true);
+      setTimeout(fin, ms);
+    });
+  }
+
   /* 打断：停掉当前这句，作废正在生成/播放的整段 */
   function interrupt() {
     S.gen = (S.gen || 0) + 1;
@@ -702,7 +724,7 @@
 
     // 没有语音开关 / 没有 key：按字数估个时长，保证台词之间有节奏
     if (!S.voice || !LS.get("box_keys", {}).minimax) {
-      await new Promise(r => setTimeout(r, estMs(clean)));
+      await waitGap(estMs(clean));                 // 同样可跳过
       return;
     }
 
@@ -726,8 +748,10 @@
       a.volume = Math.max(0.15, Math.min(1, S.vol || 1));
       await new Promise((res) => {
         let done = false;
-        const fin = () => { if (!done) { done = true; curStop = null; res(); } };
-        curStop = fin;                             // 被打断时立即结束等待
+        const fin = () => { if (!done) { done = true; curStop = null; lineSkip = null; setMore(false); res(); } };
+        curStop = fin;
+        lineSkip = () => { try { a.pause(); } catch (e) {} fin(); };   // 点一下：这句直接跳过
+        setMore(true);
         a.onended = fin;
         a.onerror = fin;
         setTimeout(fin, estMs(clean) + 4000);
@@ -1005,7 +1029,9 @@
     "她把额头抵在你背上，没动。你回一句，一行。",
   ];
   function poke(id) {
-    interrupt();                                 // 正在说话就打断，重新回应
+    // 还有台词没说完 → 跳过间隔，直接说下一句（不重新生成、不打断）
+    if (skipWait()) return;
+    if (S.busy) return;                          // 正在生成，别重复请求
     // 1) 先立刻换表情（不等模型）
     const i = S.emoI[id] || 0;
     const emo = EMO_ROT[i % EMO_ROT.length];
@@ -1026,6 +1052,7 @@
     addAff(1);
     const hint = Object.keys(S.actors).length > 1
       ? "她在对 " + CHAR[S.focus].name + " 说话，另一个人也在场。" : "";
+    interrupt();                                 // 新消息优先，丢掉还没说完的旧台词
     await reply(text, hint);
   }
 
