@@ -964,6 +964,20 @@
     else if (act === "touch") poke(Object.keys(S.actors).length > 1 ? S.focus : S.mode);
     else if (act === "menu") $("#menu").hidden = !$("#menu").hidden;
   });
+  /* 右侧独立按钮 */
+  function shootNow() {
+    const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
+    const last = S.subLines.length ? S.subLines[S.subLines.length - 1] : null;
+    window.BOX_CAM && window.BOX_CAM.preview({ who: CHAR[who] ? CHAR[who].name : "", text: last ? last.text : "" });
+    window.addEventListener("box-shot-saved", (ev) => {
+      if (!ev.detail) { toast("相册满了，先删几张"); return; }
+      pushLine(who, "……");
+      reply("（我把你拍了下来）", "她刚才举起手机把你拍了下来。你说一句，一句话，符合你的性格。");
+    }, { once: true });
+  }
+  $("#btn-camera") && $("#btn-camera").addEventListener("click", (e) => { e.stopPropagation(); shootNow(); });
+  $("#btn-outfit") && $("#btn-outfit").addEventListener("click", (e) => { e.stopPropagation(); openOutfits(); });
+
   $("#menu").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     const act = b.dataset.act;
@@ -1124,6 +1138,7 @@
     enter(q.get("m") || "load");
     if (q.get("map") === "1") setTimeout(openMap, 200);
     if (q.get("full") === "1") setTimeout(togglePhotoFull, 300);
+    if (q.get("menu") === "1") setTimeout(() => { $("#menu").hidden = false; }, 500);
     if (q.get("shot") === "1") setTimeout(async () => {
       if (!window.BOX_CAM) return;
       const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
