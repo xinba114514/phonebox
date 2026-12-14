@@ -1236,6 +1236,15 @@ function layout() {
         "。你说 1~2 句，带表情标签，符合你的性格。");
     });
   });
+  $("#btn-claw") && $("#btn-claw").addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!window.BOX_CLAW) { toast("抓娃娃机没加载出来，刷新一下"); return; }
+    window.BOX_CLAW.open((total) => {
+      reply("（我把抓到的娃娃数给他看）",
+        "你们在电玩城的抓娃娃机前。她一共抓到了 " + total + " 只娃娃。" +
+        "你说 1~2 句，带表情标签，符合你的性格。");
+    });
+  });
   $("#btn-buy") && $("#btn-buy").addEventListener("click", (e) => {
     e.stopPropagation();
     if (window.BOX_FOOD) window.BOX_FOOD.openBuyMenu((k) => serveDish(k));
@@ -1413,6 +1422,7 @@ function layout() {
     if (q.get("map") === "1") setTimeout(openMap, 200);
     if (q.get("full") === "1") setTimeout(togglePhotoFull, 300);
     if (q.get("kitchen") === "1") setTimeout(() => { if (typeof goKitchen === "function") goKitchen(); }, 500);
+    if (q.get("clawbtn") === "1") setTimeout(() => { const b = $("#btn-claw"); if (b) b.click(); }, 900);
     if (q.get("claw") === "1") setTimeout(() => { if (window.BOX_CLAW) window.BOX_CLAW.open(() => {}); }, 600);
     if (q.get("game") === "1") setTimeout(() => { if (window.BOX_MATCH3) window.BOX_MATCH3.open(() => {}); }, 600);
     if (q.get("m3play") === "1") setTimeout(async () => {
