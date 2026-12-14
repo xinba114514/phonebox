@@ -16,6 +16,9 @@
     water:      { cn: "矿泉水", img: "assets/food/water.png" },
     crepe:      { cn: "可丽饼", img: "assets/food/crepe.png" },
     burger:     { cn: "芝士汉堡套餐", img: "assets/food/burger.png" },
+    oden:       { cn: "关东煮", img: "assets/food/oden.png" },
+    chips:      { cn: "薯片", img: "assets/food/chips.png" },
+    soda:       { cn: "汽水", img: "assets/food/soda.png" },
   };
 
   function show(key) {
@@ -71,5 +74,29 @@
     box.appendChild(cls);
   }
 
-  window.BOX_FOOD = { show, hide, openOrderMenu, DISH };
+  /* 便利店购买面板 */
+  function openBuyMenu(onPick) {
+    const box = $("#buy-menu");
+    if (!box) return;
+    box.hidden = false;
+    box.innerHTML = "";
+    const title = document.createElement("div");
+    title.className = "sheet-title";
+    title.textContent = "买点什么";
+    box.appendChild(title);
+
+    ["oden", "chips", "soda"].forEach((k) => {
+      const b = document.createElement("button");
+      b.className = "order-row";
+      b.innerHTML = '<img src="' + DISH[k].img + '" alt=""><span>' + DISH[k].cn + "</span>";
+      b.onclick = () => { box.hidden = true; if (onPick) onPick(k); };
+      box.appendChild(b);
+    });
+    const cls = document.createElement("button");
+    cls.textContent = "算了";
+    cls.onclick = () => { box.hidden = true; };
+    box.appendChild(cls);
+  }
+
+  window.BOX_FOOD = { show, hide, openOrderMenu, openBuyMenu, DISH };
 })();
