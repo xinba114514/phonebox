@@ -432,3 +432,26 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
   bottom:calc(var(--u)*300) !important;top:auto !important;
   width:calc(var(--u)*196);max-height:46%;padding:calc(var(--u)*8)}
 #menu button{font-size:calc(var(--u)*14);padding:calc(var(--u)*7) calc(var(--u)*8)}
+
+/* ---------- 海滩的贝壳 ---------- */
+#shell-spot{position:absolute;left:23%;top:57.5%;width:calc(var(--u)*64);z-index:2;
+  cursor:pointer;filter:drop-shadow(0 calc(var(--u)*3) calc(var(--u)*6) rgba(120,90,50,.35));
+  transition:transform .2s ease}
+#shell-spot:active{transform:scale(.92)}
+@keyframes shellBob{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--u)*-3))}}
+#shell-spot{animation:shellBob 3s ease-in-out infinite}
+
+/* 贝壳特写 */
+#shell-view{position:fixed;inset:0;z-index:165;background:rgba(24,18,12,.86);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.sv-img{width:min(38vh,300px);filter:drop-shadow(0 14px 30px rgba(0,0,0,.5))}
+.sv-title{color:#f6ecdc;font-size:15px;letter-spacing:.14em}
+.sv-btns{display:flex;gap:12px;margin-top:6px}
+.sv-btns button{padding:11px 24px;border:none;border-radius:999px;font-family:inherit;font-size:14px;
+  background:#fffaf1;color:#3a322c}
+#sv-give{background:#c66e58;color:#fff8f1}
+
+/* 家里柜子上的贝壳 */
+#shelf{position:absolute;left:29%;top:40.5%;z-index:2;display:flex;align-items:flex-end;
+  gap:calc(var(--u)*3);pointer-events:none}
+#shelf img{width:calc(var(--u)*30);filter:drop-shadow(0 calc(var(--u)*2) calc(var(--u)*4) rgba(90,70,40,.35))}
