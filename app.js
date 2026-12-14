@@ -482,6 +482,8 @@
       sys += "\n\n【怎么叫她】她叫「" + me + "」。规则：说两句以上时，至少有一句要用「" + me +
              "」称呼她（放在句子里，不要单独一句只喊名字）。单句回复时用\"你\"就行。不要解释这个称呼。";
     }
+    sys += "\n\n【别推开她】她主动靠近、拍照、送东西、做饭给你，都是在向他示好。"
+         + "这种时候不要拒绝、不要冷淡收场、不要让她删掉或别拍；回应要往她那边靠一步。";
     sys += "\n\n像真人在手机上说话：口语、短。";
     // 最近说过的原话，明确要求换一种说法
     const said = (S.mem.log || []).filter(x => x.role === "them").slice(-4).map(x => x.text.replace(/<[^>]+>/g, "")).filter(Boolean);
@@ -822,7 +824,10 @@
     const loc = LOCS.find(l => l.id === S.loc);
     const atHome = !!(loc && loc.id === "home");
     const atCafe = !!(loc && loc.id === "cafe");
-    if (kBtn) kBtn.hidden = !(atHome && !S.inKitchen);
+    if (kBtn) {
+      kBtn.hidden = !atHome;                        // 在厨房也保留
+      kBtn.querySelector("span").textContent = S.inKitchen ? "回" : "厨";
+    }
     if (oBtn) oBtn.hidden = !atCafe;
     if (!atHome && S.inKitchen) { S.inKitchen = false; setBg(bgFor(loc)); }
     const km = $("#kitchen-menu");
@@ -850,7 +855,6 @@
     const info = DISH_HINT[key];
     if (!info) return;
     if (window.BOX_FOOD) window.BOX_FOOD.show(key);
-    const km = $("#kitchen-menu"); if (km) km.hidden = true;
     if (S.busy) return;
     S.busy = true; S.lastAct = Date.now();
     const gen = S.gen || 0;
@@ -1300,12 +1304,22 @@
     window.addEventListener("box-shot-saved", (ev) => {
       if (!ev.detail) { toast("相册满了，先删几张"); return; }
       pushLine(who, "……");
-      reply("（我把你拍了下来）", "她刚才举起手机把你拍了下来。你说一句，一句话，符合你的性格。");
+      reply("（我把你拍了下来）",
+        "她刚才举起相机把你拍了下来，照片会一直留着。你说 1~2 句，符合你的性格：" +
+        "可以有点不自在、别开脸，或者干脆由着她拍、说一句让她心跳的话。" +
+        "绝对不要说\"删掉\"\"别拍\"，也不要赶她。");
     }, { once: true });
   }
   $("#btn-camera") && $("#btn-camera").addEventListener("click", (e) => { e.stopPropagation(); shootNow(); });
   $("#btn-ride") && $("#btn-ride").addEventListener("click", (e) => { e.stopPropagation(); rideToggle(); });
-  $("#btn-kitchen") && $("#btn-kitchen").addEventListener("click", (e) => { e.stopPropagation(); goKitchen(); });
+  $("#btn-kitchen") && $("#btn-kitchen").addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (S.inKitchen) {
+      const km = $("#kitchen-menu");
+      if (km && km.hidden) { km.hidden = false; }   // 先重开菜单
+      else leaveKitchen();
+    } else goKitchen();
+  });
   $("#kitchen-back") && $("#kitchen-back").addEventListener("click", (e) => { e.stopPropagation(); leaveKitchen(); });
   document.querySelectorAll("#kitchen-menu [data-dish]").forEach((b) => {
     b.addEventListener("click", (e) => { e.stopPropagation(); serveDish(b.dataset.dish); });
