@@ -299,6 +299,8 @@
   function hourNow() { return HOUR_FORCE != null ? HOUR_FORCE : new Date().getHours(); }
 
   function bgFor(loc) {
+    // 只有公园跟着时间变；其它地点固定白天
+    if (loc && loc.id !== "park_day" && loc.id !== "park") return loc ? loc.bg : "home";
     if (!loc || !loc.bgVariants) return loc ? loc.bg : "home";
     const v = loc.bgVariants, h = hourNow();
     if (h >= 18 || h < 5) return v.evening || v.day || loc.bg;
@@ -804,6 +806,76 @@
     }
   };
 
+  /* ---------------- 厨房 / 点单 ---------------- */
+  const DISH_HINT = {
+    tamagoyaki: ["厚蛋烧", "她走进厨房，让你给她做厚蛋烧。"],
+    pancake: ["小熊松饼", "她走进厨房，让你给她做小熊松饼（熊脸形状的松饼）。"],
+    omurice: ["蛋包饭", "她走进厨房，让你给她做蛋包饭。"],
+    coffee: ["美式咖啡", "你们在咖啡馆，她点了一杯美式咖啡。"],
+    water: ["矿泉水", "你们在咖啡馆，她点了一瓶矿泉水。"],
+    crepe: ["可丽饼", "你们在咖啡馆，她点了一份可丽饼。"],
+    burger: ["芝士汉堡套餐", "你们在咖啡馆，她点了芝士汉堡套餐（汉堡＋咖啡）。"],
+  };
+
+  function updateServiceBtns() {
+    const kBtn = $("#btn-kitchen"), oBtn = $("#btn-order");
+    const loc = LOCS.find(l => l.id === S.loc);
+    const atHome = !!(loc && loc.id === "home");
+    const atCafe = !!(loc && loc.id === "cafe");
+    if (kBtn) kBtn.hidden = !(atHome && !S.inKitchen);
+    if (oBtn) oBtn.hidden = !atCafe;
+    if (!atHome && S.inKitchen) { S.inKitchen = false; setBg(bgFor(loc)); }
+    const km = $("#kitchen-menu");
+    if (km && (!atHome || !S.inKitchen)) km.hidden = true;
+  }
+
+  function goKitchen() {
+    S.inKitchen = true;
+    setBg("kitchen");
+    const km = $("#kitchen-menu");
+    if (km) km.hidden = false;
+    updateServiceBtns();
+  }
+
+  function leaveKitchen() {
+    S.inKitchen = false;
+    const loc = LOCS.find(l => l.id === S.loc);
+    setBg(bgFor(loc));
+    const km = $("#kitchen-menu");
+    if (km) km.hidden = true;
+    updateServiceBtns();
+  }
+
+  async function serveDish(key) {
+    const info = DISH_HINT[key];
+    if (!info) return;
+    if (window.BOX_FOOD) window.BOX_FOOD.show(key);
+    const km = $("#kitchen-menu"); if (km) km.hidden = true;
+    if (S.busy) return;
+    S.busy = true; S.lastAct = Date.now();
+    const gen = S.gen || 0;
+    try {
+      const raw = await ask("（" + info[1] + "）",
+        "说 1~2 句，带表情标签，符合你的性格。不要解释做法，不要客套。");
+      const segs = parse(raw).slice(0, 3);
+      const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
+      for (const s of segs) {
+        if ((S.gen || 0) !== gen) break;
+        if (S.actors[s.who]) setFace(s.who, s.emo);
+        pushLine(s.who, s.text);
+        await speak(s.who, s.text, s.emo);
+        S.mem.log.push({ role: "them", who: s.who, text: s.text, t: Date.now() });
+        await waitGap(240);
+      }
+      addAff(2);
+      saveState();
+    } catch (e) {
+      toast("没生成出来：" + (e.message || e));
+    } finally {
+      if ((S.gen || 0) === gen) S.busy = false;
+    }
+  }
+
   /* ---------------- 海滩贝壳 ---------------- */
   function updateShellSpot() {
     const spot = $("#shell-spot"), shelf = $("#shelf");
@@ -856,6 +928,7 @@
     const spot = $("#shell-spot"); if (spot) spot.hidden = true;
     saveState();
     updateShellSpot();
+    updateServiceBtns();
     toast("收下了");
 
     if (S.busy) return;
@@ -1003,6 +1076,7 @@
     updateSandSpot();
     updateRideBtn();
     updateShellSpot();
+    updateServiceBtns();
     saveState();
   }
 
@@ -1126,6 +1200,7 @@
     updateSandSpot();
     updateRideBtn();
     updateShellSpot();
+    updateServiceBtns();
     layout();
   }
 
@@ -1230,6 +1305,15 @@
   }
   $("#btn-camera") && $("#btn-camera").addEventListener("click", (e) => { e.stopPropagation(); shootNow(); });
   $("#btn-ride") && $("#btn-ride").addEventListener("click", (e) => { e.stopPropagation(); rideToggle(); });
+  $("#btn-kitchen") && $("#btn-kitchen").addEventListener("click", (e) => { e.stopPropagation(); goKitchen(); });
+  $("#kitchen-back") && $("#kitchen-back").addEventListener("click", (e) => { e.stopPropagation(); leaveKitchen(); });
+  document.querySelectorAll("#kitchen-menu [data-dish]").forEach((b) => {
+    b.addEventListener("click", (e) => { e.stopPropagation(); serveDish(b.dataset.dish); });
+  });
+  $("#btn-order") && $("#btn-order").addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (window.BOX_FOOD) window.BOX_FOOD.openOrderMenu((k) => serveDish(k));
+  });
   $("#sv-give") && $("#sv-give").addEventListener("click", (e) => { e.stopPropagation(); giveShell(); });
   $("#sv-close") && $("#sv-close").addEventListener("click", (e) => { e.stopPropagation(); $("#shell-view").hidden = true; });
   $("#btn-outfit") && $("#btn-outfit").addEventListener("click", (e) => { e.stopPropagation(); openOutfits(); });
@@ -1396,6 +1480,9 @@
     enter(q.get("m") || "load");
     if (q.get("map") === "1") setTimeout(openMap, 200);
     if (q.get("full") === "1") setTimeout(togglePhotoFull, 300);
+    if (q.get("kitchen") === "1") setTimeout(() => { if (typeof goKitchen === "function") goKitchen(); }, 500);
+    if (q.get("order") === "1") setTimeout(() => { if (window.BOX_FOOD) window.BOX_FOOD.openOrderMenu(() => {}); }, 500);
+    if (q.get("dish")) setTimeout(() => { if (window.BOX_FOOD) window.BOX_FOOD.show(q.get("dish")); }, 700);
     if (q.get("shellview") === "1") setTimeout(() => { const v = $("#shell-view"); if (v) { $("#sv-who").textContent = "Load"; v.hidden = false; v.dataset.who = S.mode; } }, 500);
     if (q.get("shells")) { const n = Number(q.get("shells")) || 0; S.shells = Array.from({length:n}, () => Date.now()); }
     if (q.get("ride") === "1") setTimeout(() => { if (typeof rideToggle === "function") rideToggle(); }, 700);
