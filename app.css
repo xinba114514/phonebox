@@ -416,3 +416,19 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 .album-del,.album-close{padding:11px 24px;border:none;border-radius:999px;font-family:inherit;font-size:14px;
   background:#fffaf1;color:#3a322c}
 .album-del{background:#b4553f;color:#fff6ee}
+
+/* ---------- 右侧独立按钮：换衣 / 拍照（不挡画面中央） ---------- */
+#side-tools{position:absolute;right:calc(var(--u)*44);top:calc(var(--u)*104);z-index:9;
+  display:flex;flex-direction:column;gap:calc(var(--u)*10)}
+#side-tools button{width:calc(var(--u)*46);height:calc(var(--u)*46);border-radius:50%;
+  border:1px dashed rgba(176,142,84,.55);background:#fffaf1;color:#4a4038;
+  font-family:inherit;font-size:calc(var(--u)*15);cursor:pointer;
+  box-shadow:0 calc(var(--u)*3) calc(var(--u)*10) rgba(120,96,66,.22);
+  display:flex;align-items:center;justify-content:center}
+#side-tools button:active{transform:scale(.93);background:#fff2e2}
+
+/* ---------- 更多菜单挪到左下角，不盖住人 ---------- */
+#menu{left:calc(var(--u)*42) !important;right:auto !important;
+  bottom:calc(var(--u)*300) !important;top:auto !important;
+  width:calc(var(--u)*196);max-height:46%;padding:calc(var(--u)*8)}
+#menu button{font-size:calc(var(--u)*14);padding:calc(var(--u)*7) calc(var(--u)*8)}
