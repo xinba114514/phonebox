@@ -74,7 +74,6 @@
     { id: "art", name: "美术馆", x: 430, y: 470, bg: "art", unlock: 80 },
     { id: "roof", name: "天台", x: 600, y: 136, bg: "roof", unlock: 80,
       bgVariants: { day: "roof", evening: "roof_night" } },
-    { id: "arcade", name: "游戏厅", x: 1040, y: 560, bg: "arcade", unlock: 80 },
     { id: "livehouse", name: "Livehouse", x: 1130, y: 300, bg: "livehouse", unlock: 80 },
     { id: "gym", name: "游泳馆", x: 590, y: 660, bg: "gym", unlock: 80 },
 
@@ -711,6 +710,8 @@ function layout() {
     if (bBtn) bBtn.hidden = !(loc && loc.id === "store");
     const gBtn = $("#btn-game");
     if (gBtn) gBtn.hidden = !(loc && loc.arcade);
+    const cBtn = $("#btn-claw");
+    if (cBtn) cBtn.hidden = !(loc && loc.arcade);
     if (!atHome && S.inKitchen) { S.inKitchen = false; setBg(bgFor(loc)); }
     const km = $("#kitchen-menu");
     if (km && (!atHome || !S.inKitchen)) km.hidden = true;
@@ -1401,6 +1402,7 @@ function layout() {
   try {
   if (window.BOX_SAND) window.BOX_SAND.bind();
   if (window.BOX_MATCH3) window.BOX_MATCH3.bind();
+  if (window.BOX_CLAW) window.BOX_CLAW.bind();
   layout();
   $("#voice-state").textContent = LS.get("box_voice", false) ? "开" : "关";
   $("#auto-state").textContent = LS.get("box_auto", false) ? "开" : "关";
@@ -1411,6 +1413,7 @@ function layout() {
     if (q.get("map") === "1") setTimeout(openMap, 200);
     if (q.get("full") === "1") setTimeout(togglePhotoFull, 300);
     if (q.get("kitchen") === "1") setTimeout(() => { if (typeof goKitchen === "function") goKitchen(); }, 500);
+    if (q.get("claw") === "1") setTimeout(() => { if (window.BOX_CLAW) window.BOX_CLAW.open(() => {}); }, 600);
     if (q.get("game") === "1") setTimeout(() => { if (window.BOX_MATCH3) window.BOX_MATCH3.open(() => {}); }, 600);
     if (q.get("m3play") === "1") setTimeout(async () => {
       if (window.BOX_MATCH3) await window.BOX_MATCH3.debugPlay();
