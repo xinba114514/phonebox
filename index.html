@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
 <title>空盒子</title>
-<link rel="stylesheet" href="app.css?v=56">
+<link rel="stylesheet" href="app.css?v=57">
 </head>
 <body>
 
@@ -93,7 +93,7 @@
 
     <div id="map" hidden>
       <div id="map-wrap">
-        <img id="map-img" src="assets/map.png?v=56" alt="地图">
+        <img id="map-img" src="assets/map.png?v=57" alt="地图">
         <div id="map-hots"></div>
       </div>
       <button id="map-close">合上</button>
@@ -110,6 +110,8 @@
       <button data-act="outfit">换衣服</button>
       <button data-act="voice">语音：<span id="voice-state">关</span></button>
       <button data-act="autotalk">自己说话：<span id="auto-state">关</span></button>
+      <button data-act="camera">拍一张</button>
+      <button data-act="album">相册</button>
       <button data-act="settings">设置</button>
       <button data-act="reset">清空这本（记忆+好感）</button>
       <button data-act="close">收起来</button>
@@ -128,6 +130,10 @@
       <div class="row"><button id="voicesave">保存音色</button><button id="tts-test">试听语音</button></div>
       <div class="row"><button data-act="save">保存</button><button data-act="close">收起来</button></div>
     </div>
+
+    <div id="shot" hidden></div>
+    <div id="album" class="sheet" hidden></div>
+    <div id="album-view" hidden></div>
 
     <div id="pick">
       <div class="pick-title">空盒子</div>
@@ -152,10 +158,11 @@
   </div>
 </div>
 
-<script src="faces.js?v=56"></script>
-<script src="data.js?v=56"></script>
-<script src="gate.js?v=56"></script>
-<script src="sand.js?v=56"></script>
-<script src="app.js?v=56"></script>
+<script src="faces.js?v=57"></script>
+<script src="data.js?v=57"></script>
+<script src="gate.js?v=57"></script>
+<script src="sand.js?v=57"></script>
+<script src="camera.js?v=57"></script>
+<script src="app.js?v=57"></script>
 </body>
 </html>
