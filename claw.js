@@ -35,23 +35,24 @@
   /* ---------- 摆娃娃 ---------- */
   function refill() {
     pit = [];
-    const cols = 4, rows = 2;
-    // 7 种各一个，再随机补 1 个，打乱顺序
+    const COUNT = 20;
+    // 7 种都要出现，其余随机补足
     const bag = TOYS.map((_, i) => i);
-    bag.push(Math.floor(Math.random() * TOYS.length));
+    while (bag.length < COUNT) bag.push(Math.floor(Math.random() * TOYS.length));
     for (let i = bag.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [bag[i], bag[j]] = [bag[j], bag[i]];
     }
-    let k = 0;
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        pit.push({
-          x: 0.16 + c * 0.225 + (Math.random() - 0.5) * 0.02,
-          y: 0.30 + r * 0.40 + (Math.random() - 0.5) * 0.015,
-          toy: bag[k++],
-        });
-      }
+    // 位置随机，后放的可以压在前面的上面（z 随机）
+    for (let i = 0; i < COUNT; i++) {
+      pit.push({
+        x: 0.08 + Math.random() * 0.84,
+        y: 0.18 + Math.random() * 0.72,
+        toy: bag[i],
+        rot: (Math.random() - 0.5) * 70,          // -35° ~ +35°，东倒西歪
+        sc: 0.82 + Math.random() * 0.42,          // 大小不一
+        z: 1 + Math.floor(Math.random() * 6),
+      });
     }
     paintPit();
   }
@@ -67,6 +68,8 @@
       im.className = "claw-toy";
       im.style.left = (p.x * 100) + "%";
       im.style.top = (p.y * 100) + "%";
+      im.style.zIndex = String(p.z || 1);
+      im.style.transform = "translate(-50%,-50%) rotate(" + (p.rot || 0) + "deg) scale(" + (p.sc || 1) + ")";
       im.dataset.i = String(i);
       box.appendChild(im);
     });
@@ -115,10 +118,21 @@
   /* ---------- 下爪 ---------- */
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+  let toastTimer = null;
+  function localToast(msg) {
+    const n = document.getElementById("toast");
+    if (!n) { return; }
+    n.textContent = msg;
+    n.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => n.classList.remove("on"), 1600);
+  }
+
   async function drop() {
     if (busy || !running) return;
     busy = true;
     const arm = $("#claw-arm");
+    try {
     if (arm) arm.classList.add("down");
     await sleep(520);
 
@@ -139,8 +153,11 @@
 
     if (got >= 0) {
       const toy = pit[got].toy;
+      const src = pit[got];
       const el = document.querySelector('#claw-pit .claw-toy[data-i="' + got + '"]');
-      if (el) el.classList.add("grabbed");
+      if (el) {
+        el.style.transform = "translate(-50%,-120%) rotate(" + (src.rot || 0) + "deg) scale(" + (src.sc || 1) + ")";
+      }
       await sleep(220);
       if (el) el.remove();
       pit.splice(got, 1);
@@ -158,13 +175,16 @@
       bag[TOYS[toy].id] = (bag[TOYS[toy].id] || 0) + 1;
       saveBag(bag);
       paintBag();
-      toast("抓到了：「" + TOYS[toy].name + "」");
+      localToast("抓到了：「" + TOYS[toy].name + "」");
 
       // 补一个新的娃娃
       pit.push({
-        x: 0.16 + Math.floor(Math.random() * 4) * 0.225,
-        y: 0.30 + Math.floor(Math.random() * 2) * 0.40,
+        x: 0.08 + Math.random() * 0.84,
+        y: 0.18 + Math.random() * 0.72,
         toy: Math.floor(Math.random() * TOYS.length),
+        rot: (Math.random() - 0.5) * 70,
+        sc: 0.82 + Math.random() * 0.42,
+        z: 1 + Math.floor(Math.random() * 6),
       });
       paintPit();
       await sleep(180);
@@ -172,11 +192,15 @@
     } else {
       if (arm) arm.classList.remove("down");
       await sleep(380);
-      toast(best >= 0 && bestD < 0.16 ? "滑掉了……" : "空的");
+      localToast(best >= 0 && bestD < 0.16 ? "滑掉了……" : "空的");
     }
 
     if (arm) arm.classList.remove("carry");
-    busy = false;
+    } catch (e) {
+      if (arm) { arm.classList.remove("down"); arm.classList.remove("carry"); }
+    } finally {
+      busy = false;
+    }
   }
 
   /* ---------- 开关 ---------- */
@@ -188,6 +212,7 @@
     running = true;
     busy = false; dir = 0;
     clawX = 0.5;
+    saveBag({});                       // 每一局重新开始，清掉上一轮记录
     refill(); paintClaw(); paintBag();
     if (!raf) raf = requestAnimationFrame(moveLoop);
   }
@@ -230,5 +255,15 @@
     });
   }
 
-  window.BOX_CLAW = { open, close, bind };
+  async function debugGrab() {
+    // 把爪子挪到最近的娃娃正上面再下爪
+    if (!pit.length) return "no pit";
+    let bi = 0, bd = 9;
+    pit.forEach((p, i) => { const d = Math.abs(p.x - clawX); if (d < bd) { bd = d; bi = i; } });
+    if (bd > 0.01) { clawX = pit[bi].x; paintClaw(); }
+    await drop();
+    return "busy=" + busy + " bag=" + JSON.stringify(loadBag()) + " pit=" + pit.length;
+  }
+
+  window.BOX_CLAW = { open, close, bind, debugGrab };
 })();
