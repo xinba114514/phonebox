@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
 <title>空盒子</title>
-<link rel="stylesheet" href="app.css?v=75">
+<link rel="stylesheet" href="app.css?v=76">
 </head>
 <body>
 
@@ -48,7 +48,7 @@
       <div class="bgimg"></div>
       <div id="actors"></div>
       <div id="beach-spot" hidden></div>
-      <img id="shell-spot" src="assets/props/shell.png?v=75" alt="" hidden>
+      <img id="shell-spot" src="assets/props/shell.png?v=76" alt="" hidden>
       <div id="shelf" hidden></div>
       <div id="sand-tip" hidden><i>✎</i>点沙地写字</div>
     </div>
@@ -82,6 +82,7 @@
       <button id="btn-kitchen" hidden><span>厨</span></button>
       <button id="btn-order" hidden><span>单</span></button>
       <button id="btn-buy" hidden><span>买</span></button>
+      <button id="btn-game" hidden><span>玩</span></button>
     </div>
 
     <button id="exit-full" hidden>⤡ 退出全屏</button>
@@ -105,7 +106,7 @@
 
     <div id="map" hidden>
       <div id="map-wrap">
-        <img id="map-img" src="assets/map.png?v=75" alt="地图">
+        <img id="map-img" src="assets/map.png?v=76" alt="地图">
         <div id="map-hots"></div>
       </div>
       <button id="map-close">合上</button>
@@ -143,12 +144,24 @@
     </div>
 
     <div id="shell-view" hidden>
-      <img class="sv-img" src="assets/props/shell.png?v=75" alt="">
+      <img class="sv-img" src="assets/props/shell.png?v=76" alt="">
       <div class="sv-title">海边捡到的贝壳</div>
       <div class="sv-btns">
         <button id="sv-give">送给 <span id="sv-who">Load</span></button>
         <button id="sv-close">收起来</button>
       </div>
+    </div>
+
+    <div id="match3" hidden>
+      <div class="m3-head">
+        <div class="m3-stat">得分 <b id="m3-score">0</b></div>
+        <div class="m3-stat">目标 <b>100</b></div>
+        <div class="m3-stat">剩 <b id="m3-time">60</b> 秒</div>
+        <button id="m3-close">离开</button>
+      </div>
+      <div id="m3-board"></div>
+      <div id="m3-result" hidden></div>
+      <div class="m3-tip">点两个相邻的桌宠交换 · 横或竖 3 个以上消除 · 每个 +3 分</div>
     </div>
 
     <div id="food-view" hidden></div>
@@ -189,12 +202,13 @@
   </div>
 </div>
 
-<script src="faces.js?v=75"></script>
-<script src="data.js?v=75"></script>
-<script src="gate.js?v=75"></script>
-<script src="sand.js?v=75"></script>
-<script src="camera.js?v=75"></script>
-<script src="food.js?v=75"></script>
-<script src="app.js?v=75"></script>
+<script src="faces.js?v=76"></script>
+<script src="data.js?v=76"></script>
+<script src="gate.js?v=76"></script>
+<script src="sand.js?v=76"></script>
+<script src="camera.js?v=76"></script>
+<script src="food.js?v=76"></script>
+<script src="match3.js?v=76"></script>
+<script src="app.js?v=76"></script>
 </body>
 </html>
