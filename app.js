@@ -455,7 +455,7 @@
     const r = await fetch("https://api.deepseek.com/chat/completions", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + keys.deepseek },
-      body: JSON.stringify({ model: "deepseek-chat", messages: msgs, temperature: 1.05, max_tokens: 360 }),
+      body: JSON.stringify({ model: "deepseek-chat", messages: msgs, temperature: 0.9, max_tokens: 360 }),
     });
     if (!r.ok) throw new Error("模型 " + r.status);
     const j = await r.json();
