@@ -52,170 +52,44 @@
   /* ---------------- 地点 ---------------- */
   const LOCS = [
     { id: "home", name: "家", x: 330, y: 800, bg: "home", unlock: 0,
-      bgVariants: { day: "home", evening: "home_even" },
-      load: ["回来了。", "伞放门口，别弄湿地板。"], zuo: ["哟，回来了。", "屋里暖和吧。"] },
+      bgVariants: { day: "home", evening: "home_even" } },
     { id: "school", name: "学校", x: 470, y: 300, bg: "school", unlock: 0,
-      bgVariants: { day: "school", evening: "school_even" },
-      load: ["走廊里没人。", "第二节是自习。"], zuo: ["这楼梯我走了三年。", "下课钟还是那么难听。"] },
+      bgVariants: { day: "school", evening: "school_even" } },
     { id: "library", name: "图书馆", x: 690, y: 215, bg: "library", unlock: 0,
-      bgVariants: { day: "library", evening: "library_even" },
-      load: ["别在这儿说话。", "书看完放回原位。"], zuo: ["嘘——", "我在这儿睡过一觉。"] },
+      bgVariants: { day: "library", evening: "library_even" } },
     { id: "street", name: "小巷", x: 800, y: 585, bg: "street", unlock: 0,
-      bgVariants: { day: "street", evening: "street_night" },
-      load: ["人多，跟紧。", "这家店换了招牌。"], zuo: ["这条街我熟。", "前头那家小吃摊还在。"] },
-    { id: "store", name: "便利店", x: 1000, y: 700, bg: "store", unlock: 0,
-      load: ["要买什么。", "别拿过期的。"], zuo: ["冰淇淋，两盒。", "老板认得我。"] },
-    { id: "station", name: "车站", x: 1080, y: 430, bg: "station", unlock: 0,
-      load: ["车还有四分钟。", "站台上风大。"], zuo: ["末班车还早。", "你看，车来了。"] },
+      bgVariants: { day: "street", evening: "street_night" } },
+    { id: "store", name: "便利店", x: 1000, y: 700, bg: "store", unlock: 0 },
+    { id: "station", name: "车站", x: 1080, y: 430, bg: "station", unlock: 0 },
 
-    { id: "river", name: "河边", x: 450, y: 650, bg: "river", unlock: 70,
-      load: ["水声把话都盖住了。", "再往前走一段。"], zuo: ["这儿风大。", "我常来这儿写歌。"] },
-    { id: "bar", name: "酒吧", x: 900, y: 540, bg: "bar", unlock: 70,
-      load: ["我不喝。", "杯子放下。"], zuo: ["这儿的酒不错。", "老板，老样子。"] },
-    { id: "cinema", name: "电影院", x: 640, y: 445, bg: "cinema", unlock: 70,
-      load: ["灯关了就安静了。", "你选片。"], zuo: ["爆米花要甜的。", "别看睡着了。"] },
-    { id: "mall", name: "商场", x: 860, y: 345, bg: "store", unlock: 70,
-      load: ["人太多。", "要买什么就快点。"], zuo: ["陪我逛一会儿。", "这层有家店不错。"] },
-    { id: "cafe", name: "咖啡馆", x: 930, y: 455, bg: "cafe", unlock: 70,
-      load: ["坐窗边。", "他们的豆子还行。"], zuo: ["两杯，谢谢。", "你喝甜的？"] },
+    { id: "river", name: "河边", x: 450, y: 650, bg: "river", unlock: 70 },
+    { id: "bar", name: "酒吧", x: 900, y: 540, bg: "bar", unlock: 70 },
+    { id: "cinema", name: "电影院", x: 640, y: 445, bg: "cinema", unlock: 70 },
+    { id: "mall", name: "商场", x: 860, y: 345, bg: "store", unlock: 70 },
+    { id: "cafe", name: "咖啡馆", x: 930, y: 455, bg: "cafe", unlock: 70 },
     { id: "park", name: "公园", x: 165, y: 470, bg: "park_day", unlock: 70,
-      bgVariants: { day: "park_day", afternoon: "park_after", evening: "park_even" },
-      load: ["长椅上全是鸽子。", "风小了再走。"], zuo: ["喂，鸽子。", "小时候来过这儿。"],
-      lc: ["风把叶子吹下来了。", "……这里的树，长得很好。"],
-      night: ["……天黑了。", "坐一会儿再走。"] },
+      bgVariants: { day: "park_day", afternoon: "park_after", evening: "park_even" } },
 
-    { id: "bookstore", name: "书店", x: 700, y: 330, bg: "bookstore", unlock: 80,
-      load: ["你要找哪本。", "角落那本不错。"], zuo: ["这家店没人。", "我翻过那本。"] },
-    { id: "art", name: "美术馆", x: 430, y: 470, bg: "art", unlock: 80,
-      load: ["灯有点暗。", "这幅我看过。"], zuo: ["他画得比我好。", "别碰，颜料没干。"] },
+    { id: "bookstore", name: "书店", x: 700, y: 330, bg: "bookstore", unlock: 80 },
+    { id: "art", name: "美术馆", x: 430, y: 470, bg: "art", unlock: 80 },
     { id: "roof", name: "天台", x: 600, y: 136, bg: "roof", unlock: 80,
-      bgVariants: { day: "roof", evening: "roof_night" },
-      load: ["上来干什么。", "栏杆不高，别靠。"], zuo: ["这上面能看见整个学校。", "逃课圣地。"] },
-    { id: "arcade", name: "游戏厅", x: 1040, y: 560, bg: "arcade", unlock: 80,
-      load: ["你玩这个？", "别投太多币。"], zuo: ["来一局。", "输的人请可乐。"] },
-    { id: "livehouse", name: "Livehouse", x: 1130, y: 300, bg: "livehouse", unlock: 80,
-      load: ["吵。", "站后面就行。"], zuo: ["今天这队不怎么样。", "我的位置在台上。"] },
-    { id: "gym", name: "游泳馆", x: 590, y: 660, bg: "gym", unlock: 80,
-      load: ["池边滑。", "别下水，冷。"], zuo: ["游两圈？", "水有点凉。"] },
+      bgVariants: { day: "roof", evening: "roof_night" } },
+    { id: "arcade", name: "游戏厅", x: 1040, y: 560, bg: "arcade", unlock: 80 },
+    { id: "livehouse", name: "Livehouse", x: 1130, y: 300, bg: "livehouse", unlock: 80 },
+    { id: "gym", name: "游泳馆", x: 590, y: 660, bg: "gym", unlock: 80 },
 
-    { id: "oldschool", name: "旧校舍", x: 360, y: 395, bg: "old_school", unlock: 90, isNew: true,
-      load: ["这里早该拆了。", "别乱碰。"], zuo: ["传说有鬼。", "我在这儿待过一晚。"] },
-    { id: "sea", name: "跨海大桥", x: 130, y: 700, bg: "sea", unlock: 90, isNew: true,
-      load: ["风大，站里面。", "桥下有船。"], zuo: ["栏杆是凉的。", "……往下看会腿软。"],
-      lc: ["桥在震。", "……车过的时候，声音很大。"] },
+    { id: "oldschool", name: "旧校舍", x: 360, y: 395, bg: "old_school", unlock: 90, isNew: true },
+    { id: "sea", name: "跨海大桥", x: 130, y: 700, bg: "sea", unlock: 90, isNew: true },
     { id: "ferris", name: "摩天乐园", x: 1250, y: 780, bg: "ferris", unlock: 90,
-      ride: true,
-      load: ["转一圈十二分钟。", "灯亮了。"],
-      zuo: ["坐这个？", "晚上看最好。"],
-      lc: ["……转得很慢。", "正好。"] },
-    { id: "hospital", name: "医院", x: 1360, y: 660, bg: "hospital", unlock: 90,
-      load: ["别来这种地方。", "走廊尽头的灯坏了。"], zuo: ["我不喜欢这儿。", "快点走。"] },
+      ride: true },
+    { id: "hospital", name: "医院", x: 1360, y: 660, bg: "hospital", unlock: 90 },
     { id: "beach", name: "海滩", x: 210, y: 880, bg: "beach", unlock: 70,
-      load: ["沙是热的。", "站远一点，浪会上来。"],
-      zuo: ["海把声音都吃了。", "……别站在潮线上。"],
-      lc: ["风把沙吹平了。", "……你想写什么？"],
       sand: true },
-    { id: "snowpark", name: "雪山", x: 1300, y: 175, bg: "snowpark", unlock: 90,
-      load: ["手套戴上。", "雪是假的，冷是真的。"], zuo: ["打雪仗？", "这地方是新建的。"] },
+    { id: "snowpark", name: "雪山", x: 1300, y: 175, bg: "snowpark", unlock: 90 },
   ];
 
 
-  /* 林创在各处的台词 */
-  const LC_LINES = {
-  "home": [
-    "……我在这里。",
-    "你回来了。我把灯留着。"
-  ],
-  "school": [
-    "走廊里没有别人。",
-    "你的脚步，我听得出来。"
-  ],
-  "library": [
-    "这里安静。",
-    "我常坐在最里面那张桌子。"
-  ],
-  "street": [
-    "人多。你跟紧我。",
-    "这家店的味道，变了一点。"
-  ],
-  "store": [
-    "甜的。谢谢。",
-    "……我不太会挑东西。"
-  ],
-  "station": [
-    "车还要三分钟。",
-    "你站在我这边。别站太外面。"
-  ],
-  "river": [
-    "水声会盖住声音。",
-    "我偶尔来这里画东西。"
-  ],
-  "bar": [
-    "我不喝酒。",
-    "这里的光很适合画人。"
-  ],
-  "cinema": [
-    "灯灭了就安静了。",
-    "……你选什么，我都看。"
-  ],
-  "mall": [
-    "人有点多。",
-    "如果你要逛，我跟着。"
-  ],
-  "cafe": [
-    "甜的。谢谢。",
-    "这个位置的光，很好。"
-  ],
-  "park": [
-    "椅子是干净的。",
-    "我坐一会儿就好。"
-  ],
-  "bookstore": [
-    "我在找一本旧书。",
-    "这一排，我翻过。"
-  ],
-  "art": [
-    "这里的光线太暗了。",
-    "这幅画……我看了很久。"
-  ],
-  "roof": [
-    "风有点大。",
-    "……这里能看见整个学校。"
-  ],
-  "arcade": [
-    "太吵了。",
-    "你要玩的话，我看你玩。"
-  ],
-  "livehouse": [
-    "太吵。",
-    "站在后面就行。"
-  ],
-  "gym": [
-    "水是凉的。",
-    "……我不太会游泳。"
-  ],
-  "oldschool": [
-    "这里早就该拆了。",
-    "断口很新。别碰。"
-  ],
-  "sea": [
-    "海是灰的。",
-    "……声音很大。我喜欢。"
-  ],
-  "ferris": [
-    "转到最高处要一会儿。",
-    "……你怕高吗。"
-  ],
-  "hospital": [
-    "我不喜欢这里。",
-    "快点走。走廊的灯坏了。"
-  ],
-  "snowpark": [
-    "手套戴上。",
-    "雪是假的。冷是真的。"
-  ]
-};
-
+  
   const $ = (s) => document.querySelector(s);
   const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
 
@@ -226,9 +100,7 @@
     shells: [], shellDay: -1,
     subLines: [], autoTimer: null, lastAct: Date.now(),
   };
-  LOCS.forEach(l => { l.lc = LC_LINES[l.id] || l.load; });
-
-  function layout() {
+function layout() {
     const st = $("#stage16");
     if (!st) return;
     st.style.setProperty("--u", Math.min(st.clientWidth / 1280, st.clientHeight / 720) + "px");
@@ -820,6 +692,9 @@
     oden: ["关东煮", "你们在便利店，她买了一份关东煮（萝卜、蛋、魔芋）。"],
     chips: ["薯片", "你们在便利店，她买了一包薯片。"],
     soda: ["汽水", "你们在便利店，她买了一罐汽水。"],
+    orange: ["橙汁", "你们在便利店，她买了一瓶橙汁。"],
+    tart: ["烤蛋挞", "你们在便利店，她买了两个烤蛋挞。"],
+    wafer: ["威化饼干", "你们在便利店，她买了一条威化饼干。"],
   };
 
   function updateServiceBtns() {
@@ -965,24 +840,6 @@
 
   /* ---------------- 摩天乐园：乘坐 ---------------- */
   const RIDE_BG = "ferris_in";
-  const RIDE_LINES = {
-    load: [
-      ["normal", "……天要到这个时候，才肯把颜色全给你。"],
-      ["shy", "（把你转过来，对着窗外）别动。"],
-      ["normal", "（很久没说话）……这样就好。"],
-    ],
-    zuo: [
-      ["happy", "哇哦——值了。"],
-      ["shy", "（把额头抵在你肩上）许个愿吧，趁现在还亮着。"],
-      ["tease", "……别看我。看外面。"],
-    ],
-    lc: [
-      ["normal", "……这里的光，比美术馆的都好。"],
-      ["shy", "（安静地看了很久）……你脸上的颜色在变。"],
-      ["smile", "……我想记久一点。"],
-    ],
-  };
-
   function rideToggle() {
     const loc = LOCS.find(l => l.id === S.loc);
     if (!loc || !loc.ride) return;
@@ -1053,16 +910,56 @@
       spot.addEventListener("click", async (ev) => {
         ev.stopPropagation();
         if (!window.BOX_SAND) return;
-        await window.BOX_SAND.open((n) => {
-          const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
-          const txt = n > 12 ? "写了这么多。……我看完了。"
-                    : (n > 4 ? "……我看见了。" : "就写这几个字？");
-          pushLine(who, txt);
-          setFace(who, "smile");
-          S.mem.log.push({ role: "them", who, text: txt, t: Date.now() });
-          saveState();
+        await window.BOX_SAND.open(async (n) => {
+          if (S.busy) return;
+          S.busy = true;
+          const gen = S.gen || 0;
+          try {
+            const raw = await ask("（我在沙滩上写完字，抬头看你）",
+              "她刚在沙滩上用手指写了字，大约 " + n + " 划，看不清具体写的什么。" +
+              "你看了看沙面，说 1~2 句，带表情标签，符合你的性格。不要问太多。");
+            for (const s of parse(raw).slice(0, 3)) {
+              if ((S.gen || 0) !== gen) break;
+              if (S.actors[s.who]) setFace(s.who, s.emo);
+              pushLine(s.who, s.text);
+              await speak(s.who, s.text, s.emo);
+              S.mem.log.push({ role: "them", who: s.who, text: s.text, t: Date.now() });
+              await waitGap(220);
+            }
+            saveState();
+          } catch (e) { /* 不编假台词 */ }
+          finally { if ((S.gen || 0) === gen) S.busy = false; }
         });
       });
+    }
+  }
+
+  /* ---------------- 到达一个地点：现场生成一句话 ---------------- */
+  async function arriveAt(loc) {
+    if (!loc || S.busy) return;
+    S.busy = true;
+    const gen = S.gen || 0;
+    const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
+    const h = new Date().getHours();
+    const when = h < 5 ? "深夜" : h < 11 ? "早上" : h < 13 ? "中午" : h < 17 ? "下午" : h < 19 ? "傍晚" : "晚上";
+    try {
+      const raw = await ask("（我们来到了【" + loc.name + "】）",
+        "你们刚走到【" + loc.name + "】，现在是" + when + "。按你的性格说 1~2 句，带表情标签，" +
+        "顺着这个地点说点什么，不要旁白解释，不要客套。");
+      const segs = parse(raw).slice(0, 3);
+      for (const s of segs) {
+        if ((S.gen || 0) !== gen) break;
+        if (S.actors[s.who]) setFace(s.who, s.emo);
+        pushLine(s.who, s.text);
+        await speak(s.who, s.text, s.emo);
+        S.mem.log.push({ role: "them", who: s.who, text: s.text, t: Date.now() });
+        await waitGap(220);
+      }
+      saveState();
+    } catch (e) {
+      // 没填 key / 网络失败：不出假台词
+    } finally {
+      if ((S.gen || 0) === gen) S.busy = false;
     }
   }
 
@@ -1076,11 +973,10 @@
     if (first) S.mem.visited.push(id);
     setBg(bgFor(loc)); renderHud();
     const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
-    const isNight = loc.id === "park" && (hourNow() >= 18 || hourNow() < 5);
-    const pool = (isNight && S.aff >= 85 && loc.night) ? loc.night : (loc[who] || loc.load || ["……"]);
     S.subLines = [];
-    pushLine(who, pool[Math.floor(Math.random() * pool.length)]);
+    renderSub();
     setFace(who, "normal");
+    arriveAt(loc);
     if (first) { addAff(5); toast("第一次来「" + loc.name + "」 好感 +5"); }
     updateSandSpot();
     updateRideBtn();
@@ -1203,8 +1099,8 @@
     const loc = LOCS.find(l => l.id === S.loc) || LOCS[0];
     setBg(bgFor(loc));
     S.subLines = [];
-    const who = mode === "duo" ? "load" : mode;
-    pushLine(who, (loc[who] || ["……"])[0]);
+    renderSub();
+    arriveAt(loc);
     setPhotoFull(LS.get("box_full", true));
     updateSandSpot();
     updateRideBtn();
@@ -1308,7 +1204,6 @@
     window.BOX_CAM && window.BOX_CAM.preview({ who: CHAR[who] ? CHAR[who].name : "", text: last ? last.text : "" });
     window.addEventListener("box-shot-saved", (ev) => {
       if (!ev.detail) { toast("相册满了，先删几张"); return; }
-      pushLine(who, "……");
       reply("（我把你拍了下来）",
         "她刚才举起相机把你拍了下来，照片会一直留着。你说 1~2 句，符合你的性格：" +
         "可以有点不自在、别开脸，或者干脆由着她拍、说一句让她心跳的话。" +
