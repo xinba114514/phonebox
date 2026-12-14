@@ -222,7 +222,9 @@
   const S = {
     mode: null, focus: "load", loc: "home", aff: 69, day: 1,
     actors: {}, mem: null, busy: false, voice: false, auto: false,
-    vol: LS.get("box_vol", 1) || 1, subLines: [], autoTimer: null, lastAct: Date.now(),
+    vol: LS.get("box_vol", 1) || 1,
+    shells: [], shellDay: -1,
+    subLines: [], autoTimer: null, lastAct: Date.now(),
   };
   LOCS.forEach(l => { l.lc = LC_LINES[l.id] || l.load; });
 
@@ -249,6 +251,8 @@
     S.mem = LS.get(saveKey("mem"), { log: [], summary: "", visited: [] }) || {};
     if (!S.mem.log) S.mem.log = [];
     if (!S.mem.visited) S.mem.visited = [];
+    S.shells = LS.get(saveKey("shells"), []) || [];
+    S.shellDay = LS.get(saveKey("shellDay"), -1);
     const last = LS.get(saveKey("seen"), 0);
     if (last) {
       const days = Math.floor((Date.now() - last) / 86400000);
@@ -262,6 +266,8 @@
     LS.set(saveKey("day"), S.day);
     LS.set(saveKey("loc"), S.loc);
     LS.set(saveKey("mem"), S.mem);
+    LS.set(saveKey("shells"), S.shells || []);
+    LS.set(saveKey("shellDay"), S.shellDay);
     LS.set(saveKey("seen"), Date.now());
   }
   function moodText() {
@@ -735,6 +741,83 @@
     }
   };
 
+  /* ---------------- 海滩贝壳 ---------------- */
+  function updateShellSpot() {
+    const spot = $("#shell-spot"), shelf = $("#shelf");
+    const loc = LOCS.find(l => l.id === S.loc);
+    const onBeach = !!(loc && loc.id === "beach");
+    const gotToday = (S.shellDay === S.day);
+
+    if (spot) {
+      spot.hidden = !(onBeach && !gotToday);
+      if (!spot.dataset.bound) {
+        spot.dataset.bound = "1";
+        spot.addEventListener("click", (e) => { e.stopPropagation(); openShellView(); });
+      }
+    }
+
+    // 家里的柜子
+    if (shelf) {
+      const atHome = !!(loc && loc.id === "home");
+      shelf.hidden = !atHome;
+      if (atHome) {
+        shelf.innerHTML = "";
+        (S.shells || []).slice(-8).forEach(() => {
+          const im = document.createElement("img");
+          im.src = "assets/props/shell.png?v=66";
+          shelf.appendChild(im);
+        });
+      }
+    }
+  }
+
+  function openShellView() {
+    const box = $("#shell-view");
+    if (!box) return;
+    const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
+    const nm = $("#sv-who");
+    if (nm) nm.textContent = CHAR[who] ? CHAR[who].name : "他";
+    box.hidden = false;
+    box.dataset.who = who;
+  }
+
+  async function giveShell() {
+    const box = $("#shell-view");
+    const who = (box && box.dataset.who) || S.mode;
+    if (box) box.hidden = true;
+
+    // 收下
+    S.shells = S.shells || [];
+    S.shells.push(Date.now());
+    S.shellDay = S.day;
+    const spot = $("#shell-spot"); if (spot) spot.hidden = true;
+    saveState();
+    updateShellSpot();
+    toast("收下了");
+
+    if (S.busy) return;
+    S.busy = true; S.lastAct = Date.now();
+    try {
+      const raw = await ask("（我把在海滩捡的贝壳递给他）",
+        "她刚从沙滩上捡了一个贝壳，递给你。你接过去，说 1~2 句，带表情标签。" +
+        "不要客气话套话，符合你的性格。");
+      const segs = parse(raw).slice(0, 3);
+      for (const s of segs) {
+        if (S.actors[s.who]) setFace(s.who, s.emo);
+        pushLine(s.who, s.text);
+        await speak(s.who, s.text, s.emo);
+        S.mem.log.push({ role: "them", who: s.who, text: s.text, t: Date.now() });
+        await new Promise(r => setTimeout(r, 280));
+      }
+      addAff(2);
+      saveState();
+    } catch (e) {
+      toast("没生成出来：" + (e.message || e));
+    } finally {
+      S.busy = false;
+    }
+  }
+
   /* ---------------- 摩天乐园：乘坐 ---------------- */
   const RIDE_BG = "ferris_in";
   const RIDE_LINES = {
@@ -855,6 +938,7 @@
     if (first) { addAff(5); toast("第一次来「" + loc.name + "」 好感 +5"); }
     updateSandSpot();
     updateRideBtn();
+    updateShellSpot();
     saveState();
   }
 
@@ -974,6 +1058,7 @@
     setPhotoFull(LS.get("box_full", true));
     updateSandSpot();
     updateRideBtn();
+    updateShellSpot();
     layout();
   }
 
@@ -1078,6 +1163,8 @@
   }
   $("#btn-camera") && $("#btn-camera").addEventListener("click", (e) => { e.stopPropagation(); shootNow(); });
   $("#btn-ride") && $("#btn-ride").addEventListener("click", (e) => { e.stopPropagation(); rideToggle(); });
+  $("#sv-give") && $("#sv-give").addEventListener("click", (e) => { e.stopPropagation(); giveShell(); });
+  $("#sv-close") && $("#sv-close").addEventListener("click", (e) => { e.stopPropagation(); $("#shell-view").hidden = true; });
   $("#btn-outfit") && $("#btn-outfit").addEventListener("click", (e) => { e.stopPropagation(); openOutfits(); });
 
   $("#menu").addEventListener("click", (e) => {
@@ -1240,6 +1327,8 @@
     enter(q.get("m") || "load");
     if (q.get("map") === "1") setTimeout(openMap, 200);
     if (q.get("full") === "1") setTimeout(togglePhotoFull, 300);
+    if (q.get("shellview") === "1") setTimeout(() => { const v = $("#shell-view"); if (v) { $("#sv-who").textContent = "Load"; v.hidden = false; v.dataset.who = S.mode; } }, 500);
+    if (q.get("shells")) { const n = Number(q.get("shells")) || 0; S.shells = Array.from({length:n}, () => Date.now()); }
     if (q.get("ride") === "1") setTimeout(() => { if (typeof rideToggle === "function") rideToggle(); }, 700);
     if (q.get("menu") === "1") setTimeout(() => { $("#menu").hidden = false; }, 500);
     if (q.get("shot") === "1") setTimeout(async () => {
