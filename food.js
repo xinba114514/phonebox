@@ -19,6 +19,9 @@
     oden:       { cn: "关东煮", img: "assets/food/oden.png" },
     chips:      { cn: "薯片", img: "assets/food/chips.png" },
     soda:       { cn: "汽水", img: "assets/food/soda.png" },
+    orange:     { cn: "橙汁", img: "assets/food/orange.png" },
+    tart:       { cn: "烤蛋挞", img: "assets/food/tart.png" },
+    wafer:      { cn: "威化饼干", img: "assets/food/wafer.png" },
   };
 
   function show(key) {
@@ -85,7 +88,7 @@
     title.textContent = "买点什么";
     box.appendChild(title);
 
-    ["oden", "chips", "soda"].forEach((k) => {
+    ["oden", "chips", "soda", "orange", "tart", "wafer"].forEach((k) => {
       const b = document.createElement("button");
       b.className = "order-row";
       b.innerHTML = '<img src="' + DISH[k].img + '" alt=""><span>' + DISH[k].cn + "</span>";
