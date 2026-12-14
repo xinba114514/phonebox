@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="apple-touch-icon.png">
 <title>空盒子</title>
-<link rel="stylesheet" href="app.css?v=70">
+<link rel="stylesheet" href="app.css?v=71">
 </head>
 <body>
 
@@ -27,7 +27,8 @@
     <div class="gate-sub">输入激活口令</div>
     <input id="gate-input" type="text" inputmode="latin" autocomplete="off"
            spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="14">
-    <input id="gate-name" type="text" autocomplete="off" maxlength="16"
+    <input id="gate-call" placeholder="怎么称呼你？（角色会这样叫你）" maxlength="12">
+        <input id="gate-name" type="text" autocomplete="off" maxlength="16"
            placeholder="给这台设备起个名（例如：小林的手机）">
     <button id="gate-btn">进入</button>
     <div id="gate-msg"></div>
@@ -47,7 +48,7 @@
       <div class="bgimg"></div>
       <div id="actors"></div>
       <div id="beach-spot" hidden></div>
-      <img id="shell-spot" src="assets/props/shell.png?v=70" alt="" hidden>
+      <img id="shell-spot" src="assets/props/shell.png?v=71" alt="" hidden>
       <div id="shelf" hidden></div>
       <div id="sand-tip" hidden><i>✎</i>点沙地写字</div>
     </div>
@@ -101,7 +102,7 @@
 
     <div id="map" hidden>
       <div id="map-wrap">
-        <img id="map-img" src="assets/map.png?v=70" alt="地图">
+        <img id="map-img" src="assets/map.png?v=71" alt="地图">
         <div id="map-hots"></div>
       </div>
       <button id="map-close">合上</button>
@@ -127,6 +128,7 @@
 
     <div id="settings" class="sheet" hidden>
       <div class="sheet-title">设置</div>
+      <label>称呼（角色怎么叫你）<input id="k-caller" type="text" maxlength="12" placeholder="比如：心巴"></label>
       <label>DeepSeek Key<input id="k-deepseek" type="password" placeholder="sk-..."></label>
       <label>MiniMax Key（想听声音才填）<input id="k-minimax" type="password" placeholder="可选"></label>
       <label>音量<input id="vol" type="range" min="0" max="1" step="0.05"></label>
@@ -138,7 +140,7 @@
     </div>
 
     <div id="shell-view" hidden>
-      <img class="sv-img" src="assets/props/shell.png?v=70" alt="">
+      <img class="sv-img" src="assets/props/shell.png?v=71" alt="">
       <div class="sv-title">海边捡到的贝壳</div>
       <div class="sv-btns">
         <button id="sv-give">送给 <span id="sv-who">Load</span></button>
@@ -173,11 +175,11 @@
   </div>
 </div>
 
-<script src="faces.js?v=70"></script>
-<script src="data.js?v=70"></script>
-<script src="gate.js?v=70"></script>
-<script src="sand.js?v=70"></script>
-<script src="camera.js?v=70"></script>
-<script src="app.js?v=70"></script>
+<script src="faces.js?v=71"></script>
+<script src="data.js?v=71"></script>
+<script src="gate.js?v=71"></script>
+<script src="sand.js?v=71"></script>
+<script src="camera.js?v=71"></script>
+<script src="app.js?v=71"></script>
 </body>
 </html>
