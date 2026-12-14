@@ -134,6 +134,17 @@
     if (findMatches().length === 0) {
       swap(a, b);                      // 没消 → 换回来
       paint();
+      // 抖一下，提示“这两个换不成”
+      [a, b].forEach((idx) => {
+        const el = cellEl(idx % COLS, Math.floor(idx / COLS));
+        if (el) el.classList.add("no");
+      });
+      setTimeout(() => {
+        [a, b].forEach((idx) => {
+          const el = cellEl(idx % COLS, Math.floor(idx / COLS));
+          if (el) el.classList.remove("no");
+        });
+      }, 260);
       busy = false;
       return;
     }
@@ -263,5 +274,30 @@
     window.addEventListener("resize", () => { if (running) paint(); });
   }
 
-  window.BOX_MATCH3 = { open, close, bind };
+  /* 调试：自动找一步能消的交换并走掉（无头浏览器用） */
+  async function debugPlay() {
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const a = r * COLS + c;
+        for (const [dr, dc] of [[0,1],[1,0]]) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= ROWS || nc >= COLS) continue;
+          const b = nr * COLS + nc;
+          swap(a, b);
+          const has = findMatches().length > 0;
+          swap(a, b);
+          if (has) {
+            picking = null;
+            await trySwap(a, b);
+            document.title = "M3 score=" + score + " busy=" + busy;
+            return score;
+          }
+        }
+      }
+    }
+    document.title = "M3 没有可消的步：" + score;
+    return 0;
+  }
+
+  window.BOX_MATCH3 = { open, close, bind, debugPlay };
 })();
