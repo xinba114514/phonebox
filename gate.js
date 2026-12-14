@@ -163,9 +163,10 @@
   }
 
   /* ---------- 激活 ---------- */
-  async function activate(raw, nameRaw) {
+  async function activate(raw, nameRaw, callerRaw) {
     const code = norm(raw);
     const name = String(nameRaw || "").trim().slice(0, 16);
+    const caller = String(callerRaw || "").trim().replace(/\s+/g, "").slice(0, 12);
 
     if (code.length !== 12) { showGate("口令是 12 位，检查一下"); return; }
     if (!ALLOWED.includes(code)) { showGate("口令不存在"); return; }
@@ -179,6 +180,7 @@
       if (!ONLINE) {                                  // 没配令牌时退化为本机模式
         const lic = { code, device: DEVICE, name, at: Date.now(), mode: "local" };
         save(lic); applyLicense(lic); hideGate();
+        if (caller) { try { localStorage.setItem("box_caller", caller); } catch (e) {} }
         return;
       }
 
@@ -186,6 +188,7 @@
       if (res.ok) {
         const lic = { code, device: DEVICE, name: res.name, at: Date.now(), mode: "ledger" };
         save(lic); applyLicense(lic); hideGate();
+        if (caller) { try { localStorage.setItem("box_caller", caller); } catch (e) {} }
         return;
       }
       if (res.reason === "taken") showGate("这个口令已经被其他设备用掉了");
@@ -198,8 +201,26 @@
   }
 
   /* ---------- 启动 ---------- */
+  /* "心巴的电脑" → "心巴" */
+  function deriveCaller(devName) {
+    return String(devName || "")
+      .replace(/的?(电脑|手机|平板|设备)$/, "")
+      .replace(/的$/, "")
+      .trim()
+      .slice(0, 12);
+  }
+
   function boot() {
     const lic = saved();
+    // 老用户还没有称呼：去记录本里按设备名补一个
+    if (lic && lic.code && !localStorage.getItem("box_caller")) {
+      Promise.resolve().then(ledgerRead).then((r) => {
+        const hit = r && r.data && r.data.used && r.data.used[lic.code];
+        if (!hit) return;
+        const c = deriveCaller(hit.n);
+        if (c) { try { localStorage.setItem("box_caller", c); } catch (e) {} }
+      }).catch(() => {});
+    }
     if (lic && lic.code && lic.device === DEVICE) {
       if (!ONLINE || lic.mode === "ledger") {      // 云端模式下只认云端授权的记录
         applyLicense(lic);
@@ -216,7 +237,8 @@
     }
 
     showGate("");
-    const fire = () => activate($("#gate-input").value, $("#gate-name").value);
+    const fire = () => activate($("#gate-input").value, $("#gate-name").value,
+                                 $("#gate-call") ? $("#gate-call").value : "");
 
     // 仅本地测试：?tcode=XXXX&tname=名字 自动提交
     if (isLocal) {
