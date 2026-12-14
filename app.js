@@ -538,9 +538,11 @@
   async function reply(userText, hint) {
     if (S.busy) return;
     S.busy = true; $("#send").disabled = true; S.lastAct = Date.now();
+    const gen = S.gen || 0;
     try {
       const segs = parse(await ask(userText, hint));
       for (const s of segs) {
+        if ((S.gen || 0) !== gen) break;           // 被打断就停
         if (S.actors[s.who]) setFace(s.who, s.emo);
         if (Object.keys(S.actors).length > 1) setFocus(s.who);
         pushLine(s.who, s.text);
@@ -552,7 +554,8 @@
     } catch (e) {
       pushLine(Object.keys(S.actors).length > 1 ? S.focus : S.mode, "……（" + e.message + "）");
     } finally {
-      S.busy = false; $("#send").disabled = false; S.lastAct = Date.now();
+      if ((S.gen || 0) === gen) { S.busy = false; $("#send").disabled = false; }
+      S.lastAct = Date.now();
     }
   }
 
@@ -678,6 +681,15 @@
 
   /* 每句配音的播放控制：同一时间只放一句 */
   let curAudio = null;
+  let curStop = null;          // 正在等的那句的“停止”函数
+
+  /* 打断：停掉当前这句，作废正在生成/播放的整段 */
+  function interrupt() {
+    S.gen = (S.gen || 0) + 1;
+    S.busy = false;
+    try { if (curAudio) { curAudio.pause(); curAudio = null; } } catch (e) {}
+    try { if (curStop) { curStop(); curStop = null; } } catch (e) {}
+  }
 
   function estMs(text) {
     return Math.max(1400, Math.min(9000, String(text || "").length * 190));
@@ -714,10 +726,11 @@
       a.volume = Math.max(0.15, Math.min(1, S.vol || 1));
       await new Promise((res) => {
         let done = false;
-        const fin = () => { if (!done) { done = true; res(); } };
+        const fin = () => { if (!done) { done = true; curStop = null; res(); } };
+        curStop = fin;                             // 被打断时立即结束等待
         a.onended = fin;
         a.onerror = fin;
-        setTimeout(fin, estMs(clean) + 4000);      // 兜底，别卡死
+        setTimeout(fin, estMs(clean) + 4000);
         a.play().catch(fin);
       });
     } catch (e) {
@@ -850,6 +863,7 @@
       (async () => {
         if (S.busy) return;
         S.busy = true;
+        const gen = S.gen || 0;
         try {
           const raw = await ask("（我们坐进了摩天轮的车厢，慢慢升高）",
             "你们刚上摩天轮，太阳正在落，车厢里很安静。她坐在你对面。" +
@@ -857,7 +871,7 @@
             "最后一句要很轻、很短。不要旁白以外的解释。");
           const segs = parse(raw).slice(0, 4);
           for (const s of segs) {
-            if (!S.riding) break;
+            if (!S.riding || (S.gen || 0) !== gen) break;
             if (S.actors[s.who]) setFace(s.who, s.emo);
             pushLine(s.who, s.text);
             await speak(s.who, s.text, s.emo);
@@ -991,13 +1005,12 @@
     "她把额头抵在你背上，没动。你回一句，一行。",
   ];
   function poke(id) {
+    interrupt();                                 // 正在说话就打断，重新回应
     // 1) 先立刻换表情（不等模型）
     const i = S.emoI[id] || 0;
     const emo = EMO_ROT[i % EMO_ROT.length];
     S.emoI[id] = i + 1;
     setFace(id, emo);
-
-    if (S.busy) return;
     // 2) 让台词配合这个表情
     const base = POKE_HINTS[Math.floor(Math.random() * POKE_HINTS.length)];
     const h = base + " 这一句必须用 <" + emo + "> 开头（现在的表情是「" + (EMO_CN[emo] || emo) + "」），表情要和台词一致。";
