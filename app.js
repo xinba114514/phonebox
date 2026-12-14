@@ -788,6 +788,14 @@
   }
 
   /* ---------------- 交互 ---------------- */
+  /* 点一次换一个表情：三个角色共用这套轮换 */
+  const EMO_ROT = ["smile", "shy", "tease", "happy", "worry", "cold", "okfine", "cute", "fun", "normal"];
+  const EMO_CN = {
+    smile: "微笑", shy: "害羞", tease: "调侃", happy: "高兴", worry: "担心",
+    cold: "冷淡", okfine: "无奈", cute: "委屈", fun: "玩笑", normal: "平静",
+  };
+  S.emoI = S.emoI || {};
+
   const POKE_HINTS = [
     "她伸手碰了你一下，没说话。你按自己的性格回一句，一行。",
     "她拉住你的袖子，没说话。你回一句，一行。",
@@ -799,8 +807,16 @@
     "她把额头抵在你背上，没动。你回一句，一行。",
   ];
   function poke(id) {
+    // 1) 先立刻换表情（不等模型）
+    const i = S.emoI[id] || 0;
+    const emo = EMO_ROT[i % EMO_ROT.length];
+    S.emoI[id] = i + 1;
+    setFace(id, emo);
+
     if (S.busy) return;
-    const h = POKE_HINTS[Math.floor(Math.random() * POKE_HINTS.length)];
+    // 2) 让台词配合这个表情
+    const base = POKE_HINTS[Math.floor(Math.random() * POKE_HINTS.length)];
+    const h = base + " 这一句必须用 <" + emo + "> 开头（现在的表情是「" + (EMO_CN[emo] || emo) + "」），表情要和台词一致。";
     reply("（她碰了你一下，没说话）", h);
   }
   async function send() {
