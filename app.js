@@ -440,6 +440,13 @@
       String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0") + " " +
       String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0") + "。";
     sys += "\n\n像真人在手机上说话：口语、短。";
+    // 最近说过的原话，明确要求换一种说法
+    const said = (S.mem.log || []).filter(x => x.role === "them").slice(-4).map(x => x.text.replace(/<[^>]+>/g, "")).filter(Boolean);
+    if (said.length) {
+      sys += "\n\n【你最近说过的话】\n" + said.map(t => "· " + t).join("\n") +
+             "\n这次不要说类似的句子，不要重复里面的词。换一个动作、换一种说法。";
+    }
+    sys += "\n\n【不要重复】不要反复用同一个词或同一句式。同一个梗、同一句台词，连续说两次就是出戏。";
     return sys;
   }
 
@@ -781,9 +788,20 @@
   }
 
   /* ---------------- 交互 ---------------- */
+  const POKE_HINTS = [
+    "她伸手碰了你一下，没说话。你按自己的性格回一句，一行。",
+    "她拉住你的袖子，没说话。你回一句，一行。",
+    "她戳了戳你的肩膀。你回一句，一行，换一种反应。",
+    "她把手放进你的口袋里。你回一句，一行。",
+    "她靠在你的肩上，没说话。你回一句，一行。",
+    "她用手指勾了一下你的指尖。你回一句，一行。",
+    "她突然从背后抱住你。你回一句，一行。",
+    "她把额头抵在你背上，没动。你回一句，一行。",
+  ];
   function poke(id) {
     if (S.busy) return;
-    reply("（她伸手碰了你一下，没说话）", "她被碰得有点意外，按你的性格回一句，一行就够。");
+    const h = POKE_HINTS[Math.floor(Math.random() * POKE_HINTS.length)];
+    reply("（她碰了你一下，没说话）", h);
   }
   async function send() {
     const box = $("#input");
