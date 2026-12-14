@@ -14,11 +14,11 @@
 
   /* 五种桌宠（图片还没定稿的先占位，之后换图片只要改这里） */
   const TYPES = [
-    { id: "load_fluff", name: "Load 毛茸茸", img: "assets/mini/load_head.png" },
-    { id: "zuo_fluff",  name: "左见 毛茸茸", img: "assets/mini/zuo_head.png" },
-    { id: "load_sleep", name: "Load 睡觉", img: "assets/mini/load_head2.png" },
-    { id: "zuo_sleep",  name: "左见 睡觉", img: "assets/mini/zuo_head2.png" },
-    { id: "lc_sleep",   name: "林创 睡觉", img: "assets/mini/lc_sleep.png" },
+    { id: "load_fluff", name: "Load 毛茸茸", img: "assets/mini/load_fluff.png" },
+    { id: "zuo_fluff",  name: "左见 毛茸茸", img: "assets/mini/zuo_fluff.png" },
+    { id: "load_sleep", name: "Load 睡觉",   img: "assets/mini/load_sleep.png" },
+    { id: "zuo_sleep",  name: "左见 睡觉",   img: "assets/mini/zuo_sleep.png" },
+    { id: "lc_sleep",   name: "林创 睡觉",   img: "assets/mini/lc_sleep.png" },
   ];
 
   let grid = [];            // grid[r][c] = 类型下标
