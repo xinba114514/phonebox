@@ -483,8 +483,11 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
   bottom:calc(var(--u)*200) !important;max-height:56%}
 .order-row{display:flex;align-items:center;gap:calc(var(--u)*10);width:100%;
   background:none;border:none;padding:calc(var(--u)*6) calc(var(--u)*8);cursor:pointer;font-family:inherit}
-.order-row img{width:calc(var(--u)*46);height:calc(var(--u)*26);object-fit:contain}
+.order-row img{width:calc(var(--u)*56);height:calc(var(--u)*34);object-fit:contain}
 .order-row span{font-size:calc(var(--u)*14);color:var(--ink)}
 
 #kitchen-menu{left:auto !important;right:calc(var(--u)*42) !important;width:calc(var(--u)*196);
   bottom:calc(var(--u)*230) !important}
+
+#buy-menu{left:auto !important;right:calc(var(--u)*42) !important;width:calc(var(--u)*236);
+  bottom:calc(var(--u)*200) !important;max-height:56%}
