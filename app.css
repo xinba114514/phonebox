@@ -517,3 +517,6 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 #m3-result button{padding:11px 26px;border:none;border-radius:999px;font-family:inherit;
   font-size:14px;background:#fffaf1;color:#3a322c;cursor:pointer}
 #m3-result button:first-of-type{background:#c66e58;color:#fff8f1}
+
+.m3-cell.no{animation:m3no .26s ease}
+@keyframes m3no{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
