@@ -93,22 +93,7 @@
       );
     }
 
-    // 台词条（跟游戏里那版一致：深色圆角 + 名牌）
-    if (meta && meta.text) {
-      const bx = 96, bh = 96, by = H - bh - 96, bw = W - 96 * 2;
-      ctx.save();
-      ctx.fillStyle = "rgba(26,26,28,.86)";
-      roundRect(ctx, bx, by, bw, bh, 16); ctx.fill();
-      if (meta.who) {
-        ctx.fillStyle = "rgba(255,248,238,.72)";
-        ctx.font = "500 18px 'Noto Serif SC','Songti SC',serif";
-        ctx.fillText(meta.who, bx + 26, by + 30);
-      }
-      ctx.fillStyle = "#fdf8f0";
-      ctx.font = "500 26px 'Noto Serif SC','Songti SC',serif";
-      wrapText(ctx, meta.text, bx + 26, by + 66, bw - 52, 34);
-      ctx.restore();
-    }
+    // （拍照不画对话框/台词条）
 
     // 拍立得白边 + 日期
     ctx.fillStyle = "rgba(255,255,255,.94)";
