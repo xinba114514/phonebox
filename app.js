@@ -103,8 +103,11 @@
     { id: "sea", name: "跨海大桥", x: 130, y: 700, bg: "sea", unlock: 90, isNew: true,
       load: ["风大，站里面。", "桥下有船。"], zuo: ["栏杆是凉的。", "……往下看会腿软。"],
       lc: ["桥在震。", "……车过的时候，声音很大。"] },
-    { id: "ferris", name: "摩天轮", x: 1250, y: 780, bg: "ferris", unlock: 90, isNew: true,
-      load: ["转一圈十二分钟。", "灯亮了。"], zuo: ["坐这个？", "晚上看最好。"] },
+    { id: "ferris", name: "摩天乐园", x: 1250, y: 780, bg: "ferris", unlock: 90,
+      ride: true,
+      load: ["转一圈十二分钟。", "灯亮了。"],
+      zuo: ["坐这个？", "晚上看最好。"],
+      lc: ["……转得很慢。", "正好。"] },
     { id: "hospital", name: "医院", x: 1360, y: 660, bg: "hospital", unlock: 90,
       load: ["别来这种地方。", "走廊尽头的灯坏了。"], zuo: ["我不喜欢这儿。", "快点走。"] },
     { id: "beach", name: "海滩", x: 210, y: 880, bg: "beach", unlock: 70,
@@ -287,7 +290,13 @@
     const cur = layers.find(l => l.classList.contains("on")) || layers[0];
     const nxt = layers.find(l => l !== cur) || layers[1];
     nxt.style.backgroundImage = "url(assets/loc/" + name + ".webp?v=10)";
-    requestAnimationFrame(() => { nxt.classList.add("on"); if (cur) cur.classList.remove("on"); });
+    const swap = () => {
+      if (!nxt.classList.contains("on")) nxt.classList.add("on");
+      if (cur && cur !== nxt) cur.classList.remove("on");
+    };
+    // 双保险：rAF 在部分环境不触发（无头/后台标签），用定时器兜底
+    requestAnimationFrame(swap);
+    setTimeout(swap, 32);
   }
   function outfitOf(id) {
     const outfits = F[id] || [];
@@ -706,6 +715,61 @@
     }
   };
 
+  /* ---------------- 摩天乐园：乘坐 ---------------- */
+  const RIDE_BG = "ferris_in";
+  const RIDE_LINES = {
+    load: [
+      ["normal", "……天要到这个时候，才肯把颜色全给你。"],
+      ["shy", "（把你转过来，对着窗外）别动。"],
+      ["normal", "（很久没说话）……这样就好。"],
+    ],
+    zuo: [
+      ["happy", "哇哦——值了。"],
+      ["shy", "（把额头抵在你肩上）许个愿吧，趁现在还亮着。"],
+      ["tease", "……别看我。看外面。"],
+    ],
+    lc: [
+      ["normal", "……这里的光，比美术馆的都好。"],
+      ["shy", "（安静地看了很久）……你脸上的颜色在变。"],
+      ["smile", "……我想记久一点。"],
+    ],
+  };
+
+  function rideToggle() {
+    const loc = LOCS.find(l => l.id === S.loc);
+    if (!loc || !loc.ride) return;
+    const btn = $("#btn-ride");
+    if (!S.riding) {
+      S.riding = true;
+      setBg(RIDE_BG);
+      if (btn) btn.textContent = "下";
+      const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
+      const lines = RIDE_LINES[who] || RIDE_LINES.load;
+      (async () => {
+        for (const [emo, text] of lines) {
+          setFace(who, emo);
+          pushLine(who, text);
+          speak(who, text, emo);
+          await new Promise(r => setTimeout(r, 1600));
+        }
+      })();
+    } else {
+      S.riding = false;
+      setBg(bgFor(loc));
+      if (btn) btn.textContent = "乘";
+    }
+  }
+
+  function updateRideBtn() {
+    const b = $("#btn-ride");
+    if (!b) return;
+    const loc = LOCS.find(l => l.id === S.loc);
+    const need = !!(loc && loc.ride);
+    b.hidden = !need;
+    if (!need && S.riding) { S.riding = false; b.textContent = "乘"; }
+    if (need) b.textContent = S.riding ? "下" : "乘";
+  }
+
   /* ---------------- 海滩写字（沙地上的热点） ---------------- */
   function updateSandSpot() {
     const spot = $("#beach-spot");
@@ -755,6 +819,7 @@
     setFace(who, "normal");
     if (first) { addAff(5); toast("第一次来「" + loc.name + "」 好感 +5"); }
     updateSandSpot();
+    updateRideBtn();
     saveState();
   }
 
@@ -873,6 +938,7 @@
     pushLine(who, (loc[who] || ["……"])[0]);
     setPhotoFull(LS.get("box_full", true));
     updateSandSpot();
+    updateRideBtn();
     layout();
   }
 
@@ -976,6 +1042,7 @@
     }, { once: true });
   }
   $("#btn-camera") && $("#btn-camera").addEventListener("click", (e) => { e.stopPropagation(); shootNow(); });
+  $("#btn-ride") && $("#btn-ride").addEventListener("click", (e) => { e.stopPropagation(); rideToggle(); });
   $("#btn-outfit") && $("#btn-outfit").addEventListener("click", (e) => { e.stopPropagation(); openOutfits(); });
 
   $("#menu").addEventListener("click", (e) => {
@@ -1138,6 +1205,7 @@
     enter(q.get("m") || "load");
     if (q.get("map") === "1") setTimeout(openMap, 200);
     if (q.get("full") === "1") setTimeout(togglePhotoFull, 300);
+    if (q.get("ride") === "1") setTimeout(() => { if (typeof rideToggle === "function") rideToggle(); }, 700);
     if (q.get("menu") === "1") setTimeout(() => { $("#menu").hidden = false; }, 500);
     if (q.get("shot") === "1") setTimeout(async () => {
       if (!window.BOX_CAM) return;
