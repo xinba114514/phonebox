@@ -1423,6 +1423,13 @@ function layout() {
     if (q.get("full") === "1") setTimeout(togglePhotoFull, 300);
     if (q.get("kitchen") === "1") setTimeout(() => { if (typeof goKitchen === "function") goKitchen(); }, 500);
     if (q.get("clawbtn") === "1") setTimeout(() => { const b = $("#btn-claw"); if (b) b.click(); }, 900);
+    if (q.get("clawgrab") === "1") setTimeout(async () => {
+      if (!window.BOX_CLAW) return;
+      if ($("#claw").hidden) window.BOX_CLAW.open(() => {});
+      await new Promise(r => setTimeout(r, 400));
+      const r1 = await window.BOX_CLAW.debugGrab();
+      document.title = "CLAW " + r1;
+    }, 700);
     if (q.get("claw") === "1") setTimeout(() => { if (window.BOX_CLAW) window.BOX_CLAW.open(() => {}); }, 600);
     if (q.get("game") === "1") setTimeout(() => { if (window.BOX_MATCH3) window.BOX_MATCH3.open(() => {}); }, 600);
     if (q.get("m3play") === "1") setTimeout(async () => {
