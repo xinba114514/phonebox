@@ -65,7 +65,7 @@
     { id: "river", name: "河边", x: 450, y: 650, bg: "river", unlock: 70 },
     { id: "bar", name: "酒吧", x: 900, y: 540, bg: "bar", unlock: 70 },
     { id: "cinema", name: "电影院", x: 640, y: 445, bg: "cinema", unlock: 70 },
-    { id: "mall", name: "商场", x: 860, y: 345, bg: "store", unlock: 70 },
+    { id: "mall", name: "电玩城", x: 860, y: 345, bg: "arcade", arcade: true, unlock: 70 },
     { id: "cafe", name: "咖啡馆", x: 930, y: 455, bg: "cafe", unlock: 70 },
     { id: "park", name: "公园", x: 165, y: 470, bg: "park_day", unlock: 70,
       bgVariants: { day: "park_day", afternoon: "park_after", evening: "park_even" } },
@@ -709,6 +709,8 @@ function layout() {
     if (oBtn) oBtn.hidden = !atCafe;
     const bBtn = $("#btn-buy");
     if (bBtn) bBtn.hidden = !(loc && loc.id === "store");
+    const gBtn = $("#btn-game");
+    if (gBtn) gBtn.hidden = !(loc && loc.arcade);
     if (!atHome && S.inKitchen) { S.inKitchen = false; setBg(bgFor(loc)); }
     const km = $("#kitchen-menu");
     if (km && (!atHome || !S.inKitchen)) km.hidden = true;
@@ -1224,6 +1226,15 @@ function layout() {
   document.querySelectorAll("#kitchen-menu [data-dish]").forEach((b) => {
     b.addEventListener("click", (e) => { e.stopPropagation(); serveDish(b.dataset.dish); });
   });
+  $("#btn-game") && $("#btn-game").addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!window.BOX_MATCH3) return;
+    window.BOX_MATCH3.open((win, sc) => {
+      reply("（我把手机举给他看）",
+        "你们在电玩城。她刚玩完一局消消乐，" + (win ? "通关了（" + sc + " 分）" : "没通关（" + sc + " 分）") +
+        "。你说 1~2 句，带表情标签，符合你的性格。");
+    });
+  });
   $("#btn-buy") && $("#btn-buy").addEventListener("click", (e) => {
     e.stopPropagation();
     if (window.BOX_FOOD) window.BOX_FOOD.openBuyMenu((k) => serveDish(k));
@@ -1399,6 +1410,7 @@ function layout() {
     if (q.get("map") === "1") setTimeout(openMap, 200);
     if (q.get("full") === "1") setTimeout(togglePhotoFull, 300);
     if (q.get("kitchen") === "1") setTimeout(() => { if (typeof goKitchen === "function") goKitchen(); }, 500);
+    if (q.get("game") === "1") setTimeout(() => { if (window.BOX_MATCH3) window.BOX_MATCH3.open(() => {}); }, 600);
     if (q.get("buy") === "1") setTimeout(() => { if (window.BOX_FOOD) window.BOX_FOOD.openBuyMenu(() => {}); }, 500);
     if (q.get("order") === "1") setTimeout(() => { if (window.BOX_FOOD) window.BOX_FOOD.openOrderMenu(() => {}); }, 500);
     if (q.get("dish")) setTimeout(() => { if (window.BOX_FOOD) window.BOX_FOOD.show(q.get("dish")); }, 700);
