@@ -392,3 +392,27 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
   font-size:13px;color:#4a4038}
 .voice-row select{flex:1;max-width:62%;padding:7px 10px;border-radius:10px;
   border:1px solid #e0d2be;background:#fffaf2;color:#3a322c;font-family:inherit;font-size:12.5px}
+
+/* ---------- 拍照预览 ---------- */
+#shot{position:fixed;inset:0;z-index:160;background:rgba(20,16,12,.88);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+.shot-img{max-width:min(92vw,1000px);max-height:76vh;border-radius:10px;
+  box-shadow:0 18px 50px rgba(0,0,0,.55);transform:rotate(-.6deg)}
+.shot-bar{display:flex;gap:14px}
+.shot-bar button{padding:12px 26px;border:none;border-radius:999px;font-family:inherit;font-size:15px;
+  background:#fffaf1;color:#3a322c;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.shot-bar button:last-child{background:#c66e58;color:#fff8f1}
+
+/* ---------- 相册 ---------- */
+#album{left:8%;right:8%;bottom:8%;max-height:74%}
+.album-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:6px 8px}
+.album-cell{display:flex;flex-direction:column;align-items:center;gap:4px}
+.album-cell img{width:100%;border-radius:6px;border:1px solid rgba(180,160,130,.5);cursor:pointer}
+.album-cell span{font-size:11px;color:#8a7c6d}
+.album-empty{font-size:13px;color:#8a7c6d;padding:18px 10px}
+#album-view{position:fixed;inset:0;z-index:170;background:rgba(18,14,10,.92);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.album-big{max-width:92vw;max-height:76vh;border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.album-del,.album-close{padding:11px 24px;border:none;border-radius:999px;font-family:inherit;font-size:14px;
+  background:#fffaf1;color:#3a322c}
+.album-del{background:#b4553f;color:#fff6ee}
