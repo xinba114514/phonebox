@@ -538,7 +538,7 @@
         if (S.actors[s.who]) setFace(s.who, s.emo);
         if (Object.keys(S.actors).length > 1) setFocus(s.who);
         pushLine(s.who, s.text);
-        speak(s.who, s.text, s.emo);
+        await speak(s.who, s.text, s.emo);
         S.mem.log.push({ role: "them", who: s.who, text: s.text, t: Date.now() });
         await new Promise(r => setTimeout(r, 260));
       }
@@ -670,19 +670,29 @@
     throw new Error(lastErr);
   }
 
-  async function speak(who, text, emo) {
-    if (!S.voice) return;
-    const meta = CHAR[who];
-    if (!meta) return;
+  /* 每句配音的播放控制：同一时间只放一句 */
+  let curAudio = null;
 
-    const clean = spokenText(text);          // 括号里的动作不读
+  function estMs(text) {
+    return Math.max(1400, Math.min(9000, String(text || "").length * 190));
+  }
+
+  async function speak(who, text, emo) {
+    const meta = CHAR[who];
+    const clean = spokenText(text);
     if (!clean) return;
+
+    // 没有语音开关 / 没有 key：按字数估个时长，保证台词之间有节奏
+    if (!S.voice || !LS.get("box_keys", {}).minimax) {
+      await new Promise(r => setTimeout(r, estMs(clean)));
+      return;
+    }
 
     const key = who + "|" + emo + "|" + clean;
     try {
       let url = vcache.get(key);
       if (!url) {
-        const ja = await toJapanese(clean);  // 翻成日语
+        const ja = await toJapanese(clean);
         const say = ja || clean;
         try {
           url = await tts(say, meta.voice, emo, meta.speed);
@@ -692,11 +702,21 @@
         }
         vcache.set(key, url);
       }
+      if (curAudio) { try { curAudio.pause(); } catch (e) {} }
       const a = new Audio(url);
-      a.volume = Math.max(0.15, Math.min(1, S.vol || 1));   // 只调播放音量，不碰音频数据
-      await a.play().catch((e) => { throw new Error("浏览器拒绝播放：" + (e.message || e)); });
+      curAudio = a;
+      a.volume = Math.max(0.15, Math.min(1, S.vol || 1));
+      await new Promise((res) => {
+        let done = false;
+        const fin = () => { if (!done) { done = true; res(); } };
+        a.onended = fin;
+        a.onerror = fin;
+        setTimeout(fin, estMs(clean) + 4000);      // 兜底，别卡死
+        a.play().catch(fin);
+      });
     } catch (e) {
       toast("语音：" + (e.message || e));
+      await new Promise(r => setTimeout(r, estMs(clean)));
     }
   }
 
@@ -744,13 +764,28 @@
       setBg(RIDE_BG);
       if (btn) btn.textContent = "下";
       const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
-      const lines = RIDE_LINES[who] || RIDE_LINES.load;
       (async () => {
-        for (const [emo, text] of lines) {
-          setFace(who, emo);
-          pushLine(who, text);
-          speak(who, text, emo);
-          await new Promise(r => setTimeout(r, 1600));
+        if (S.busy) return;
+        S.busy = true;
+        try {
+          const raw = await ask("（我们坐进了摩天轮的车厢，慢慢升高）",
+            "你们刚上摩天轮，太阳正在落，车厢里很安静。她坐在你对面。" +
+            "说 3 句，每句一行、带表情标签。从窗外的天色说起，慢慢转到他/她身上，" +
+            "最后一句要很轻、很短。不要旁白以外的解释。");
+          const segs = parse(raw).slice(0, 4);
+          for (const s of segs) {
+            if (!S.riding) break;
+            if (S.actors[s.who]) setFace(s.who, s.emo);
+            pushLine(s.who, s.text);
+            await speak(s.who, s.text, s.emo);
+            S.mem.log.push({ role: "them", who: s.who, text: s.text, t: Date.now() });
+            await new Promise(r => setTimeout(r, 320));
+          }
+          saveState();
+        } catch (e) {
+          toast("没生成出来：" + (e.message || e));
+        } finally {
+          S.busy = false;
         }
       })();
     } else {
