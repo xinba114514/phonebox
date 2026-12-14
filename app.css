@@ -455,3 +455,10 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 #shelf{position:absolute;left:29%;top:40.5%;z-index:2;display:flex;align-items:flex-end;
   gap:calc(var(--u)*3);pointer-events:none}
 #shelf img{width:calc(var(--u)*30);filter:drop-shadow(0 calc(var(--u)*2) calc(var(--u)*4) rgba(90,70,40,.35))}
+
+/* 还有台词没说完：右下角小三角，提示可以点一下继续 */
+#gamebox{position:relative}
+#gamebox.more::after{content:"▸";position:absolute;right:calc(var(--u)*18);bottom:calc(var(--u)*10);
+  color:rgba(255,248,238,.72);font-size:calc(var(--u)*16);
+  animation:moreBlink 1s ease-in-out infinite}
+@keyframes moreBlink{0%,100%{opacity:.25}50%{opacity:.95}}
