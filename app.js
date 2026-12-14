@@ -454,6 +454,10 @@
     if (data.story) s += "\n（你记得的剧情）\n" + data.story;
     return s;
   }
+  function callerName() {
+    try { return (localStorage.getItem("box_caller") || "").trim().slice(0, 12); } catch (e) { return ""; }
+  }
+
   function buildSystem() {
     const loc = LOCS.find(l => l.id === S.loc) || LOCS[0];
     const now = new Date();
@@ -471,6 +475,11 @@
     sys += "\n\n你们现在在【" + loc.name + "】。现在是 " + now.getFullYear() + "-" +
       String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0") + " " +
       String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0") + "。";
+    const me = callerName();
+    if (me) {
+      sys += "\n\n【怎么叫她】她叫「" + me + "」。规则：说两句以上时，至少有一句要用「" + me +
+             "」称呼她（放在句子里，不要单独一句只喊名字）。单句回复时用\"你\"就行。不要解释这个称呼。";
+    }
     sys += "\n\n像真人在手机上说话：口语、短。";
     // 最近说过的原话，明确要求换一种说法
     const said = (S.mem.log || []).filter(x => x.role === "them").slice(-4).map(x => x.text.replace(/<[^>]+>/g, "")).filter(Boolean);
@@ -1339,6 +1348,8 @@
       const rawD = $("#k-deepseek").value, rawM = $("#k-minimax").value;
       const kd = cleanKey(rawD), km = cleanKey(rawM);
       LS.set("box_keys", { deepseek: kd, minimax: km });
+      const callEl = $("#k-caller");
+      if (callEl) { try { localStorage.setItem("box_caller", String(callEl.value).trim().slice(0, 12)); } catch (e) {} }
       const vs = {};
       document.querySelectorAll("#voice-picks .voice-row").forEach((row) => {
         const sel = row.querySelector("select");
