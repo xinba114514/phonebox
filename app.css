@@ -544,7 +544,7 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 #claw-pit{position:absolute;left:0;right:0;bottom:0;top:34%}
 .claw-toy{position:absolute;width:10%;transform:translate(-50%,-50%);
   filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));pointer-events:none;transition:transform .2s ease}
-.claw-toy.grabbed{transform:translate(-50%,-130%) scale(.85)}
+
 #claw-hole{position:absolute;left:3%;bottom:4%;width:10%;height:12%;
   background:radial-gradient(#120c10,#000);border-radius:50%;box-shadow:0 0 24px rgba(0,0,0,.9)}
 .claw-ctrl{display:flex;gap:14px}
