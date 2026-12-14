@@ -461,3 +461,9 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
   color:rgba(255,248,238,.72);font-size:calc(var(--u)*16);
   animation:moreBlink 1s ease-in-out infinite}
 @keyframes moreBlink{0%,100%{opacity:.25}50%{opacity:.95}}
+
+/* 激活页的称呼输入框（跟设备名同款） */
+#gate-call{width:100%;box-sizing:border-box;padding:11px 12px;text-align:center;
+  font-size:15px;font-family:inherit;border:1px solid rgba(140,120,95,.35);border-radius:12px;
+  background:#fffaf1;color:#3a322c;outline:none}
+#gate-call:focus{border-color:#c66e58}
