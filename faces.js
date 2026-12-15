@@ -81,8 +81,6 @@ window.BOX_FACES = {
     "shy": "np_shy_smile_say", "worry": "np_normal", "sad": "np_normal",
     "angry": "np_normal", "cold": "np_normal", "okfine": "np_normal",
     "cute": "np_shy_smile_say", "tease": "np_smile_say", "fun": "np_smile"}},
-  {"id": "night", "name": "夜行大衣", "prefix": "load/night/", "faces": {"normal": "normal", "smile": "normal", "happy": "normal", "shy": "normal", "worry": "normal", "sad": "normal", "angry": "normal", "cold": "normal", "tease": "normal", "okfine": "normal", "cute": "normal", "fun": "normal"}},
-  {"id": "cream", "name": "米白毛衣", "prefix": "load/cream/", "faces": {"normal": "normal", "smile": "normal", "happy": "normal", "shy": "normal", "worry": "normal", "sad": "normal", "angry": "normal", "cold": "normal", "tease": "normal", "okfine": "normal", "cute": "normal", "fun": "normal"}},
   ],
  "zuo": [
   {
