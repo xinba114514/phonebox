@@ -557,7 +557,7 @@ function layout() {
           const vs = {
             voice_id: voiceId,
             speed: Math.max(0.5, Math.min(2, baseSpeed * (ttsCfg.speedMul || 1))),
-            vol: 4,
+            vol: 6,
             pitch: Math.max(-12, Math.min(12, ttsCfg.pitch || 0)),
           };
           if (VEMO[emo]) vs.emotion = VEMO[emo];
@@ -683,7 +683,7 @@ function layout() {
           const src = audioCtx.createBufferSource();
           src.buffer = ab;
           const gain = audioCtx.createGain();
-          gain.gain.value = 1.6;
+          gain.gain.value = 2.6;
           src.connect(gain).connect(audioCtx.destination);
           await new Promise((res) => {
             let done = false;
@@ -737,7 +737,7 @@ function layout() {
     const src = audioCtx.createBufferSource();
     src.buffer = audio;
     const gain = audioCtx.createGain();
-    gain.gain.value = 1.6;
+    gain.gain.value = 2.6;
     src.connect(gain).connect(audioCtx.destination);
     src.start();
     window.__ttsDur = audio.duration;
