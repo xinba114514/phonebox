@@ -480,6 +480,13 @@ function layout() {
 
   /* ---------------- 语音 ---------------- */
   function applyVoiceChoices() {
+    // 新激活的用户：不给他预设音色，让他自己在设置里选
+    let needPick = false;
+    try { needPick = localStorage.getItem("box_voice_pick") === "1"; } catch (e) {}
+    if (needPick) {
+      CHAR.load.voice = "Japanese_SportyStudent";
+      return;
+    }
     // 默认音色改版：清一次用户存过的旧选择，避免盖住新默认
     if (LS.get("box_voices_ver") !== "2") {
       LS.set("box_voices", {});
@@ -968,17 +975,47 @@ function layout() {
   }
 
   /* ---------------- 从别人那儿回来：吃醋 ---------------- */
+  /* ---------------- 从别人那儿回来：吃醋（长版，6~9 句） ---------------- */
+  const JEALOUS_STYLE = {
+    zuo: [
+      "（听到门响，没有抬头）回来了。",
+      "（翻过一页书）左见那边，好玩吗。",
+      "……不用解释。我没问你在哪。",
+      "（把书合上，慢慢走过来）我只是不喜欢你在别人那里待那么久。",
+      "……他看你的眼神，跟我不一样。",
+      "（抬手把你额前的头发拨开）这个不用你操心。",
+      "（指腹停在你的侧脸上，没拿开）过来。",
+      "（把你按进怀里，下巴抵着你的头顶）下次，先来找我。",
+      "……听到了没有。",
+    ],
+    lc: [
+      "（视线从画上移开）回来了。",
+      "林创那边，画完了吗。",
+      "（把书放到一边）他说了什么。",
+      "……",
+      "（起身，走到你面前）我不是在审你。",
+      "（握住你的手腕）只是你在他那里待了很久。",
+      "（低头看你，语气很轻）以后这种时间，留给我。",
+      "（把额头抵在你的额头上）可以吗。",
+      "……不准说不好。",
+    ],
+  };
+
   async function jealousScene(prevMode) {
     const other = prevMode === "zuo" ? "左见" : (prevMode === "lc" ? "林创" : "别人");
     if (S.mode !== "load" || S.busy) return;
     S.busy = true;
     const gen = S.gen || 0;
+    const ref = (JEALOUS_STYLE[prevMode] || JEALOUS_STYLE.zuo)
+      .map((t, i) => (i + 1) + ". " + t).join("\n");
     try {
       const raw = await ask("（我从" + other + "那里回来，又来找你了）",
         "她刚刚还在跟" + other + "待在一起，现在才回来找你。" +
-        "你有点在意这件事，但不会明说；用你平时的方式表现出来（话短、有点冷、或者直接问）。" +
-        "说 2~4 句，每句一行带表情标签，符合你的性格。不要问\"他是谁\"这种没头没尾的话。");
-      const segs = parse(raw).slice(0, 5);
+        "你有点在意这件事，但不会明说，只会从语气和动作里露出来。" +
+        "要连着说 6~9 句，每句一行、带表情标签，有推进：先假装不在意，中段露出在意，最后用动作收住。" +
+        "结尾要占有欲但很轻。不要质问\"他是谁\"这种话，不要发火，不要长篇独白。\n\n" +
+        "下面这段是同风格参考（不要照抄，写你自己的）：\n" + ref);
+      const segs = parse(raw).slice(0, 10);
       for (const s of segs) {
         if ((S.gen || 0) !== gen) break;
         if (S.actors[s.who]) setFace(s.who, s.emo);
@@ -1416,6 +1453,7 @@ function layout() {
         if (v) vs[sel.dataset.who] = v;
       });
       LS.set("box_voices", vs);
+      try { localStorage.removeItem("box_voice_pick"); } catch (e) {}
       applyVoiceChoices();
       toast("音色已保存");
       if (kd !== rawD.trim() || km !== rawM.trim()) toast("Key 里有非法字符，已自动清掉");
