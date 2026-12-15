@@ -555,3 +555,7 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 .claw-bagitem{display:flex;align-items:center;gap:6px;color:#f6ecdc;font-size:12.5px;
   background:rgba(255,250,240,.10);padding:4px 10px;border-radius:999px}
 .claw-bagitem img{width:22px;height:22px;object-fit:contain}
+
+.tts-status{margin:2px calc(var(--u)*8) calc(var(--u)*4);padding:calc(var(--u)*6) calc(var(--u)*10);
+  border-radius:calc(var(--u)*8);background:#fdf3e2;color:#7a6a58;
+  font-size:calc(var(--u)*12.5);line-height:1.5;word-break:break-all}
