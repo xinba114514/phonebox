@@ -28,8 +28,21 @@
 
   /* 白名单：只有这些口令能用（大小写/横线无关） */
   const ALLOWED = [
-    "AJLXK9CHCM6P", "9VAER GWM47Y9".replace(" ", ""), "XECMWU67MMR6", "679VUNRW7DNF",
+    "AJLXK9CHCM6P",
+    "9VAERGWM47Y9",
+    "XECMWU67MMR6",
+    "679VUNRW7DNF",
     "E9LLJ3TLNTYY",
+    "4LMNDPNU4WDT",
+    "VUPLRG4C6XGT",
+    "M7NLHDWUKGUE",
+    "6GDHEHK74GMQ",
+    "RG3XT9XUAM7T",
+    "KVFPFXTWHXTV",
+    "P3RGKXUUJKQJ",
+    "LRTX6D3HY6RF",
+    "3PRLEWP63TFU",
+    "6W4P4JXV9WLL",
   ];
 
   const $ = (s) => document.querySelector(s);
