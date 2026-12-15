@@ -275,7 +275,8 @@ function layout() {
 
   function renderHud() {
     const loc = LOCS.find(l => l.id === S.loc) || LOCS[0];
-    $("#hud-date").textContent = "第 " + S.day + " 天";
+    const hd = $("#hud-date");
+    if (hd) { hd.textContent = ""; hd.hidden = true; }        // 只显示地点
     $("#hud-loc").textContent = loc.name;
     $("#hud-mood").textContent = moodText();
     const sq = $("#aff-sq");
@@ -966,6 +967,32 @@ function layout() {
     }
   }
 
+  /* ---------------- 从别人那儿回来：吃醋 ---------------- */
+  async function jealousScene(prevMode) {
+    const other = prevMode === "zuo" ? "左见" : (prevMode === "lc" ? "林创" : "别人");
+    if (S.mode !== "load" || S.busy) return;
+    S.busy = true;
+    const gen = S.gen || 0;
+    try {
+      const raw = await ask("（我从" + other + "那里回来，又来找你了）",
+        "她刚刚还在跟" + other + "待在一起，现在才回来找你。" +
+        "你有点在意这件事，但不会明说；用你平时的方式表现出来（话短、有点冷、或者直接问）。" +
+        "说 2~4 句，每句一行带表情标签，符合你的性格。不要问\"他是谁\"这种没头没尾的话。");
+      const segs = parse(raw).slice(0, 5);
+      for (const s of segs) {
+        if ((S.gen || 0) !== gen) break;
+        if (S.actors[s.who]) setFace(s.who, s.emo);
+        pushLine(s.who, s.text);
+        await speak(s.who, s.text, s.emo);
+        S.mem.log.push({ role: "them", who: s.who, text: s.text, t: Date.now() });
+        await waitGap(220);
+      }
+      addAff(1);
+      saveState();
+    } catch (e) { /* 不编假台词 */ }
+    finally { if ((S.gen || 0) === gen) S.busy = false; }
+  }
+
   /* ---------------- 移动 ---------------- */
   function goTo(id, opts) {
     const loc = LOCS.find(l => l.id === id);
@@ -1089,6 +1116,12 @@ function layout() {
 
   /* ---------------- 进入 ---------------- */
   function enter(mode) {
+    const prevChar = LS.get("box_last_char", "");
+    const prevAt = LS.get("box_last_char_at", 0);
+    LS.set("box_last_char", mode);
+    LS.set("box_last_char_at", Date.now());
+    const cameFromOther = (mode === "load") && (prevChar === "zuo" || prevChar === "lc")
+                          && (Date.now() - prevAt < 6 * 3600 * 1000);
     S.mode = mode;
     S.focus = mode === "duo" ? "load" : mode;
     loadState();
@@ -1103,7 +1136,8 @@ function layout() {
     setBg(bgFor(loc));
     S.subLines = [];
     renderSub();
-    arriveAt(loc);
+    if (cameFromOther) jealousScene(prevChar);
+    else arriveAt(loc);
     setPhotoFull(LS.get("box_full", true));
     updateSandSpot();
     updateRideBtn();
