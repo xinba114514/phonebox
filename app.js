@@ -588,6 +588,20 @@ function layout() {
     throw new Error(lastErr);
   }
 
+  /* 首次点击时放一段极短的静音，解除浏览器的自动播放限制 */
+  let audioUnlocked = false;
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    try {
+      const a = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=");
+      a.volume = 0.01;
+      a.play().catch(() => {});
+    } catch (e) {}
+  }
+  document.addEventListener("pointerdown", unlockAudio, { capture: true });
+  document.addEventListener("touchstart", unlockAudio, { capture: true, passive: true });
+
   /* 每句配音的播放控制：同一时间只放一句 */
   let curAudio = null;
   let curStop = null;          // 正在等的那句的“停止”函数
@@ -675,15 +689,21 @@ function layout() {
   /* 设置里的「试听」 */
   window.BOX_TTS_TEST = async function () {
     const who = Object.keys(S.actors).length ? Object.keys(S.actors)[0] : "load";
+    const t0 = Date.now();
     try {
       const ja = await toJapanese("你好，我是" + CHAR[who].name + "。");
       const url = await tts(ja || "こんにちは。", CHAR[who].voice, "normal", CHAR[who].speed);
-      const a = new Audio(url); a.volume = 1;
+      const a = new Audio(url);
+      a.volume = 1;
       await a.play();
-      return "ok";
+      await new Promise((r) => setTimeout(r, 400));
+      const dur = Number.isFinite(a.duration) ? a.duration.toFixed(1) : "?";
+      const st = a.paused ? "已停止" : "播放中";
+      return "成功 · 音色=" + CHAR[who].voice + " · 时长=" + dur + "s · " + st +
+             " · 用时" + ((Date.now() - t0) / 1000).toFixed(1) + "s";
     } catch (e) {
       const i = keyInfo();
-      return (e.message || String(e)) + " ｜ key: 长度" + i.len + " 开头" + i.head + (i.jwt ? " (像JWT)" : "");
+      return "失败：" + (e.message || e) + " ｜ key 长度" + i.len + " 开头" + (i.head || "") ;
     }
   };
 
@@ -1433,7 +1453,9 @@ function layout() {
     const i = keyInfo();
     if (!i.len) { toast("Key 是空的（可能没保存，或被清洗光了）"); return; }
     const r = await window.BOX_TTS_TEST();
-    toast(r === "ok" ? "试听成功，有声音吗？" : ("失败：" + r));
+    const st = $("#tts-status");
+    if (st) { st.textContent = r; st.hidden = false; }
+    toast(r.startsWith("成功") ? "试听成功，有声音吗？" : ("失败：" + r));
   });
 
   $("#settings").addEventListener("click", (e) => {
@@ -1494,6 +1516,14 @@ function layout() {
     if (q.get("map") === "1") setTimeout(openMap, 200);
     if (q.get("full") === "1") setTimeout(togglePhotoFull, 300);
     if (q.get("kitchen") === "1") setTimeout(() => { if (typeof goKitchen === "function") goKitchen(); }, 500);
+    if (q.get("ttstest") === "1") setTimeout(async () => {
+      try {
+        const r = await window.BOX_TTS_TEST();
+        document.title = "TTS " + r + " voice=" + CHAR.load.voice;
+      } catch (e) {
+        document.title = "TTS 抛错 " + (e.message || e);
+      }
+    }, 1200);
     if (q.get("clawbtn") === "1") setTimeout(() => { const b = $("#btn-claw"); if (b) b.click(); }, 900);
     if (q.get("clawgrab") === "1") setTimeout(async () => {
       if (!window.BOX_CLAW) return;
