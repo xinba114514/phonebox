@@ -573,6 +573,7 @@ function layout() {
           const hex = j && j.data && j.data.audio;
           if (hex) {
             const bytes = new Uint8Array(hex.match(/.{2}/g).map(h => parseInt(h, 16)));
+            window.__ttsBytes = bytes.length;
             return URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
           }
           const be = j && (j.base_resp || {});
@@ -647,7 +648,7 @@ function layout() {
 
     // 没有语音开关 / 没有 key：按字数估个时长，保证台词之间有节奏
     if (!S.voice || !LS.get("box_keys", {}).minimax) {
-      await waitGap(estMs(clean));                 // 同样可跳过
+      await waitGap(estMs(clean));
       return;
     }
 
@@ -665,45 +666,114 @@ function layout() {
         }
         vcache.set(key, url);
       }
+
       if (curAudio) { try { curAudio.pause(); } catch (e) {} }
-      const a = new Audio(url);
-      curAudio = a;
-      a.volume = Math.max(0.15, Math.min(1, S.vol || 1));
-      await new Promise((res) => {
-        let done = false;
-        const fin = () => { if (!done) { done = true; curStop = null; lineSkip = null; setMore(false); res(); } };
-        curStop = fin;
-        lineSkip = () => { try { a.pause(); } catch (e) {} fin(); };   // 点一下：这句直接跳过
-        setMore(true);
-        a.onended = fin;
-        a.onerror = fin;
-        setTimeout(fin, estMs(clean) + 4000);
-        a.play().catch(fin);
-      });
+
+      // 优先用 WebAudio 解码播放（不会被自动播放策略拦）
+      let viaCtx = false;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx) {
+          if (audioCtx.state === "suspended") { try { await audioCtx.resume(); } catch (e) {} }
+          const buf = await fetch(url).then((r) => r.arrayBuffer());
+          const ab = await audioCtx.decodeAudioData(buf);
+          const src = audioCtx.createBufferSource();
+          src.buffer = ab;
+          const gain = audioCtx.createGain();
+          gain.gain.value = 1.6;
+          src.connect(gain).connect(audioCtx.destination);
+          await new Promise((res) => {
+            let done = false;
+            const fin = () => { if (!done) { done = true; curStop = null; lineSkip = null; setMore(false); res(); } };
+            curStop = fin;
+            lineSkip = () => { try { src.stop(); } catch (e) {} fin(); };
+            setMore(true);
+            src.onended = fin;
+            setTimeout(fin, (ab.duration || 4) * 1000 + 2000);
+            src.start();
+          });
+          viaCtx = true;
+        }
+      } catch (e) {
+        viaCtx = false;                        // 解码失败就退回 Audio 元素
+      }
+
+      if (!viaCtx) {
+        curAudio = new Audio(url);
+        curAudio.volume = Math.max(0.15, Math.min(1, S.vol || 1));
+        await new Promise((res) => {
+          let done = false;
+          const fin = () => { if (!done) { done = true; curStop = null; lineSkip = null; setMore(false); res(); } };
+          curStop = fin;
+          lineSkip = () => { try { curAudio.pause(); } catch (e) {} fin(); };
+          setMore(true);
+          curAudio.onended = fin;
+          curAudio.onerror = fin;
+          setTimeout(fin, estMs(clean) + 4000);
+          curAudio.play().catch(fin);
+        });
+      }
     } catch (e) {
       toast("语音：" + (e.message || e));
-      await new Promise(r => setTimeout(r, estMs(clean)));
+      await waitGap(estMs(clean));
     }
   }
 
   /* 设置里的「试听」 */
+  let audioCtx = null;
+  async function playViaCtx(url) {
+    // 用 WebAudio 播：先解码成 PCM，再走 GainNode → destination
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === "suspended") { try { await audioCtx.resume(); } catch (e) {} }
+    const buf = await fetch(url).then((r) => r.arrayBuffer());
+    const audio = await audioCtx.decodeAudioData(buf);
+    const src = audioCtx.createBufferSource();
+    src.buffer = audio;
+    const gain = audioCtx.createGain();
+    gain.gain.value = 1.6;
+    src.connect(gain).connect(audioCtx.destination);
+    src.start();
+    window.__ttsDur = audio.duration;
+    return true;
+  }
+
   window.BOX_TTS_TEST = async function () {
     const who = Object.keys(S.actors).length ? Object.keys(S.actors)[0] : "load";
     const t0 = Date.now();
     try {
       const ja = await toJapanese("你好，我是" + CHAR[who].name + "。");
       const url = await tts(ja || "こんにちは。", CHAR[who].voice, "normal", CHAR[who].speed);
-      const a = new Audio(url);
-      a.volume = 1;
-      await a.play();
+      window.__ttsUrl = url;
+      const dl = $("#tts-dl");
+      if (dl) { dl.href = url; dl.download = "试听.mp3"; dl.hidden = false; }
+
+      // 先试 WebAudio
+      let via = "webaudio";
+      try {
+        const ok = await playViaCtx(url);
+        if (!ok) throw new Error("没有 AudioContext");
+      } catch (e) {
+        via = "audio元素";
+        const a = new Audio(url);
+        a.volume = 1;
+        await a.play();
+        await new Promise((r) => setTimeout(r, 500));
+        via += " 进度" + a.currentTime.toFixed(2) + "s/" + (Number.isFinite(a.duration) ? a.duration.toFixed(1) : "?") + "s";
+      }
       await new Promise((r) => setTimeout(r, 400));
-      const dur = Number.isFinite(a.duration) ? a.duration.toFixed(1) : "?";
-      const st = a.paused ? "已停止" : "播放中";
-      return "成功 · 音色=" + CHAR[who].voice + " · 时长=" + dur + "s · " + st +
-             " · 用时" + ((Date.now() - t0) / 1000).toFixed(1) + "s";
+      return "播放中(" + via + ") · 音色=" + CHAR[who].voice + " · 字节=" + (window.__ttsBytes || "?") +
+             " · ctx=" + (audioCtx ? audioCtx.state : "-") + " · 用时" + ((Date.now() - t0) / 1000).toFixed(1) + "s" +
+             " · 点下面可以下载这段音频";
     } catch (e) {
       const i = keyInfo();
-      return "失败：" + (e.message || e) + " ｜ key 长度" + i.len + " 开头" + (i.head || "") ;
+      return "失败：" + (e.message || e) + " ｜ key 长度" + i.len;
     }
   };
 
@@ -1455,7 +1525,7 @@ function layout() {
     const r = await window.BOX_TTS_TEST();
     const st = $("#tts-status");
     if (st) { st.textContent = r; st.hidden = false; }
-    toast(r.startsWith("成功") ? "试听成功，有声音吗？" : ("失败：" + r));
+    toast(r.startsWith("失败") ? ("失败：" + r) : "试听中，有声音吗？");
   });
 
   $("#settings").addEventListener("click", (e) => {
