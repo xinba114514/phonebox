@@ -559,3 +559,7 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 .tts-status{margin:2px calc(var(--u)*8) calc(var(--u)*4);padding:calc(var(--u)*6) calc(var(--u)*10);
   border-radius:calc(var(--u)*8);background:#fdf3e2;color:#7a6a58;
   font-size:calc(var(--u)*12.5);line-height:1.5;word-break:break-all}
+
+.tts-dl{display:block;text-align:center;padding:calc(var(--u)*8);border-radius:calc(var(--u)*12);
+  background:#fff6ec;border:1px dashed rgba(176,142,84,.6);color:#c66e58;
+  font-size:calc(var(--u)*13);text-decoration:none}
