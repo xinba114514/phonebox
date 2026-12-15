@@ -181,6 +181,7 @@
         const lic = { code, device: DEVICE, name, at: Date.now(), mode: "local" };
         save(lic); applyLicense(lic); hideGate();
         if (caller) { try { localStorage.setItem("box_caller", caller); } catch (e) {} }
+        try { localStorage.removeItem("box_voices"); localStorage.setItem("box_voice_pick", "1"); } catch (e) {}
         return;
       }
 
@@ -189,6 +190,7 @@
         const lic = { code, device: DEVICE, name: res.name, at: Date.now(), mode: "ledger" };
         save(lic); applyLicense(lic); hideGate();
         if (caller) { try { localStorage.setItem("box_caller", caller); } catch (e) {} }
+        try { localStorage.removeItem("box_voices"); localStorage.setItem("box_voice_pick", "1"); } catch (e) {}
         return;
       }
       if (res.reason === "taken") showGate("这个口令已经被其他设备用掉了");
