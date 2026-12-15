@@ -1517,6 +1517,32 @@ function layout() {
     });
   })();
 
+  /* 一个纯本地正弦波，不联网、不依赖 key：用来判断是不是浏览器/系统没声音 */
+  $("#beep-test") && $("#beep-test").addEventListener("click", async () => {
+    const st = $("#tts-status");
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") await audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = "sine"; osc.frequency.value = 660;
+      g.gain.value = 0.25;
+      osc.connect(g).connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.5);
+      const msg = "叮：已播放 · AudioContext=" + audioCtx.state + " · 应该听到一声「叮」（不联网、不用 key）";
+      if (st) { st.textContent = msg; st.hidden = false; }
+      toast("听到「叮」了吗？");
+    } catch (e) {
+      const msg = "叮失败：" + (e.message || e);
+      if (st) { st.textContent = msg; st.hidden = false; }
+      toast(msg);
+    }
+  });
+
   $("#tts-test") && $("#tts-test").addEventListener("click", async () => {
     if (!LS.get("box_keys", {}).minimax) { toast("先填 MiniMax Key 再试听"); return; }
     toast("试听中…");
