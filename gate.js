@@ -173,6 +173,9 @@
   function applyLicense(lic) {
     window.BOX_LICENSE = lic;
     document.documentElement.classList.add("licensed");
+    try {
+      window.dispatchEvent(new CustomEvent("box-licensed", { detail: lic }));
+    } catch (e) {}
   }
 
   /* ---------- 激活 ---------- */
