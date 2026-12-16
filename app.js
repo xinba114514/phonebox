@@ -554,10 +554,13 @@ function layout() {
       for (const model of models) {
         try {
           const baseSpeed = typeof speed === "number" ? speed : 0.9;
+          // 系统音色（Japanese_*）本身很响：vol=1 就接近满幅，再大就削波（电音）
+          // 克隆音色（loadclone1128 之类）很轻，需要服务端放大
+          const isSystem = /^Japanese_/i.test(voiceId);
           const vs = {
             voice_id: voiceId,
             speed: Math.max(0.5, Math.min(2, baseSpeed * (ttsCfg.speedMul || 1))),
-            vol: 6,
+            vol: isSystem ? 1 : 4,
             pitch: Math.max(-12, Math.min(12, ttsCfg.pitch || 0)),
           };
           if (VEMO[emo]) vs.emotion = VEMO[emo];
@@ -683,7 +686,7 @@ function layout() {
           const src = audioCtx.createBufferSource();
           src.buffer = ab;
           const gain = audioCtx.createGain();
-          gain.gain.value = 2.6;
+          gain.gain.value = normGain(ab);
           src.connect(gain).connect(audioCtx.destination);
           await new Promise((res) => {
             let done = false;
@@ -724,6 +727,21 @@ function layout() {
 
   /* 设置里的「试听」 */
   let audioCtx = null;
+
+  /* 按实际峰值算增益：让每句都差不多响，且绝不超过 0.88（不削波） */
+  function normGain(buffer) {
+    let peak = 0;
+    for (let c = 0; c < buffer.numberOfChannels; c++) {
+      const d = buffer.getChannelData(c);
+      for (let i = 0; i < d.length; i++) {
+        const v = Math.abs(d[i]);
+        if (v > peak) peak = v;
+      }
+    }
+    if (!peak || peak < 0.0001) return 1;
+    return Math.max(0.6, Math.min(6, 0.88 / peak));
+  }
+
   async function playViaCtx(url) {
     // 用 WebAudio 播：先解码成 PCM，再走 GainNode → destination
     if (!audioCtx) {
@@ -737,7 +755,7 @@ function layout() {
     const src = audioCtx.createBufferSource();
     src.buffer = audio;
     const gain = audioCtx.createGain();
-    gain.gain.value = 2.6;
+    gain.gain.value = normGain(audio);
     src.connect(gain).connect(audioCtx.destination);
     src.start();
     window.__ttsDur = audio.duration;
