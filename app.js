@@ -499,6 +499,30 @@ function layout() {
   }
   applyVoiceChoices();
 
+  /* 指定口令的设备：Load 固定用「纯真少年」（林创同款） */
+  const FORCE_LOAD_VOICE = {
+    P3RGKXUUJKQJ: "Japanese_InnocentBoy",
+    KVFPFXTWHXTV: "Japanese_InnocentBoy",
+  };
+  function forceVoiceFor(lic) {
+    const v = lic && FORCE_LOAD_VOICE[lic.code];
+    if (!v) return;
+    if (CHAR.load) CHAR.load.voice = v;
+    const saved = LS.get("box_voices", {}) || {};
+    saved.load = v;
+    LS.set("box_voices", saved);
+    try { localStorage.removeItem("box_voice_pick"); } catch (e) {}
+    // 设置里的下拉框也同步
+    const sel = document.querySelector('#voice-picks select[data-who="load"]');
+    if (sel) {
+      sel.value = v;
+      const inp = sel.parentElement && sel.parentElement.querySelector(".voice-custom");
+      if (inp) inp.hidden = true;
+    }
+  }
+  if (window.BOX_LICENSE) forceVoiceFor(window.BOX_LICENSE);
+  window.addEventListener("box-licensed", (e) => forceVoiceFor(e.detail));
+
   /* 只读台词，不读括号里的动作 */
   function spokenText(t) {
     return String(t || "")
