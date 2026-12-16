@@ -1535,6 +1535,15 @@ function layout() {
     });
   })();
 
+  /* 音调/语速 一键恢复默认：语速 1.0、音调 0 */
+  $("#tts-reset") && $("#tts-reset").addEventListener("click", () => {
+    const sp = $("#tts-speed"), pt = $("#tts-pitch");
+    if (sp) sp.value = 1;
+    if (pt) pt.value = 0;
+    LS.set("box_tts", { speedMul: 1, pitch: 0 });
+    toast("音调、语速已恢复默认");
+  });
+
   /* 一个纯本地正弦波，不联网、不依赖 key：用来判断是不是浏览器/系统没声音 */
   $("#beep-test") && $("#beep-test").addEventListener("click", async () => {
     const st = $("#tts-status");
@@ -1657,6 +1666,7 @@ function layout() {
     if (q.get("shellview") === "1") setTimeout(() => { const v = $("#shell-view"); if (v) { $("#sv-who").textContent = "Load"; v.hidden = false; v.dataset.who = S.mode; } }, 500);
     if (q.get("shells")) { const n = Number(q.get("shells")) || 0; S.shells = Array.from({length:n}, () => Date.now()); }
     if (q.get("ride") === "1") setTimeout(() => { if (typeof rideToggle === "function") rideToggle(); }, 700);
+    if (q.get("settings") === "1") setTimeout(() => { openSettings(); }, 500);
     if (q.get("menu") === "1") setTimeout(() => { $("#menu").hidden = false; }, 500);
     if (q.get("shot") === "1") setTimeout(async () => {
       if (!window.BOX_CAM) return;
