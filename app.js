@@ -501,8 +501,8 @@ function layout() {
 
   /* 指定口令的设备：Load 固定用「纯真少年」（林创同款） */
   const FORCE_LOAD_VOICE = {
-    P3RGKXUUJKQJ: "Japanese_InnocentBoy",
-    KVFPFXTWHXTV: "Japanese_InnocentBoy",
+    P3RGKXUUJKQJ: "Japanese_GentleButler",
+    KVFPFXTWHXTV: "Japanese_GentleButler",
   };
   function forceVoiceFor(lic) {
     const v = lic && FORCE_LOAD_VOICE[lic.code];
