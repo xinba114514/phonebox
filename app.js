@@ -1376,7 +1376,7 @@ function layout() {
   function maybeSatisfyJealousy() {
     if (!S.jealousyMode || S.busy || S.mode !== "load") return;
     const e = S.emo || {};
-    if ((e.jealous || 0) <= 5 && (e.secure || 0) >= 65) {
+    if ((e.jealous || 0) <= 5) {
       endJealousyMode();
       toast("他满意了。");
       saveState();
