@@ -620,3 +620,39 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 #photo #blackout{position:absolute;left:0;right:0;top:0;bottom:0;z-index:30;
   background:#000;opacity:0;pointer-events:none;transition:opacity .45s ease}
 #photo #blackout.on{opacity:1}
+
+
+/* ---------- 数字炸弹 ---------- */
+#bomb{position:fixed;inset:0;z-index:174;background:rgba(16,12,9,.92);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#bomb[hidden]{display:none}
+.bomb-head{display:flex;align-items:center;gap:20px;color:#f6ecdc;font-size:15px;letter-spacing:.06em}
+.bomb-title{font-size:16px;letter-spacing:.18em}
+.bomb-stat b{color:#ffd9a8;font-size:18px;font-weight:500}
+#bomb-close{padding:8px 18px;border:none;border-radius:999px;background:#fffaf1;color:#3a322c;
+  font-family:inherit;font-size:13px;cursor:pointer}
+#bomb-log{width:min(86vw,520px);height:min(34vh,230px);overflow:auto;padding:10px 14px;
+  border-radius:16px;background:rgba(255,250,240,.08);display:flex;flex-direction:column;gap:6px}
+.bomb-row{display:flex;align-items:center;gap:10px;color:#f6ecdc;font-size:14px}
+.bomb-row.me{color:#ffe9d6}
+.bomb-row.boom{color:#ff8f7a}
+.bomb-row .b-nm{flex:none;width:56px;opacity:.85}
+.bomb-row .b-num{font-size:18px;color:#ffd9a8;min-width:34px}
+.bomb-row .b-res{opacity:.8;font-size:12.5px;letter-spacing:.06em}
+.bomb-input{display:flex;gap:10px;align-items:center}
+.bomb-input[hidden]{display:none}
+#bomb-number{width:200px;padding:10px 14px;border:1px solid rgba(255,240,220,.25);
+  border-radius:999px;background:rgba(255,250,240,.12);color:#fff8ef;
+  font-family:inherit;font-size:16px;outline:none;text-align:center}
+#bomb-number::placeholder{color:rgba(246,236,220,.5)}
+#bomb-go,#bomb-result button{padding:10px 22px;border:none;border-radius:999px;
+  font-family:inherit;font-size:14px;background:#fffaf1;color:#3a322c;cursor:pointer}
+#bomb-go{background:#c66e58;color:#fff8f1}
+.bomb-tip{color:rgba(246,236,220,.62);font-size:12.5px;letter-spacing:.06em}
+#bomb-result{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:14px;background:rgba(16,12,9,.9);z-index:178}
+#bomb-result[hidden]{display:none}
+.bomb-res-title{font-size:24px;color:#ffd9a8;letter-spacing:.12em}
+.bomb-res-sub{font-size:14px;color:#f6ecdc}
+.bomb-res-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.actor .ears{pointer-events:none}
