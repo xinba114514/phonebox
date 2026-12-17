@@ -109,6 +109,7 @@
     subLines: [], autoTimer: null, lastAct: Date.now(),
     emo: null, dist: LS.get("box_dist", 2) || 2, distLocked: false, distPrev: 2,
     history: [], jealousyMode: false, inBedroom: false, moodCheck: false, outfitOverride: null,
+    ears: {}, bombPreload: null,
   };
 function layout() {
     const st = $("#stage16");
@@ -161,6 +162,7 @@ function layout() {
     LS.set(saveKey("seen"), Date.now());
     S.emo = Object.assign({}, MOOD_DEFAULT, LS.get(saveKey("emo"), {}) || {});
     S.history = LS.get(saveKey("history"), []) || [];
+    S.ears = LS.get(saveKey("ears"), {}) || {};
     S.outfitOverride = null;
     S.jealousyMode = false; S.inBedroom = false; S.distLocked = false; S.moodCheck = false;
     S.dist = Math.max(1, Math.min(3, Number(LS.get("box_dist", 2)) || 2));
@@ -176,6 +178,7 @@ function layout() {
     LS.set(saveKey("seen"), Date.now());
     LS.set(saveKey("emo"), S.emo || {});
     LS.set(saveKey("history"), (S.history || []).slice(-200));
+    LS.set(saveKey("ears"), S.ears || {});
   }
   function moodText() {
     return String(S.aff);          // 直接显示好感度数值
@@ -231,17 +234,17 @@ function layout() {
     box.className = list.length > 1 ? "duo" : "single";
     list.forEach(id => {
       const w = el("div", "actor"); w.dataset.char = id;
-      const a = el("img"), b = el("img"), tag = el("div", "tag", CHAR[id].name);
-      a.alt = ""; b.alt = "";
-      w.append(a, b, tag);
+      const a = el("img"), b = el("img"), ears = el("img", "ears"), tag = el("div", "tag", CHAR[id].name);
+      a.alt = ""; b.alt = ""; ears.alt = "";
+      w.append(a, b, ears, tag);
       w.addEventListener("click", (e) => {
         e.stopPropagation();
         if (list.length > 1) setFocus(id);
         poke(id);
       });
       box.appendChild(w);
-      S.actors[id] = { el: w, imgs: [a, b], front: 0, emo: "normal" };
-      preload(id); setFace(id, "normal");
+      S.actors[id] = { el: w, imgs: [a, b], earsEl: ears, front: 0, emo: "normal" };
+      preload(id); setFace(id, "normal"); updateEars(id);
     });
   }
   const imgCache = new Map();
@@ -282,6 +285,7 @@ function layout() {
     if (st.pending !== src) return;
     back.classList.add("on"); front.classList.remove("on");
     st.front = 1 - st.front; st.emo = emo; st.cur = src;
+    updateEars(id);
   }
   function setFocus(id) {
     S.focus = id;
@@ -397,6 +401,41 @@ function layout() {
     const good = /好|帅|温柔|可爱|喜欢|厉害|优秀|天才|体贴|可靠|想他|想见|陪我|开心|棒|好听|画得|唱歌|弹得/.test(t);
     const j = good ? 25 : (bad ? 0 : 8);
     if (j) addMood({ jealous: j });
+  }
+
+  /* ---------------- 猫耳 / 数字炸弹换装 ---------------- */
+  function earSrc(id) {
+    if (id === "load") return "assets/props/cat_ears_load.webp?v=10";
+    if (id === "lc") {
+      const o = outfitOf("lc");
+      return "assets/props/cat_ears_lc_" + (o && o.id === "shirt" ? "shirt" : "uniform") + ".webp?v=10";
+    }
+    return "";
+  }
+  function updateEars(id) {
+    const st = S.actors[id];
+    if (!st || !st.earsEl) return;
+    const src = earSrc(id);
+    const on = !!(S.ears && S.ears[id]) && src;
+    if (!on) { st.earsEl.classList.remove("on"); return; }
+    if (st.earsEl.getAttribute("src") !== src) st.earsEl.src = src;
+    st.earsEl.classList.add("on");
+  }
+  function preloadBombCostume() {
+    const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
+    const jobs = [];
+    if (who === "load") {
+      const maid = (F.load || []).find(o => o.id === "maid");
+      if (maid) Object.values(maid.faces || {}).forEach(f => jobs.push(loadImg("assets/" + maid.prefix + f + ".webp?v=10")));
+      jobs.push(loadImg("assets/props/cat_ears_load.webp?v=10"));
+    } else if (who === "lc") {
+      jobs.push(loadImg("assets/props/cat_ears_lc_uniform.webp?v=10"));
+      jobs.push(loadImg("assets/props/cat_ears_lc_shirt.webp?v=10"));
+    } else if (who === "zuo") {
+      const dog = (F.zuo || []).find(o => o.id === "dog");
+      if (dog) Object.values(dog.faces || {}).forEach(f => jobs.push(loadImg("assets/" + dog.prefix + f + ".webp?v=10")));
+    }
+    return Promise.all(jobs).catch(() => {});
   }
 
   /* 提前把 18+ 场景要用的背景和立绘下载好 */
@@ -1047,6 +1086,8 @@ function layout() {
     if (gBtn) gBtn.hidden = !(loc && loc.arcade);
     const cBtn = $("#btn-claw");
     if (cBtn) cBtn.hidden = !(loc && loc.arcade);
+    const bombBtn = $("#btn-bomb");
+    if (bombBtn) bombBtn.hidden = !(loc && loc.arcade);
     if (!atHome && S.inKitchen) { S.inKitchen = false; setBg(bgFor(loc)); }
     const km = $("#kitchen-menu");
     if (km && (!atHome || !S.inKitchen)) km.hidden = true;
@@ -1781,6 +1822,78 @@ function layout() {
         "你说 1~2 句，带表情标签，符合你的性格。");
     });
   });
+  $("#btn-bomb") && $("#btn-bomb").addEventListener("click", (e) => { e.stopPropagation(); openBomb(); });
+
+  /* ---------------- 数字炸弹 ---------------- */
+  function openBomb() {
+    const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
+    if (!window.BOX_BOMB) { toast("数字炸弹没加载出来，刷新一下"); return; }
+    S.bombPreload = preloadBombCostume();
+    const options = who === "zuo"
+      ? [{ id: "dog", label: "学狗叫" }, { id: "soft", label: "撒娇求饶" }]
+      : [{ id: "cat", label: "学猫叫" }, { id: "soft", label: "撒娇求饶" }];
+    window.BOX_BOMB.open({
+      charName: CHAR[who] ? CHAR[who].name : "他",
+      options: options,
+      onGuess: async (lo, hi) => {
+        try {
+          const raw = await ask("（你们在电玩城玩数字炸弹，现在的范围是 " + lo + " 到 " + hi + "，轮到你猜。）",
+            "你们在玩数字炸弹，安全范围是 " + lo + " ~ " + hi + "。猜一个范围内的整数，只输出这个数字，不要写任何别的字。");
+          const m = String(raw || "").match(/\d+/);
+          const n = m ? Number(m[0]) : NaN;
+          if (Number.isInteger(n) && n >= lo && n <= hi) return n;
+        } catch (e) {}
+        return lo + Math.floor(Math.random() * (hi - lo + 1));
+      },
+      onPunish: (kind) => bombPunish(kind),
+      onPlayerLose: () => {
+        reply("（我在数字炸弹里踩中了炸弹，输了）",
+          "她刚才在数字炸弹里输了，猜中了炸弹。你按自己的性格说 1~2 句，带表情标签，可以调侃她、也可以说想惩罚她。");
+      },
+    });
+  }
+  async function bombPunish(kind) {
+    if (S.busy) return;
+    const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
+    S.busy = true; S.lastAct = Date.now();
+    const gen = S.gen || 0;
+    try {
+      if (S.bombPreload) { try { await Promise.race([S.bombPreload, new Promise(r => setTimeout(r, 4000))]); } catch (e) {} }
+      let hint = "";
+      if (kind === "cat" && (who === "load" || who === "lc")) {
+        S.ears = S.ears || {}; S.ears[who] = true;
+        if (who === "load") {
+          const idx = (F.load || []).findIndex(o => o.id === "maid");
+          if (idx >= 0) { LS.set("box_outfit_load", idx); await preloadOutfit("load", idx); }
+        }
+        if (S.actors[who]) { await setFace(who, S.actors[who].emo || "normal"); updateEars(who); }
+        hint = who === "load"
+          ? "她刚刚赢了，惩罚你学猫叫。你已经换上了女仆装，头上戴着一对毛茸茸的猫耳。用你的性格说 3~5 句，带表情标签，要学猫叫（喵）/猫的动作，又羞又别扭但还是照做。每句一行。最后另起一行写 <情绪>…<情绪>。"
+          : "她刚刚赢了，惩罚你学猫叫。她给你戴上了一对毛茸茸的猫耳。用你的性格说 3~5 句，带表情标签，要学猫叫（喵）/猫的动作，害羞又为难但还是照做。每句一行。最后另起一行写 <情绪>…<情绪>。";
+      } else if (kind === "dog" && who === "zuo") {
+        const idx = (F.zuo || []).findIndex(o => o.id === "dog");
+        if (idx >= 0) { LS.set("box_outfit_zuo", idx); await preloadOutfit("zuo", idx); }
+        if (S.actors[who]) await setFace(who, S.actors[who].emo || "normal");
+        hint = "她刚刚赢了，惩罚你学狗叫。你已经换上了小狗套装。用你的性格说 3~5 句，带表情标签，要学狗叫（汪）/狗的动作，嘴硬但还是照做。每句一行。最后另起一行写 <情绪>…<情绪>。";
+      } else {
+        hint = "她刚刚赢了你，选了一个小惩罚：对你撒娇求饶。用你的性格说 2~4 句，带表情标签，别扭地照做或嘴硬。每句一行。最后另起一行写 <情绪>…<情绪>。";
+      }
+      const raw = await ask("（她在数字炸弹里赢了，正在对你选惩罚。）", hint);
+      const segs = parse(raw).slice(0, 6);
+      for (const sg of segs) {
+        if ((S.gen || 0) !== gen) break;
+        if (S.actors[sg.who]) setFace(sg.who, sg.emo);
+        pushLine(sg.who, sg.text);
+        await speak(sg.who, sg.text, sg.emo);
+        S.mem.log.push({ role: "them", who: sg.who, text: sg.text, t: Date.now() });
+        await waitGap(240);
+      }
+      addAff(2);
+      saveState();
+    } catch (e) { toast("没生成出来：" + (e.message || e)); }
+    finally { if ((S.gen || 0) === gen) S.busy = false; }
+  }
+
   $("#btn-buy") && $("#btn-buy").addEventListener("click", (e) => {
     e.stopPropagation();
     if (window.BOX_FOOD) window.BOX_FOOD.openBuyMenu((k) => serveDish(k));
@@ -1987,6 +2100,7 @@ function layout() {
   if (window.BOX_SAND) window.BOX_SAND.bind();
   if (window.BOX_MATCH3) window.BOX_MATCH3.bind();
   if (window.BOX_CLAW) window.BOX_CLAW.bind();
+  if (window.BOX_BOMB) window.BOX_BOMB.bind();
   layout();
   $("#voice-state").textContent = LS.get("box_voice", false) ? "开" : "关";
   $("#auto-state").textContent = LS.get("box_auto", false) ? "开" : "关";
@@ -2015,6 +2129,7 @@ function layout() {
     }, 700);
     if (q.get("claw") === "1") setTimeout(() => { if (window.BOX_CLAW) window.BOX_CLAW.open(() => {}); }, 600);
     if (q.get("game") === "1") setTimeout(() => { if (window.BOX_MATCH3) window.BOX_MATCH3.open(() => {}); }, 600);
+    if (q.get("bomb") === "1") setTimeout(() => { try { openBomb(); } catch (e) {} }, 500);
     if (q.get("m3play") === "1") setTimeout(async () => {
       if (window.BOX_MATCH3) await window.BOX_MATCH3.debugPlay();
     }, 1400);
