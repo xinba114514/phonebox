@@ -570,3 +570,38 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 .dl-apk:active{background:rgba(198,110,88,.2)}
 
 .gate-dl{margin-top:calc(var(--u)*8);font-size:calc(var(--u)*12.5)}
+
+
+/* ---------- 情绪面板 ---------- */
+#moodbox{position:absolute;right:calc(var(--u)*104);top:calc(var(--u)*78);z-index:6;
+  width:calc(var(--u)*176);padding:calc(var(--u)*8) calc(var(--u)*12);
+  background:rgba(252,247,237,.86);border-radius:calc(var(--u)*10);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:0 calc(var(--u)*3) calc(var(--u)*10) rgba(40,30,20,.16);
+  font-size:calc(var(--u)*12.5);color:var(--soft)}
+#moodbox .mb-title{font-size:calc(var(--u)*11.5);letter-spacing:.1em;margin-bottom:calc(var(--u)*3)}
+#moodbox .mb-row{display:flex;align-items:center;gap:calc(var(--u)*6);line-height:1.5;margin:calc(var(--u)*2) 0}
+#moodbox .mb-name{flex:none;width:calc(var(--u)*42)}
+#moodbox .mb-bar{flex:1;height:calc(var(--u)*7);border-radius:99px;background:rgba(190,170,140,.28);overflow:hidden}
+#moodbox .mb-bar i{display:block;height:100%;border-radius:99px;background:var(--acc);transition:width .35s ease}
+#moodbox .mb-bar i.happy{background:#e2a944}
+#moodbox .mb-bar i.angry{background:#cf6a58}
+#moodbox .mb-bar i.secure{background:#7ba98c}
+#moodbox .mb-bar i.jealous{background:#a56aa0}
+#moodbox .mb-val{flex:none;width:calc(var(--u)*24);text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* ---------- 人物远近 ---------- */
+#actors .actor img{transition:opacity .3s,transform .35s ease}
+#stage16[data-dist="1"] #actors .actor img{transform:scale(.82);transform-origin:bottom center}
+#stage16[data-dist="2"] #actors .actor img{transform:scale(1);transform-origin:bottom center}
+#stage16[data-dist="3"] #actors .actor img{transform:scale(2.5);transform-origin:top center}
+#btn-dist.locked{opacity:.55}
+
+/* ---------- 对话记录 ---------- */
+#history{left:calc(var(--u)*380) !important;right:calc(var(--u)*380) !important;width:auto}
+#hist-list{display:flex;flex-direction:column;gap:calc(var(--u)*2);overflow:auto;max-height:calc(var(--u)*300);padding-right:calc(var(--u)*4)}
+.hist-row{font-size:calc(var(--u)*14);line-height:1.55;color:var(--ink);padding:calc(var(--u)*4) calc(var(--u)*6);border-bottom:1px dashed rgba(190,170,140,.35)}
+.hist-row .h-who{color:var(--acc);margin-right:calc(var(--u)*6)}
+.hist-row.me .h-who{color:var(--soft)}
+.hist-row .h-time{float:right;color:var(--soft);font-size:calc(var(--u)*11);opacity:.75}
+.hist-empty{color:var(--soft);font-size:calc(var(--u)*13);padding:calc(var(--u)*10) calc(var(--u)*6)}
