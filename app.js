@@ -351,6 +351,7 @@ function layout() {
     if (changed) {
       renderMood(); saveState();
       if (S.mode === "load" && (S.emo.jealous || 0) >= 100 && !S.jealousyMode) S.moodCheck = true;
+      if (S.mode === "load" && (S.emo.jealous || 0) >= 60) preloadJealousyAssets();
     }
   }
   function applyMoodText(s) {
@@ -398,6 +399,25 @@ function layout() {
     if (j) addMood({ jealous: j });
   }
 
+  /* 提前把 18+ 场景要用的背景和立绘下载好 */
+  function preloadJealousyAssets() {
+    if (window.__jAssets) return window.__jAssets;
+    const nude = (F.load || []).find(o => o.id === "nude");
+    const jobs = [loadImg("assets/loc/lhome_bed2.webp?v=10")];
+    if (nude) Object.values(nude.faces || {}).forEach(f => jobs.push(loadImg("assets/" + nude.prefix + f + ".webp?v=10")));
+    const pr = Promise.all(jobs).then((arr) => {
+      const ok = arr.every(Boolean);
+      if (!ok) window.__jAssets = null;
+      return ok;
+    }).catch(() => { window.__jAssets = null; return false; });
+    window.__jAssets = pr;
+    return pr;
+  }
+  function blackout(on) {
+    const b = document.getElementById("blackout");
+    if (b) b.classList.toggle("on", !!on);
+  }
+
   /* ---------------- 人物远近（1远 2中 3近） ---------------- */
   function applyDist() {
     const n = Math.max(1, Math.min(3, Number(S.dist) || 2));
@@ -428,7 +448,7 @@ function layout() {
     if (!items.length) list.appendChild(el("div", "hist-empty", "还没有对话记录"));
     items.forEach((it) => {
       const row = el("div", "hist-row" + (it.who === "me" ? " me" : ""));
-      const nm = it.who === "me" ? "你" : (CHAR[it.who] ? CHAR[it.who].name : "他");
+      const nm = it.who === "me" ? "你" : (it.who === "narr" ? "旁白" : (CHAR[it.who] ? CHAR[it.who].name : "他"));
       const d = it.t ? new Date(it.t) : null;
       const ts = d ? (String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + " " +
                       String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0")) : "";
@@ -1396,14 +1416,43 @@ function layout() {
     if (S.mode !== "load" || S.jealousyMode || S.busy) return;
     S.busy = true; S.moodCheck = false;
     const gen = S.gen || 0;
+    let black = false;
     try {
+      preloadJealousyAssets();
+      // ① 先让他现场说几句话
+      const raw1 = await ask("（她今天一直在提别人。你的醋意已经到 100 了。）",
+        "你的醋意已经满 100 了。用最短的句子说 2~4 句，带表情标签，每句一行。" +
+        "语气变冷、占有欲露出来，先不解释要带她去哪。最后另起一行写 <情绪>…<情绪>。".replace("<情绪>…<情绪>", "<情绪>…</情绪>"));
+      const segs1 = parse(raw1).slice(0, 4);
+      for (const sg of segs1) {
+        if ((S.gen || 0) !== gen) break;
+        if (S.actors[sg.who]) setFace(sg.who, sg.emo);
+        pushLine(sg.who, sg.text);
+        await speak(sg.who, sg.text, sg.emo);
+        S.mem.log.push({ role: "them", who: sg.who, text: sg.text, t: Date.now() });
+        await waitGap(240);
+      }
+      if ((S.gen || 0) !== gen) return;
+      if (S.busy === false) return;              // 被打断过
+      // ② 画框黑屏 + 旁白
+      blackout(true); black = true;
+      await new Promise((r) => setTimeout(r, 350));
+      pushLine("narr", "Load把你强制带回了家");
+      saveState();
+      await new Promise((r) => setTimeout(r, 900));
+      // ③ 黑屏期间准备好画面（背景 + 立绘）
+      await Promise.race([preloadJealousyAssets(), new Promise((r) => setTimeout(r, 6000))]);
       await enterJealousyStage();
-      const raw = await ask("（她的醋意已经满 100 了。你把门关上，把她带回卧室。）",
-        "她的醋意已经满了。你把她带回卧室、关上门，用低沉、占有欲很强的语气说一些暧昧调情的话。" +
+      // ④ 黑屏里先把台词生成好
+      const raw2 = await ask("（她已经被你带回了卧室，门关上了。）",
+        "她的醋意已经满了。现在你把她带回了卧室、关上了门。用低沉、占有欲很强的语气说一些暧昧调情的话。" +
         "先让她只看着你，再一点点靠近，语气占主导，但始终克制、不写露骨内容。" +
         "要连着说 6~8 句，每句一行、带表情标签，短句，有推进。最后一句要很短。" +
-        "最后另起一行写 <情绪>…</情绪>。");
-      const segs = parse(raw).slice(0, 8);
+        "最后另起一行写 <情绪>…<情绪>。".replace("<情绪>…<情绪>", "<情绪>…</情绪>"));
+      const segs = parse(raw2).slice(0, 8);
+      await new Promise((r) => setTimeout(r, 200));
+      // ⑤ 黑屏结束，直接展示
+      blackout(false); black = false;
       for (const sg of segs) {
         if ((S.gen || 0) !== gen || !S.jealousyMode) break;
         if (S.actors[sg.who]) setFace(sg.who, sg.emo);
@@ -1416,12 +1465,14 @@ function layout() {
       renderMood(); S.moodCheck = false;
       saveState();
     } catch (e) {
+      if (black) { blackout(false); black = false; }
       toast("没生成出来：" + (e.message || e));
       endJealousyMode();
       if (S.emo) { S.emo.jealous = 60; renderMood(); }
       saveState();
     } finally {
-      if ((S.gen || 0) === gen) S.busy = false;
+      if (black) blackout(false);
+      if ((S.gen || 0) === gen) { S.busy = false; S.moodCheck = false; }
     }
   }
   setInterval(() => {
@@ -1583,6 +1634,7 @@ function layout() {
     setPhotoFull(LS.get("box_full", true));
     renderMood();
     applyDist();
+    if (mode === "load") setTimeout(() => preloadJealousyAssets(), 1500);
     updateSandSpot();
     updateRideBtn();
     updateShellSpot();
