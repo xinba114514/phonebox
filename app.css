@@ -656,3 +656,36 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 .bomb-res-sub{font-size:14px;color:#f6ecdc}
 .bomb-res-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .actor .ears{pointer-events:none}
+
+
+/* ---------- 数字炸弹 v2：桌宠 + 聊天气泡 ---------- */
+.bomb-box{display:flex;align-items:stretch;gap:22px;width:min(92vw,1000px);height:min(74vh,520px)}
+.bomb-pet{flex:0 0 32%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  background:rgba(255,250,240,.07);border-radius:20px;padding:12px;overflow:hidden}
+#bomb-pet-img{max-width:100%;max-height:calc(100% - 34px);object-fit:contain;
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,.42));transition:transform .25s ease}
+#bomb-pet-img.pop{transform:scale(1.06) translateY(-4px)}
+.bomb-pet-name{color:#ffd9a8;font-size:15px;letter-spacing:.2em}
+.bomb-right{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+#bomb-chat{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;
+  background:rgba(255,250,240,.07);border-radius:18px;padding:12px 14px;overflow:hidden}
+#bomb-bubbles{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.bomb-bubble{max-width:88%;align-self:flex-start;background:#fffaf1;color:#3a322c;
+  padding:8px 13px;border-radius:16px 16px 16px 4px;font-size:14px;line-height:1.5;
+  box-shadow:0 4px 10px rgba(0,0,0,.25);animation:bbIn .22s ease}
+.bomb-bubble.me{align-self:flex-end;background:#c66e58;color:#fff8f1;border-radius:16px 16px 4px 16px}
+.bomb-bubble .bb-name{display:block;font-size:11px;color:#b08060;margin-bottom:2px}
+@keyframes bbIn{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+#bomb-log{max-height:34%;overflow:auto;padding-top:4px;border-top:1px dashed rgba(255,250,240,.12)}
+
+/* ---------- 音乐 ---------- */
+#music{left:calc(var(--u)*380) !important;right:calc(var(--u)*380) !important;width:auto}
+#music-list{display:flex;flex-direction:column;overflow:auto;max-height:calc(var(--u)*300);padding-right:calc(var(--u)*4)}
+.music-track{background:none;border:none;text-align:left;font-family:inherit;font-size:calc(var(--u)*15);
+  color:var(--ink);padding:calc(var(--u)*7) calc(var(--u)*8);border-radius:calc(var(--u)*8);cursor:pointer}
+.music-track.on{color:var(--acc);font-weight:600}
+.music-track:active{background:rgba(198,110,88,.12)}
+
+
+#bomb-result.light{background:transparent;pointer-events:none;justify-content:flex-end;padding-bottom:22px}
+#bomb-result.light .bomb-res-btns{pointer-events:auto}
