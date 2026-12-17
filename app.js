@@ -1023,6 +1023,7 @@ function layout() {
   }
 
   function goKitchen() {
+    if (S.jealousyMode) { toast("现在不能离开"); return; }
     S.inKitchen = true;
     setBg("kitchen");
     const km = $("#kitchen-menu");
