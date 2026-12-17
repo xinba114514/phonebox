@@ -594,7 +594,7 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 #actors .actor img{transition:opacity .3s,transform .35s ease}
 #stage16[data-dist="1"] #actors .actor img{transform:scale(.82);transform-origin:bottom center}
 #stage16[data-dist="2"] #actors .actor img{transform:scale(1);transform-origin:bottom center}
-#stage16[data-dist="3"] #actors .actor img{transform:scale(2.5);transform-origin:top center}
+#stage16[data-dist="3"] #actors .actor img{transform:scale(2.7);transform-origin:top center}
 #btn-dist.locked{opacity:.55}
 
 /* ---------- 对话记录 ---------- */
@@ -614,3 +614,9 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
   text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.92),1px 1px 0 rgba(0,0,0,.65),-1px -1px 0 rgba(0,0,0,.65)}
 #stage16.photo-full #gamebox .gb-name{color:#ffd9c9;
   text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.9)}
+
+
+/* 画框黑屏（切场景用） */
+#photo #blackout{position:absolute;left:0;right:0;top:0;bottom:0;z-index:30;
+  background:#000;opacity:0;pointer-events:none;transition:opacity .45s ease}
+#photo #blackout.on{opacity:1}
