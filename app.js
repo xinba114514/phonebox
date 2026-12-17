@@ -49,6 +49,15 @@
   const EMO = "normal smile happy shy worry sad angry cold tease okfine cute fun scared";
   const VEMO = { angry: "angry", sad: "sad", worry: "fearful", happy: "happy", smile: "happy" };
 
+  /* 情绪系统（0~100，界面直接显示数值） */
+  const MOOD_AXES = {
+    load: [["happy", "开心"], ["angry", "生气"], ["secure", "安全感"], ["jealous", "吃醋"]],
+    zuo: [["happy", "开心"], ["angry", "生气"], ["secure", "安全感"]],
+    lc: [["happy", "开心"], ["angry", "生气"], ["secure", "安全感"]],
+    duo: [["happy", "开心"], ["angry", "生气"], ["secure", "安全感"], ["jealous", "吃醋"]],
+  };
+  const MOOD_DEFAULT = { happy: 50, angry: 0, secure: 50, jealous: 0 };
+
   /* ---------------- 地点 ---------------- */
   const LOCS = [
     { id: "home", name: "家", x: 330, y: 800, bg: "home", unlock: 0,
@@ -98,6 +107,8 @@
     vol: LS.get("box_vol", 1) || 1,
     shells: [], shellDay: -1,
     subLines: [], autoTimer: null, lastAct: Date.now(),
+    emo: null, dist: LS.get("box_dist", 2) || 2, distLocked: false, distPrev: 2,
+    history: [], jealousyMode: false, inBedroom: false, moodCheck: false, outfitOverride: null,
   };
 function layout() {
     const st = $("#stage16");
@@ -148,6 +159,12 @@ function layout() {
       if (drop > 0) S.aff = Math.max(60, S.aff - drop);
     }
     LS.set(saveKey("seen"), Date.now());
+    S.emo = Object.assign({}, MOOD_DEFAULT, LS.get(saveKey("emo"), {}) || {});
+    S.history = LS.get(saveKey("history"), []) || [];
+    S.outfitOverride = null;
+    S.jealousyMode = false; S.inBedroom = false; S.distLocked = false; S.moodCheck = false;
+    S.dist = Math.max(1, Math.min(3, Number(LS.get("box_dist", 2)) || 2));
+    ensureMood();
   }
   function saveState() {
     LS.set(saveKey("aff"), S.aff);
@@ -157,6 +174,8 @@ function layout() {
     LS.set(saveKey("shells"), S.shells || []);
     LS.set(saveKey("shellDay"), S.shellDay);
     LS.set(saveKey("seen"), Date.now());
+    LS.set(saveKey("emo"), S.emo || {});
+    LS.set(saveKey("history"), (S.history || []).slice(-200));
   }
   function moodText() {
     return String(S.aff);          // 直接显示好感度数值
@@ -197,7 +216,9 @@ function layout() {
   function outfitOf(id) {
     const outfits = F[id] || [];
     if (!outfits.length) return null;
-    return outfits[Math.min(LS.get("box_outfit_" + id, 0), outfits.length - 1)] || outfits[0];
+    let idx = LS.get("box_outfit_" + id, 0);
+    if (S.outfitOverride && S.outfitOverride[id] != null) idx = S.outfitOverride[id];
+    return outfits[Math.min(idx, outfits.length - 1)] || outfits[0];
   }
   function faceSrc(id, emo) {
     const o = outfitOf(id); if (!o) return "";
@@ -277,7 +298,7 @@ function layout() {
     const loc = LOCS.find(l => l.id === S.loc) || LOCS[0];
     const hd = $("#hud-date");
     if (hd) { hd.textContent = ""; hd.hidden = true; }        // 只显示地点
-    $("#hud-loc").textContent = loc.name;
+    $("#hud-loc").textContent = (S.inBedroom && loc.id === "home") ? "卧室" : loc.name;
     $("#hud-mood").textContent = moodText();
     const sq = $("#aff-sq");
     sq.innerHTML = "";
@@ -287,14 +308,140 @@ function layout() {
       if (i < on) c.className = "on";
       sq.appendChild(c);
     }
+    renderMood();
   }
 
   function addAff(n) { S.aff = Math.max(0, Math.min(100, S.aff + n)); renderHud(); saveState(); }
+
+  /* ---------------- 情绪 ---------------- */
+  function axesForMode() { return MOOD_AXES[S.mode] || []; }
+  function ensureMood() {
+    if (!S.emo) S.emo = {};
+    axesForMode().forEach(([k]) => {
+      if (!Number.isFinite(S.emo[k])) S.emo[k] = MOOD_DEFAULT[k] ?? 0;
+    });
+  }
+  function renderMood() {
+    const box = $("#mood-rows");
+    if (!box) return;
+    ensureMood();
+    box.innerHTML = "";
+    axesForMode().forEach(([k, label]) => {
+      const v = Math.max(0, Math.min(100, Math.round(S.emo[k] || 0)));
+      const row = el("div", "mb-row");
+      row.appendChild(el("span", "mb-name", label));
+      const bar = el("div", "mb-bar");
+      const fill = el("i", k); fill.style.width = v + "%";
+      bar.appendChild(fill);
+      row.appendChild(bar);
+      row.appendChild(el("span", "mb-val", String(v)));
+      box.appendChild(row);
+    });
+  }
+  function addMood(delta) {
+    if (!S.mode || !delta) return;
+    ensureMood();
+    let changed = false;
+    axesForMode().forEach(([k]) => {
+      if (Number.isFinite(delta[k])) {
+        const nv = Math.max(0, Math.min(100, (S.emo[k] || 0) + delta[k]));
+        if (nv !== S.emo[k]) { S.emo[k] = nv; changed = true; }
+      }
+    });
+    if (changed) {
+      renderMood(); saveState();
+      if (S.mode === "load" && (S.emo.jealous || 0) >= 100 && !S.jealousyMode) S.moodCheck = true;
+    }
+  }
+  function applyMoodText(s) {
+    const map = { "开心": "happy", "happy": "happy", "生气": "angry", "angry": "angry",
+                  "安全感": "secure", "secure": "secure", "吃醋": "jealous", "嫉妒": "jealous", "jealous": "jealous" };
+    const delta = {};
+    const re = /(开心|生气|安全感|吃醋|嫉妒|happy|angry|secure|jealous)\s*([+\-−]?\s*\d+)/gi;
+    let m, hit = false;
+    while ((m = re.exec(String(s || "")))) {
+      const k = map[m[1].toLowerCase()] || map[m[1]];
+      const num = Number(String(m[2]).replace(/\s+/g, "").replace("−", "-"));
+      if (k && Number.isFinite(num)) {
+        delta[k] = (delta[k] || 0) + Math.max(-15, Math.min(15, num));
+        hit = true;
+      }
+    }
+    if (hit) addMood(delta);
+    return hit;
+  }
+  function applyEmoMood(segs) {
+    const d = {};
+    (segs || []).forEach((sg) => {
+      const e = sg.emo;
+      if (e === "happy" || e === "smile" || e === "fun" || e === "tease") d.happy = (d.happy || 0) + 1;
+      if (e === "angry") d.angry = (d.angry || 0) + 2;
+      if (e === "shy" || e === "cute") d.happy = (d.happy || 0) + 1;
+      if (e === "worry" || e === "sad" || e === "cold") d.secure = (d.secure || 0) - 1;
+    });
+    addMood(d);
+  }
+  function mentionJealousy(text) {
+    if (!(S.mode === "load" || S.mode === "duo")) return;
+    const t = String(text || "");
+    if (!/林创|左见/.test(t)) return;
+    const bad = /讨厌|烦|恨|不想|坏话/.test(t);
+    const good = /好|帅|温柔|可爱|喜欢|厉害|优秀|天才|体贴|可靠|想他|想见|陪我|开心|棒|好听|画得|唱歌|弹得/.test(t);
+    const j = good ? 25 : (bad ? 0 : 8);
+    if (j) addMood({ jealous: j });
+  }
+
+  /* ---------------- 人物远近（1远 2中 3近） ---------------- */
+  function applyDist() {
+    const n = Math.max(1, Math.min(3, Number(S.dist) || 2));
+    S.dist = n;
+    const st = $("#stage16");
+    if (st) st.setAttribute("data-dist", String(n));
+    const b = $("#btn-dist");
+    if (b) {
+      const sp = b.querySelector("span");
+      if (sp) sp.textContent = ["远", "中", "近"][n - 1];
+      b.classList.toggle("locked", !!S.distLocked);
+    }
+  }
+  function cycleDist() {
+    if (S.distLocked) { toast("现在不能调远近"); return; }
+    S.dist = (S.dist % 3) + 1;
+    LS.set("box_dist", S.dist);
+    applyDist();
+    toast("人物远近：" + ["远", "中", "近"][S.dist - 1]);
+  }
+
+  /* ---------------- 对话记录 ---------------- */
+  function openHistory() {
+    const box = $("#history"), list = $("#hist-list");
+    if (!box || !list) return;
+    list.innerHTML = "";
+    const items = (S.history || []).slice(-200);
+    if (!items.length) list.appendChild(el("div", "hist-empty", "还没有对话记录"));
+    items.forEach((it) => {
+      const row = el("div", "hist-row" + (it.who === "me" ? " me" : ""));
+      const nm = it.who === "me" ? "你" : (CHAR[it.who] ? CHAR[it.who].name : "他");
+      const d = it.t ? new Date(it.t) : null;
+      const ts = d ? (String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + " " +
+                      String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0")) : "";
+      row.appendChild(el("span", "h-time", ts));
+      row.appendChild(el("span", "h-who", nm + "："));
+      row.appendChild(el("span", "h-text", it.text));
+      list.appendChild(row);
+    });
+    box.hidden = false;
+    const m = $("#menu"); if (m) m.hidden = true;
+    list.scrollTop = list.scrollHeight;
+  }
 
   /* ---------------- 字幕 ---------------- */
   function pushLine(who, text) {
     S.subLines.push({ who, text });
     if (S.subLines.length > 3) S.subLines.shift();
+    S.history = S.history || [];
+    S.history.push({ who, text, t: Date.now() });
+    if (S.history.length > 200) S.history = S.history.slice(-200);
     renderSub();
   }
   function renderSub() {
@@ -345,6 +492,12 @@ function layout() {
       sys += charBlock(S.mode);
       sys += "\n\n【格式】每行以 <表情> 开头（只能取：" + EMO + "），后面是台词。1~2 行，短。不要旁白、不要日语。";
     }
+    sys += "\n\n【情绪格式】每次回复的最后另起一行输出：<情绪>开心+2 生气-1 安全感+1 吃醋+2</情绪>" +
+           "（数字在 -15~+15 之间，没变化就写 <情绪></情绪>；吃醋只在 Load 线有效）。" +
+           "如果她提到左见或林创的好话，Load 的吃醋要增加。";
+    ensureMood();
+    const ax = axesForMode().map(([k, lb]) => lb + " " + Math.round(S.emo[k] || 0) + "/100").join("，");
+    if (ax) sys += "\n\n【你现在的情绪】" + ax + "。根据这些情绪调整你的语气和动作，但不要说出这些数字。";
     if (S.mem.summary) sys += "\n\n【你们之前的事】\n" + S.mem.summary;
     sys += "\n\n你们现在在【" + loc.name + "】。现在是 " + now.getFullYear() + "-" +
       String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0") + " " +
@@ -406,7 +559,14 @@ function layout() {
   function parse(raw) {
     const out = [];
     const EMO_RE = /^(normal|smile|happy|shy|worry|sad|angry|cold|tease|okfine|cute|fun|scared)\b[:：]?[ \t]*/i;
-    let text = (raw || "")
+    let rawText = (raw || "");
+    let moodTxt = null;
+    const mm = /<情绪>([\s\S]*?)<\/情绪>/.exec(rawText);
+    if (mm) {
+      moodTxt = mm[1];
+      rawText = rawText.replace(/<情绪>[\s\S]*?<\/情绪>/g, "");
+    }
+    let text = rawText
       .replace(/<ja>[\s\S]*?<\/ja>/gi, "").replace(/<ja>/gi, "")
       .replace(/<\s*(normal|smile|happy|shy|worry|sad|angry|cold|tease|okfine|cute|fun|scared)\s*>/gi, (m, e) => "<" + e.toLowerCase() + ">")
       .replace(/^[ \t]*(normal|smile|happy|shy|worry|sad|angry|cold|tease|okfine|cute|fun|scared)[ \t]*[:：]?[ \t]*/gim,
@@ -434,7 +594,12 @@ function layout() {
       const clean = text.replace(/<[^>]*>/g, "").replace(/^[ \t]*(normal|smile|happy|shy|worry|sad|angry|cold|tease|okfine|cute|fun|scared)[ \t]*[:：]?[ \t]*/gim, "").trim();
       if (clean) out.push({ who: duo ? S.focus : S.mode, emo: "normal", text: clean });
     }
-    return out.slice(0, 3);
+    if (moodTxt != null) {
+      if (!applyMoodText(moodTxt)) applyEmoMood(out);
+    } else {
+      applyEmoMood(out);
+    }
+    return out.slice(0, 12);
   }
 
   async function reply(userText, hint) {
@@ -442,7 +607,7 @@ function layout() {
     S.busy = true; $("#send").disabled = true; S.lastAct = Date.now();
     const gen = S.gen || 0;
     try {
-      const segs = parse(await ask(userText, hint));
+      const segs = parse(await ask(userText, hint)).slice(0, 3);
       for (const s of segs) {
         if ((S.gen || 0) !== gen) break;           // 被打断就停
         if (S.actors[s.who]) setFace(s.who, s.emo);
@@ -1162,10 +1327,88 @@ function layout() {
     finally { if ((S.gen || 0) === gen) S.busy = false; }
   }
 
+  /* ---------------- 醋意到 100：卧室 · 占有欲剧情 ---------------- */
+  function endJealousyMode() {
+    if (!S.jealousyMode) return;
+    S.jealousyMode = false;
+    S.inBedroom = false;
+    S.distLocked = false;
+    if (S.outfitOverride) delete S.outfitOverride.load;
+    if (S.distPrev != null) { S.dist = S.distPrev; S.distPrev = null; }
+    applyDist();
+    renderHud();
+    const st = S.actors && S.actors.load;
+    if (st) setFace("load", st.emo || "normal");
+  }
+  async function maybeJealousyMax() {
+    if (!S.mode || S.busy || S.jealousyMode) return;
+    if (S.mode !== "load") { S.moodCheck = false; return; }
+    if (!S.moodCheck) return;
+    if ((S.emo && S.emo.jealous || 0) < 100) { S.moodCheck = false; return; }
+    await jealousyMaxScene();
+  }
+  async function enterJealousyStage() {
+    S.jealousyMode = true;
+    S.inBedroom = true;
+    S.loc = "home";
+    S.riding = false;
+    ["#menu", "#outfit", "#settings", "#map", "#history", "#order-menu", "#buy-menu", "#kitchen-menu"].forEach((s) => {
+      const n = $(s); if (n) n.hidden = true;
+    });
+    setBg("bedroom");
+    S.distPrev = S.dist;
+    S.dist = 3;
+    S.distLocked = true;
+    applyDist();
+    renderHud();
+    updateSandSpot(); updateRideBtn(); updateShellSpot(); updateServiceBtns();
+    const nudeIdx = (F.load || []).findIndex(o => o.id === "nude");
+    if (nudeIdx >= 0) {
+      S.outfitOverride = S.outfitOverride || {};
+      S.outfitOverride.load = nudeIdx;
+      await preloadOutfit("load", nudeIdx);
+      await setFace("load", "normal");
+    }
+  }
+  async function jealousyMaxScene() {
+    if (S.mode !== "load" || S.jealousyMode || S.busy) return;
+    S.busy = true; S.moodCheck = false;
+    const gen = S.gen || 0;
+    try {
+      await enterJealousyStage();
+      const raw = await ask("（她的醋意已经满 100 了。你把门关上，把她带回卧室。）",
+        "她的醋意已经满了。你把她带回卧室、关上门，用低沉、占有欲很强的语气说一些暧昧调情的话。" +
+        "先让她只看着你，再一点点靠近，语气占主导，但始终克制、不写露骨内容。" +
+        "要连着说 6~8 句，每句一行、带表情标签，短句，有推进。最后一句要很短。" +
+        "最后另起一行写 <情绪>…</情绪>。");
+      const segs = parse(raw).slice(0, 8);
+      for (const sg of segs) {
+        if ((S.gen || 0) !== gen || !S.jealousyMode) break;
+        if (S.actors[sg.who]) setFace(sg.who, sg.emo);
+        pushLine(sg.who, sg.text);
+        await speak(sg.who, sg.text, sg.emo);
+        S.mem.log.push({ role: "them", who: sg.who, text: sg.text, t: Date.now() });
+        await waitGap(240);
+      }
+      S.emo.jealous = 20;
+      renderMood(); S.moodCheck = false;
+      saveState();
+    } catch (e) {
+      toast("没生成出来：" + (e.message || e));
+      endJealousyMode();
+      if (S.emo) { S.emo.jealous = 60; renderMood(); }
+      saveState();
+    } finally {
+      if ((S.gen || 0) === gen) S.busy = false;
+    }
+  }
+  setInterval(() => { if (S.moodCheck && S.mode && !S.busy) maybeJealousyMax(); }, 400);
+
   /* ---------------- 移动 ---------------- */
   function goTo(id, opts) {
     const loc = LOCS.find(l => l.id === id);
     if (!loc) return;
+    if (S.jealousyMode) endJealousyMode();
     const first = !(S.mem.visited || []).includes(id);
     S.loc = id;
     if (!S.mem.visited) S.mem.visited = [];
@@ -1254,6 +1497,7 @@ function layout() {
     pushLine("me", text);
     S.mem.log.push({ role: "me", text, t: Date.now() });
     addAff(1);
+    mentionJealousy(text);
     const hint = Object.keys(S.actors).length > 1
       ? "她在对 " + CHAR[S.focus].name + " 说话，另一个人也在场。" : "";
     interrupt();                                 // 新消息优先，丢掉还没说完的旧台词
@@ -1269,7 +1513,7 @@ function layout() {
       S.busy = true;
       try {
         const segs = parse(await ask("（谁都没说话。）",
-          "你们在同一个地方，她刚没开口。按现在的场景说一句，一行。"));
+          "你们在同一个地方，她刚没开口。按现在的场景说一句，一行。")).slice(0, 2);
         for (const s of segs) {
           if (S.actors[s.who]) setFace(s.who, s.emo);
           pushLine(s.who, s.text);
@@ -1305,9 +1549,13 @@ function layout() {
     setBg(bgFor(loc));
     S.subLines = [];
     renderSub();
-    if (cameFromOther) jealousScene(prevChar);
-    else arriveAt(loc);
+    if (cameFromOther) {
+      if (mode === "load") addMood({ jealous: 30, secure: -5 });
+      jealousScene(prevChar);
+    } else arriveAt(loc);
     setPhotoFull(LS.get("box_full", true));
+    renderMood();
+    applyDist();
     updateSandSpot();
     updateRideBtn();
     updateShellSpot();
@@ -1317,11 +1565,13 @@ function layout() {
 
   /* ---------------- 面板 ---------------- */
   function openOutfits() {
+    if (S.jealousyMode) { toast("现在不能换衣服"); return; }
     const box = $("#outfit");
     box.innerHTML = ""; box.appendChild(el("div", "sheet-title", "换衣服"));
     Object.keys(S.actors).forEach(id => {
       box.appendChild(el("div", "sub", CHAR[id].name));
       (F[id] || []).forEach((o, i) => {
+        if (o.hidden) return;
         const cur = outfitOf(id).id === o.id;
         const b = el("button", cur ? "on" : "", (cur ? "✓ " : "") + o.name);
         b.onclick = async () => {
@@ -1354,6 +1604,8 @@ function layout() {
 
   function goHome() {
     stopAuto();
+    if (S.jealousyMode) endJealousyMode();
+    const hbox = $("#history"); if (hbox) hbox.hidden = true;
     S.actors = {};
     S.subLines = [];
     $("#actors").innerHTML = "";
@@ -1417,6 +1669,8 @@ function layout() {
     }, { once: true });
   }
   $("#btn-camera") && $("#btn-camera").addEventListener("click", (e) => { e.stopPropagation(); shootNow(); });
+  $("#btn-dist") && $("#btn-dist").addEventListener("click", (e) => { e.stopPropagation(); cycleDist(); });
+  $("#hist-close") && $("#hist-close").addEventListener("click", () => { const b = $("#history"); if (b) b.hidden = true; });
   $("#btn-ride") && $("#btn-ride").addEventListener("click", (e) => { e.stopPropagation(); rideToggle(); });
   $("#btn-kitchen") && $("#btn-kitchen").addEventListener("click", (e) => {
     e.stopPropagation();
@@ -1475,6 +1729,7 @@ function layout() {
       }, { once: true });
     }
     else if (act === "album") { $("#menu").hidden = true; window.BOX_CAM && window.BOX_CAM.openAlbum(); }
+    else if (act === "history") openHistory();
     else if (act === "home") goHome();
     else if (act === "outfit") openOutfits();
     else if (act === "voice") {
@@ -1705,6 +1960,27 @@ function layout() {
     if (of != null) LS.set("box_outfit_" + (q.get("m") || "load"), Number(of) || 0);
     const lc = q.get("loc");
     if (lc) setTimeout(() => { S.aff = 100; goTo(lc); }, 250);
+    const dq = q.get("dist");
+    if (dq != null) setTimeout(() => { S.dist = Math.max(1, Math.min(3, Number(dq) || 2)); applyDist(); }, 400);
+    if (q.get("mood")) setTimeout(() => {
+      const d = {};
+      q.get("mood").split(",").forEach((p) => { const kv = p.split(":"); if (kv[0]) d[kv[0]] = Number(kv[1]) || 0; });
+      S.emo = Object.assign({}, S.emo || {}, d); renderMood();
+    }, 450);
+    if (q.get("history") === "1") setTimeout(openHistory, 500);
+    if (q.get("jm") === "1") setTimeout(async () => { try { await enterJealousyStage(); } catch (e) {} }, 400);
+    if (q.get("jealousy") === "1") setTimeout(() => { if (S.emo) { S.emo.jealous = 100; renderMood(); S.moodCheck = true; } }, 500);
+    if (q.get("selftest") === "1") setTimeout(() => {
+      try {
+        const segs = parse("<smile>你好\n<情绪>开心+5 生气-1 安全感+2 吃醋+25</情绪>");
+        mentionJealousy("林创画的画真好");
+        document.title = "SELFTEST " + JSON.stringify({ segs: segs, emo: S.emo, axes: axesForMode().map(function(a){return a[1];}), hist: (S.history||[]).length });
+      } catch (e) { document.title = "SELFTEST ERR " + e.message; }
+    }, 900);
+    if (q.get("nude") === "1") setTimeout(async () => {
+      const idx = (F.load || []).findIndex(o => o.id === "nude");
+      if (idx >= 0) { S.outfitOverride = S.outfitOverride || {}; S.outfitOverride.load = idx; await preloadOutfit("load", idx); await setFace("load", "normal"); }
+    }, 400);
   }
   } catch (e) { document.title = "ERR " + e.message; }
 })();
