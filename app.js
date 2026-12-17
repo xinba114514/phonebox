@@ -381,6 +381,13 @@ function layout() {
     });
     addMood(d);
   }
+  function comfortMood(text) {
+    if (!(S.mode === "load" || S.mode === "duo")) return;
+    const t = String(text || "");
+    if (/(爱你|喜欢你|只爱你|只看着你|只看你|只要你|不离开|不走|别生气|别吃醋|不生气了|我错了|对不起|抱抱|亲亲|最爱你|只喜欢你|乖|听话)/.test(t)) {
+      addMood({ jealous: -18, secure: 10, happy: 2 });
+    }
+  }
   function mentionJealousy(text) {
     if (!(S.mode === "load" || S.mode === "duo")) return;
     const t = String(text || "");
@@ -498,6 +505,9 @@ function layout() {
     ensureMood();
     const ax = axesForMode().map(([k, lb]) => lb + " " + Math.round(S.emo[k] || 0) + "/100").join("，");
     if (ax) sys += "\n\n【你现在的情绪】" + ax + "。根据这些情绪调整你的语气和动作，但不要说出这些数字。";
+    if (S.jealousyMode) {
+      sys += "\n\n【现在】你把她留在卧室里，不让她出去。她如果哄你、说只爱你，你的吃醋下降、安全感上升；如果她又提左见或林创，你会更吃醋。情绪变化请如实写进 <情绪> 里。";
+    }
     if (S.mem.summary) sys += "\n\n【你们之前的事】\n" + S.mem.summary;
     sys += "\n\n你们现在在【" + loc.name + "】。现在是 " + now.getFullYear() + "-" +
       String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0") + " " +
@@ -1331,6 +1341,7 @@ function layout() {
   /* ---------------- 醋意到 100：卧室 · 占有欲剧情 ---------------- */
   function endJealousyMode() {
     if (!S.jealousyMode) return;
+    const wasBed = S.inBedroom;
     S.jealousyMode = false;
     S.inBedroom = false;
     S.distLocked = false;
@@ -1338,8 +1349,18 @@ function layout() {
     if (S.distPrev != null) { S.dist = S.distPrev; S.distPrev = null; }
     applyDist();
     renderHud();
+    if (wasBed && S.loc === "home") setBg(bgFor(LOCS.find(l => l.id === "home") || { id: "home" }));
     const st = S.actors && S.actors.load;
     if (st) setFace("load", st.emo || "normal");
+  }
+  function maybeSatisfyJealousy() {
+    if (!S.jealousyMode || S.busy || S.mode !== "load") return;
+    const e = S.emo || {};
+    if ((e.jealous || 0) <= 5 && (e.secure || 0) >= 65) {
+      endJealousyMode();
+      toast("他满意了。");
+      saveState();
+    }
   }
   async function maybeJealousyMax() {
     if (!S.mode || S.busy || S.jealousyMode) return;
@@ -1356,7 +1377,7 @@ function layout() {
     ["#menu", "#outfit", "#settings", "#map", "#history", "#order-menu", "#buy-menu", "#kitchen-menu"].forEach((s) => {
       const n = $(s); if (n) n.hidden = true;
     });
-    setBg("bedroom");
+    setBg("lhome_bed2");
     S.distPrev = S.dist;
     S.dist = 3;
     S.distLocked = true;
@@ -1403,13 +1424,16 @@ function layout() {
       if ((S.gen || 0) === gen) S.busy = false;
     }
   }
-  setInterval(() => { if (S.moodCheck && S.mode && !S.busy) maybeJealousyMax(); }, 400);
+  setInterval(() => {
+    if (S.moodCheck && S.mode && !S.busy) maybeJealousyMax();
+    if (S.jealousyMode && !S.busy) maybeSatisfyJealousy();
+  }, 400);
 
   /* ---------------- 移动 ---------------- */
   function goTo(id, opts) {
     const loc = LOCS.find(l => l.id === id);
     if (!loc) return;
-    if (S.jealousyMode) endJealousyMode();
+    if (S.jealousyMode) { toast("他还没满意，现在走不了"); return; }
     const first = !(S.mem.visited || []).includes(id);
     S.loc = id;
     if (!S.mem.visited) S.mem.visited = [];
@@ -1430,6 +1454,7 @@ function layout() {
 
   /* ---------------- 地图 ---------------- */
   function openMap() {
+    if (S.jealousyMode) { toast("他还没满意，现在不能出去"); return; }
     const box = $("#map-hots"); box.innerHTML = "";
     LOCS.forEach(l => {
       const locked = S.aff < l.unlock;
@@ -1499,6 +1524,7 @@ function layout() {
     S.mem.log.push({ role: "me", text, t: Date.now() });
     addAff(1);
     mentionJealousy(text);
+    comfortMood(text);
     const hint = Object.keys(S.actors).length > 1
       ? "她在对 " + CHAR[S.focus].name + " 说话，另一个人也在场。" : "";
     interrupt();                                 // 新消息优先，丢掉还没说完的旧台词
@@ -1604,8 +1630,8 @@ function layout() {
   }
 
   function goHome() {
+    if (S.jealousyMode) { toast("他还没满意，现在走不了"); return; }
     stopAuto();
-    if (S.jealousyMode) endJealousyMode();
     const hbox = $("#history"); if (hbox) hbox.hidden = true;
     S.actors = {};
     S.subLines = [];
