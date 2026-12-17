@@ -1,8 +1,9 @@
-/* 空盒子 · 电玩城数字炸弹
+/* 空盒子 · 电玩城数字炸弹 v2
    ------------------------------------------------------------
    系统在 1~100 里定一个炸弹数，玩家和角色都不知道
    轮流猜数，猜中炸弹的人输
-   角色输了 → 玩家选一个小惩罚（由 app.js 传入选项并执行）
+   游戏框里展示角色桌宠 + 聊天气泡
+   角色输了 → 玩家选小惩罚（app.js 负责换桌宠形态并用气泡演出）
 */
 (() => {
   "use strict";
@@ -29,7 +30,6 @@
     if (!box) return;
     const row = document.createElement("div");
     row.className = "bomb-row" + (who === "me" ? " me" : "") + (res === "boom" ? " boom" : "");
-    row.innerHTML = "";
     const nm = document.createElement("span");
     nm.className = "b-nm";
     nm.textContent = who === "me" ? "你" : (opts.charName || "他");
@@ -54,6 +54,7 @@
   function showResult(html) {
     const res = $("#bomb-result");
     if (!res) return;
+    res.className = "";
     res.innerHTML = html;
     res.hidden = false;
   }
@@ -63,20 +64,50 @@
     if (res) { res.hidden = true; res.innerHTML = ""; }
   }
 
+  /* ---------- 气泡 ---------- */
+  function say(text, who) {
+    const box = $("#bomb-bubbles");
+    if (!box || !text) return;
+    const b = document.createElement("div");
+    b.className = "bomb-bubble" + (who === "me" ? " me" : "");
+    const nm = document.createElement("span");
+    nm.className = "bb-name";
+    nm.textContent = who === "me" ? "你" : (opts.charName || "他");
+    const tx = document.createElement("span");
+    tx.textContent = String(text);
+    b.append(nm, tx);
+    box.appendChild(b);
+    box.scrollTop = box.scrollHeight;
+    const pet = $("#bomb-pet-img");
+    if (pet) { pet.classList.add("pop"); setTimeout(() => pet.classList.remove("pop"), 240); }
+  }
+
+  function setPet(src) {
+    const pet = $("#bomb-pet-img");
+    if (pet && src) pet.src = src;
+  }
+
+  function clearChat() {
+    const b = $("#bomb-bubbles"), l = $("#bomb-log");
+    if (b) b.innerHTML = "";
+    if (l) l.innerHTML = "";
+  }
+
+  /* ---------- 开局 ---------- */
   function start() {
     bomb = rnd(1, 100);
     lo = 1; hi = 100; over = false; busy = false; running = true;
-    const log = $("#bomb-log"); if (log) log.innerHTML = "";
+    clearChat();
     hideResult();
+    setPet(opts.petSrc || "");
     setRange();
     setTurn("me");
     window.__bombNum = bomb;          // 调试用
-    const inp = $("#bomb-number"); if (inp) { inp.value = ""; }
+    const inp = $("#bomb-number"); if (inp) inp.value = "";
   }
 
   function finishPlayerLose(num) {
     over = true; running = false;
-    addLog("me", num, "boom");
     setTurn("me");
     const box = $("#bomb-input"); if (box) box.hidden = true;
     showResult(
@@ -89,9 +120,8 @@
 
   function finishCharLose(num) {
     over = true; running = false;
-    addLog("opp", num, "boom");
     const box = $("#bomb-input"); if (box) box.hidden = true;
-    const optsHtml = (opts.options || []).map((op, i) =>
+    const optsHtml = (opts.options || []).map((op) =>
       '<button data-bact="punish" data-kind="' + op.id + '">' + op.label + '</button>').join("");
     showResult(
       '<div class="bomb-res-title">' + (opts.charName || "他") + ' 踩到炸弹了！</div>' +
@@ -110,8 +140,6 @@
     if (!running || busy || over) return;
     const n = Number(String(raw || "").trim());
     if (!Number.isInteger(n) || n < lo || n > hi) {
-      const log = $("#bomb-log");
-      if (log) log.classList.add("warn");
       const inp = $("#bomb-number");
       if (inp) { inp.focus(); inp.value = ""; }
       const turn = $("#bomb-turn");
@@ -124,15 +152,18 @@
     addLog("me", n, res);
     if (res === "boom") { finishPlayerLose(n); busy = false; return; }
     setRange();
-    // 轮到对面
     setTurn("opp");
     await sleep(500);
     if (!running) { busy = false; return; }
-    let cn;
+    let out = null;
     try {
-      cn = Number(await (opts.onGuess ? opts.onGuess(lo, hi) : rnd(lo, hi)));
-    } catch (e) { cn = NaN; }
+      out = await (opts.onGuess ? opts.onGuess(lo, hi) : rnd(lo, hi));
+    } catch (e) { out = null; }
+    let cn, line = "";
+    if (out && typeof out === "object") { cn = Number(out.num); line = out.text || ""; }
+    else cn = Number(out);
     if (!Number.isInteger(cn) || cn < lo || cn > hi) cn = rnd(lo, hi);
+    if (line) say(line, "opp");
     const cres = adjust(cn);
     addLog("opp", cn, cres);
     if (cres === "boom") { finishCharLose(cn); busy = false; return; }
@@ -143,11 +174,23 @@
     if (inp && !inp.hidden) { try { inp.focus(); } catch (e) {} }
   }
 
+  /* 惩罚演完 → 显示「回到场景」 */
+  function showBack() {
+    busy = false;
+    const res = $("#bomb-result");
+    if (!res) return;
+    res.className = "light";
+    res.innerHTML = '<div class="bomb-res-btns"><button data-bact="back">回到场景</button></div>';
+    res.hidden = false;
+  }
+
   /* ---------- 开关 ---------- */
   function open(o) {
     opts = o || {};
     const box = $("#bomb");
     if (!box) return;
+    const nm = $("#bomb-pet-name");
+    if (nm) nm.textContent = opts.charName || "";
     box.hidden = false;
     start();
   }
@@ -176,10 +219,13 @@
       else if (act === "leave-me") {
         const cb = opts.onPlayerLose; close();
         if (cb) cb();
+      } else if (act === "back") {
+        const cb = opts.onBack; close();
+        if (cb) cb();
       } else if (act === "punish") {
         const kind = b.dataset.kind; const cb = opts.onPunish;
-        close();
-        if (cb) cb(kind);
+        hideResult();
+        if (cb) Promise.resolve().then(() => cb(kind)).catch(() => {});
       }
     });
     window.addEventListener("resize", () => { if (running) setRange(); });
@@ -188,5 +234,5 @@
   function debugBomb(n) { if (running) { bomb = Math.max(1, Math.min(100, n | 0)); window.__bombNum = bomb; } }
   function state() { return { bomb, lo, hi, running, over, busy }; }
 
-  window.BOX_BOMB = { open, close, bind, debugBomb, state };
+  window.BOX_BOMB = { open, close, bind, debugBomb, state, say, setPet, showBack, clearChat };
 })();
