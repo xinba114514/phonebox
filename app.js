@@ -109,7 +109,7 @@
     subLines: [], autoTimer: null, lastAct: Date.now(),
     emo: null, dist: LS.get("box_dist", 2) || 2, distLocked: false, distPrev: 2,
     history: [], jealousyMode: false, inBedroom: false, moodCheck: false, outfitOverride: null,
-    ears: {}, bombPreload: null,
+    bombPreload: null,
   };
 function layout() {
     const st = $("#stage16");
@@ -162,7 +162,6 @@ function layout() {
     LS.set(saveKey("seen"), Date.now());
     S.emo = Object.assign({}, MOOD_DEFAULT, LS.get(saveKey("emo"), {}) || {});
     S.history = LS.get(saveKey("history"), []) || [];
-    S.ears = LS.get(saveKey("ears"), {}) || {};
     S.outfitOverride = null;
     S.jealousyMode = false; S.inBedroom = false; S.distLocked = false; S.moodCheck = false;
     S.dist = Math.max(1, Math.min(3, Number(LS.get("box_dist", 2)) || 2));
@@ -178,7 +177,6 @@ function layout() {
     LS.set(saveKey("seen"), Date.now());
     LS.set(saveKey("emo"), S.emo || {});
     LS.set(saveKey("history"), (S.history || []).slice(-200));
-    LS.set(saveKey("ears"), S.ears || {});
   }
   function moodText() {
     return String(S.aff);          // 直接显示好感度数值
@@ -234,17 +232,17 @@ function layout() {
     box.className = list.length > 1 ? "duo" : "single";
     list.forEach(id => {
       const w = el("div", "actor"); w.dataset.char = id;
-      const a = el("img"), b = el("img"), ears = el("img", "ears"), tag = el("div", "tag", CHAR[id].name);
-      a.alt = ""; b.alt = ""; ears.alt = "";
-      w.append(a, b, ears, tag);
+      const a = el("img"), b = el("img"), tag = el("div", "tag", CHAR[id].name);
+      a.alt = ""; b.alt = "";
+      w.append(a, b, tag);
       w.addEventListener("click", (e) => {
         e.stopPropagation();
         if (list.length > 1) setFocus(id);
         poke(id);
       });
       box.appendChild(w);
-      S.actors[id] = { el: w, imgs: [a, b], earsEl: ears, front: 0, emo: "normal" };
-      preload(id); setFace(id, "normal"); updateEars(id);
+      S.actors[id] = { el: w, imgs: [a, b], front: 0, emo: "normal" };
+      preload(id); setFace(id, "normal");
     });
   }
   const imgCache = new Map();
@@ -285,7 +283,6 @@ function layout() {
     if (st.pending !== src) return;
     back.classList.add("on"); front.classList.remove("on");
     st.front = 1 - st.front; st.emo = emo; st.cur = src;
-    updateEars(id);
   }
   function setFocus(id) {
     S.focus = id;
@@ -403,39 +400,16 @@ function layout() {
     if (j) addMood({ jealous: j });
   }
 
-  /* ---------------- 猫耳 / 数字炸弹换装 ---------------- */
-  function earSrc(id) {
-    if (id === "load") return "assets/props/cat_ears_load.webp?v=10";
-    if (id === "lc") {
-      const o = outfitOf("lc");
-      return "assets/props/cat_ears_lc_" + (o && o.id === "shirt" ? "shirt" : "uniform") + ".webp?v=10";
-    }
-    return "";
-  }
-  function updateEars(id) {
-    const st = S.actors[id];
-    if (!st || !st.earsEl) return;
-    const src = earSrc(id);
-    const on = !!(S.ears && S.ears[id]) && src;
-    if (!on) { st.earsEl.classList.remove("on"); return; }
-    if (st.earsEl.getAttribute("src") !== src) st.earsEl.src = src;
-    st.earsEl.classList.add("on");
-  }
+  /* ---------------- 数字炸弹：桌宠 ---------------- */
+  const PET = {
+    load: { idle: "assets/mini/load_idle.png", fluff: "assets/mini/load_fluff.png" },
+    zuo: { idle: "assets/mini/zuo_idle.png", fluff: "assets/mini/zuo_fluff.png" },
+    lc: { idle: "assets/mini/lc_idle.png", fluff: "assets/mini/lc_idle.png" },
+  };
   function preloadBombCostume() {
     const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
-    const jobs = [];
-    if (who === "load") {
-      const maid = (F.load || []).find(o => o.id === "maid");
-      if (maid) Object.values(maid.faces || {}).forEach(f => jobs.push(loadImg("assets/" + maid.prefix + f + ".webp?v=10")));
-      jobs.push(loadImg("assets/props/cat_ears_load.webp?v=10"));
-    } else if (who === "lc") {
-      jobs.push(loadImg("assets/props/cat_ears_lc_uniform.webp?v=10"));
-      jobs.push(loadImg("assets/props/cat_ears_lc_shirt.webp?v=10"));
-    } else if (who === "zuo") {
-      const dog = (F.zuo || []).find(o => o.id === "dog");
-      if (dog) Object.values(dog.faces || {}).forEach(f => jobs.push(loadImg("assets/" + dog.prefix + f + ".webp?v=10")));
-    }
-    return Promise.all(jobs).catch(() => {});
+    const p = PET[who] || PET.load;
+    return Promise.all([loadImg(p.idle), loadImg(p.fluff)]).catch(() => {});
   }
 
   /* 提前把 18+ 场景要用的背景和立绘下载好 */
@@ -1726,6 +1700,7 @@ function layout() {
     if (S.jealousyMode) { toast("他还没满意，现在走不了"); return; }
     stopAuto();
     const hbox = $("#history"); if (hbox) hbox.hidden = true;
+    const mbox = $("#music"); if (mbox) mbox.hidden = true;
     S.actors = {};
     S.subLines = [];
     $("#actors").innerHTML = "";
@@ -1765,6 +1740,110 @@ function layout() {
     $("#settings").hidden = false; $("#menu").hidden = true;
   }
 
+  /* ---------------- 音乐（原游戏 BGM） ---------------- */
+  const MUSIC = [
+    ["romantic", "心动"],
+    ["school", "校园日常"],
+    ["sad", "难过"],
+    ["warm", "温暖"],
+    ["elf", "精灵"],
+    ["loadsad", "Load 的难过"],
+    ["fantasy", "幻想"],
+    ["club", "酒吧"],
+    ["beautiful", "美好"],
+    ["daily", "日常"],
+    ["emptybox", "空盒子"],
+    ["forever", "永远"],
+    ["handsome", "帅气"],
+    ["islove", "恋爱"],
+    ["lclove", "林创的温柔"],
+    ["lclove1", "林创的温柔 · 二"],
+    ["load", "Load"],
+    ["memory", "回忆"],
+    ["theend", "终章"],
+    ["zjlove", "左见的温柔"],
+    ["zjm", "左见 · 一"],
+    ["zjm2", "左见 · 二"],
+  ];
+  let bgmAudio = null;
+  let bgmIdx = (() => {
+    const v = Number(LS.get("box_bgm", -1));
+    return Number.isInteger(v) && v >= 0 && v < MUSIC.length ? v : -1;
+  })();
+  let musicBuilt = false;
+  function bgmUrl(i) { return "assets/music/" + MUSIC[i][0] + ".mp3"; }
+  function bgmEl() {
+    if (!bgmAudio) {
+      bgmAudio = new Audio();
+      bgmAudio.loop = true;
+      bgmAudio.volume = 0.45;
+      bgmAudio.addEventListener("play", updateMusicUI);
+      bgmAudio.addEventListener("pause", updateMusicUI);
+      bgmAudio.addEventListener("ended", updateMusicUI);
+    }
+    return bgmAudio;
+  }
+  function updateMusicUI() {
+    const btn = $("#bgm-toggle");
+    if (btn) btn.textContent = (bgmAudio && !bgmAudio.paused) ? "暂停" : "播放";
+    document.querySelectorAll("#music-list .music-track").forEach((el, i) => {
+      el.classList.toggle("on", i === bgmIdx);
+      el.textContent = (i === bgmIdx ? "♪ " : "") + MUSIC[i][1];
+    });
+  }
+  function buildMusicList() {
+    const list = $("#music-list");
+    if (!list || musicBuilt) return;
+    musicBuilt = true;
+    MUSIC.forEach((m, i) => {
+      const b = el("button", "music-track", m[1]);
+      b.onclick = () => bgmPlay(i);
+      list.appendChild(b);
+    });
+  }
+  function bgmPlay(i) {
+    if (!Number.isInteger(i) || i < 0 || i >= MUSIC.length) return;
+    const a = bgmEl();
+    if (bgmIdx !== i || !a.src) { bgmIdx = i; a.src = bgmUrl(i); a.load(); }
+    LS.set("box_bgm", bgmIdx);
+    const pr = a.play();
+    if (pr && pr.catch) pr.catch(() => {});
+    updateMusicUI();
+  }
+  function bgmToggle() {
+    const a = bgmEl();
+    if (bgmIdx < 0) { bgmPlay(0); return; }
+    if (a.paused) {
+      if (!a.src) a.src = bgmUrl(bgmIdx);
+      const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
+    } else a.pause();
+    updateMusicUI();
+  }
+  function bgmStop() {
+    const a = bgmEl();
+    try { a.pause(); a.currentTime = 0; } catch (e) {}
+    bgmIdx = -1; LS.set("box_bgm", -1);
+    updateMusicUI();
+  }
+  function openMusic() {
+    const box = $("#music");
+    if (!box) return;
+    buildMusicList();
+    updateMusicUI();
+    box.hidden = false;
+    const m = $("#menu"); if (m) m.hidden = true;
+  }
+  if (bgmIdx >= 0) {
+    try { const a = bgmEl(); a.src = bgmUrl(bgmIdx); } catch (e) {}
+    const once = () => {
+      document.removeEventListener("pointerdown", once, true);
+      if (bgmIdx >= 0 && bgmAudio && bgmAudio.paused) {
+        const pr = bgmAudio.play(); if (pr && pr.catch) pr.catch(() => {});
+      }
+    };
+    document.addEventListener("pointerdown", once, true);
+  }
+
   /* ---------------- 事件 ---------------- */
   document.querySelectorAll(".pcard").forEach(c => c.addEventListener("click", () => enter(c.dataset.mode)));
   $("#stickers").addEventListener("click", (e) => {
@@ -1791,6 +1870,9 @@ function layout() {
   $("#btn-camera") && $("#btn-camera").addEventListener("click", (e) => { e.stopPropagation(); shootNow(); });
   $("#btn-dist") && $("#btn-dist").addEventListener("click", (e) => { e.stopPropagation(); cycleDist(); });
   $("#hist-close") && $("#hist-close").addEventListener("click", () => { const b = $("#history"); if (b) b.hidden = true; });
+  $("#music-close") && $("#music-close").addEventListener("click", () => { const b = $("#music"); if (b) b.hidden = true; });
+  $("#bgm-toggle") && $("#bgm-toggle").addEventListener("click", () => bgmToggle());
+  $("#bgm-stop") && $("#bgm-stop").addEventListener("click", () => bgmStop());
   $("#btn-ride") && $("#btn-ride").addEventListener("click", (e) => { e.stopPropagation(); rideToggle(); });
   $("#btn-kitchen") && $("#btn-kitchen").addEventListener("click", (e) => {
     e.stopPropagation();
@@ -1829,21 +1911,27 @@ function layout() {
     const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
     if (!window.BOX_BOMB) { toast("数字炸弹没加载出来，刷新一下"); return; }
     S.bombPreload = preloadBombCostume();
+    const pet = PET[who] || PET.load;
     const options = who === "zuo"
       ? [{ id: "dog", label: "学狗叫" }, { id: "soft", label: "撒娇求饶" }]
       : [{ id: "cat", label: "学猫叫" }, { id: "soft", label: "撒娇求饶" }];
     window.BOX_BOMB.open({
       charName: CHAR[who] ? CHAR[who].name : "他",
+      petSrc: pet.idle,
       options: options,
       onGuess: async (lo, hi) => {
+        let num = NaN, text = "", emo = "normal";
         try {
           const raw = await ask("（你们在电玩城玩数字炸弹，现在的范围是 " + lo + " 到 " + hi + "，轮到你猜。）",
-            "你们在玩数字炸弹，安全范围是 " + lo + " ~ " + hi + "。猜一个范围内的整数，只输出这个数字，不要写任何别的字。");
-          const m = String(raw || "").match(/\d+/);
-          const n = m ? Number(m[0]) : NaN;
-          if (Number.isInteger(n) && n >= lo && n <= hi) return n;
+            "你们在玩数字炸弹，可猜的范围是 " + lo + " ~ " + hi + "。\n只输出两行，格式严格：\n<guess>一个范围内的整数</guess>\n<表情>一句很短的反应（用表情标签开头，符合你的性格）\n不要写别的。");
+          const gm = /<guess>\s*(\d+)\s*<\/guess>/i.exec(raw || "");
+          if (gm) num = Number(gm[1]);
+          if (!Number.isInteger(num)) { const mm = String(raw || "").match(/\d+/); if (mm) num = Number(mm[0]); }
+          const segs = parse(raw || "");
+          if (segs.length) { text = segs[0].text; emo = segs[0].emo; }
         } catch (e) {}
-        return lo + Math.floor(Math.random() * (hi - lo + 1));
+        if (!Number.isInteger(num) || num < lo || num > hi) num = lo + Math.floor(Math.random() * (hi - lo + 1));
+        return { num: num, text: text, emo: emo };
       },
       onPunish: (kind) => bombPunish(kind),
       onPlayerLose: () => {
@@ -1855,43 +1943,44 @@ function layout() {
   async function bombPunish(kind) {
     if (S.busy) return;
     const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
+    const pet = PET[who] || PET.load;
     S.busy = true; S.lastAct = Date.now();
     const gen = S.gen || 0;
     try {
       if (S.bombPreload) { try { await Promise.race([S.bombPreload, new Promise(r => setTimeout(r, 4000))]); } catch (e) {} }
-      let hint = "";
+      let hint = "", fluffy = false;
       if (kind === "cat" && (who === "load" || who === "lc")) {
-        S.ears = S.ears || {}; S.ears[who] = true;
-        if (who === "load") {
-          const idx = (F.load || []).findIndex(o => o.id === "maid");
-          if (idx >= 0) { LS.set("box_outfit_load", idx); await preloadOutfit("load", idx); }
-        }
-        if (S.actors[who]) { await setFace(who, S.actors[who].emo || "normal"); updateEars(who); }
+        fluffy = (who === "load");
         hint = who === "load"
-          ? "她刚刚赢了，惩罚你学猫叫。你已经换上了女仆装，头上戴着一对毛茸茸的猫耳。用你的性格说 3~5 句，带表情标签，要学猫叫（喵）/猫的动作，又羞又别扭但还是照做。每句一行。最后另起一行写 <情绪>…<情绪>。"
-          : "她刚刚赢了，惩罚你学猫叫。她给你戴上了一对毛茸茸的猫耳。用你的性格说 3~5 句，带表情标签，要学猫叫（喵）/猫的动作，害羞又为难但还是照做。每句一行。最后另起一行写 <情绪>…<情绪>。";
+          ? "她刚刚在数字炸弹里赢了，惩罚你学猫叫。你现在变成了毛茸茸的桌宠形态。用聊天气泡的形式回应她：像猫一样撒娇、学猫叫（喵），又羞又别扭但还是照做。说 3~5 句，每句一行、以 <表情> 开头。最后另起一行写 <情绪>…<情绪>。"
+          : "她刚刚在数字炸弹里赢了，惩罚你学猫叫。你现在的样子是桌宠形态（没有毛茸茸形态）。用聊天气泡的形式回应她：学猫叫（喵），害羞又为难但还是照做。说 3~5 句，每句一行、以 <表情> 开头。最后另起一行写 <情绪>…<情绪>。";
       } else if (kind === "dog" && who === "zuo") {
-        const idx = (F.zuo || []).findIndex(o => o.id === "dog");
-        if (idx >= 0) { LS.set("box_outfit_zuo", idx); await preloadOutfit("zuo", idx); }
-        if (S.actors[who]) await setFace(who, S.actors[who].emo || "normal");
-        hint = "她刚刚赢了，惩罚你学狗叫。你已经换上了小狗套装。用你的性格说 3~5 句，带表情标签，要学狗叫（汪）/狗的动作，嘴硬但还是照做。每句一行。最后另起一行写 <情绪>…<情绪>。";
+        fluffy = true;
+        hint = "她刚刚在数字炸弹里赢了，惩罚你学狗叫。你现在变成了毛茸茸的桌宠形态。用聊天气泡的形式回应她：像小狗一样学狗叫（汪），嘴硬但还是照做。说 3~5 句，每句一行、以 <表情> 开头。最后另起一行写 <情绪>…<情绪>。";
       } else {
-        hint = "她刚刚赢了你，选了一个小惩罚：对你撒娇求饶。用你的性格说 2~4 句，带表情标签，别扭地照做或嘴硬。每句一行。最后另起一行写 <情绪>…<情绪>。";
+        hint = "她刚刚在数字炸弹里赢了你，选了一个小惩罚：对她撒娇求饶。你现在是桌宠形态，用聊天气泡的形式说 2~4 句回应她，别扭地照做或嘴硬，每句一行、以 <表情> 开头。最后另起一行写 <情绪>…<情绪>。";
       }
+      if (fluffy && pet.fluff && window.BOX_BOMB) window.BOX_BOMB.setPet(pet.fluff);
       const raw = await ask("（她在数字炸弹里赢了，正在对你选惩罚。）", hint);
       const segs = parse(raw).slice(0, 6);
       for (const sg of segs) {
         if ((S.gen || 0) !== gen) break;
         if (S.actors[sg.who]) setFace(sg.who, sg.emo);
+        if (window.BOX_BOMB) window.BOX_BOMB.say(sg.text, "opp");
         pushLine(sg.who, sg.text);
-        await speak(sg.who, sg.text, sg.emo);
         S.mem.log.push({ role: "them", who: sg.who, text: sg.text, t: Date.now() });
-        await waitGap(240);
+        if (S.voice && LS.get("box_keys", {}).minimax) await speak(sg.who, sg.text, sg.emo);
+        else await new Promise(r => setTimeout(r, 1200));
       }
       addAff(2);
       saveState();
-    } catch (e) { toast("没生成出来：" + (e.message || e)); }
-    finally { if ((S.gen || 0) === gen) S.busy = false; }
+      if (window.BOX_BOMB) window.BOX_BOMB.showBack();
+    } catch (e) {
+      toast("没生成出来：" + (e.message || e));
+      if (window.BOX_BOMB) window.BOX_BOMB.showBack();
+    } finally {
+      if ((S.gen || 0) === gen) S.busy = false;
+    }
   }
 
   $("#btn-buy") && $("#btn-buy").addEventListener("click", (e) => {
@@ -1922,6 +2011,7 @@ function layout() {
     }
     else if (act === "album") { $("#menu").hidden = true; window.BOX_CAM && window.BOX_CAM.openAlbum(); }
     else if (act === "history") openHistory();
+    else if (act === "music") openMusic();
     else if (act === "home") goHome();
     else if (act === "outfit") openOutfits();
     else if (act === "voice") {
