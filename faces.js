@@ -81,6 +81,10 @@ window.BOX_FACES = {
     "shy": "np_shy_smile_say", "worry": "np_normal", "sad": "np_normal",
     "angry": "np_normal", "cold": "np_normal", "okfine": "np_normal",
     "cute": "np_shy_smile_say", "tease": "np_smile_say", "fun": "np_smile"}},
+  {"id": "nude", "hidden": true, "name": "", "prefix": "load/front_n/", "faces": {
+    "normal": "normal", "smile": "smile", "cold": "eye", "happy": "happy",
+    "angry": "eye", "worry": "worry", "sad": "worry_say", "shy": "okfine",
+    "okfine": "okfine", "cute": "okfine", "tease": "smile_say", "fun": "smile"}},
   ],
  "zuo": [
   {
