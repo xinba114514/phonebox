@@ -605,3 +605,12 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 .hist-row.me .h-who{color:var(--soft)}
 .hist-row .h-time{float:right;color:var(--soft);font-size:calc(var(--u)*11);opacity:.75}
 .hist-empty{color:var(--soft);font-size:calc(var(--u)*13);padding:calc(var(--u)*10) calc(var(--u)*6)}
+
+
+/* 全屏时字幕：去掉深色底框，只留带描边的字，不挡人物 */
+#stage16.photo-full #gamebox{background:transparent;border:none;box-shadow:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none;padding:0 calc(var(--u)*10) calc(var(--u)*6)}
+#stage16.photo-full #gamebox .gb-text{color:#fff;
+  text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.92),1px 1px 0 rgba(0,0,0,.65),-1px -1px 0 rgba(0,0,0,.65)}
+#stage16.photo-full #gamebox .gb-name{color:#ffd9c9;
+  text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.9)}
