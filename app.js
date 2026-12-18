@@ -1156,6 +1156,12 @@ function layout() {
     if (cBtn) cBtn.hidden = !(loc && loc.arcade);
     const bombBtn = $("#btn-bomb");
     if (bombBtn) bombBtn.hidden = !(loc && loc.arcade);
+    const studyBtn = $("#btn-study");
+    if (studyBtn) studyBtn.hidden = !(loc && loc.id === "library");
+    if (loc && loc.id === "library") {
+      loadImg("assets/study/room.webp?v=10");
+      loadImg("assets/study/notebook_close.webp?v=10");
+    }
     if (!atHome && S.inKitchen) { S.inKitchen = false; setBg(bgFor(loc)); }
     const km = $("#kitchen-menu");
     if (km && (!atHome || !S.inKitchen)) km.hidden = true;
@@ -1794,6 +1800,8 @@ function layout() {
 
   function goHome() {
     if (S.jealousyMode) { toast("他还没满意，现在走不了"); return; }
+    if (window.BOX_STUDY) window.BOX_STUDY.close();
+    if (window.BOX_BOMB) window.BOX_BOMB.close();
     stopAuto();
     const hbox = $("#history"); if (hbox) hbox.hidden = true;
     const mbox = $("#music"); if (mbox) mbox.hidden = true;
@@ -2019,6 +2027,47 @@ function layout() {
     });
   });
   $("#btn-bomb") && $("#btn-bomb").addEventListener("click", (e) => { e.stopPropagation(); openBomb(); });
+  $("#btn-study") && $("#btn-study").addEventListener("click", (e) => { e.stopPropagation(); openStudy(); });
+
+  /* ---------------- 图书馆自习 ---------------- */
+  function openStudy() {
+    const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
+    if (!window.BOX_STUDY) { toast("自习没加载出来，刷新一下"); return; }
+    window.BOX_STUDY.open({
+      charName: CHAR[who] ? CHAR[who].name : "他",
+      onCorrect: async (q) => {
+        if (S.busy) return "";
+        S.busy = true; S.lastAct = Date.now();
+        const gen = S.gen || 0;
+        try {
+          const raw = await ask("（我在图书馆做对了一道数学题：" + q.q + "　正确答案是 " + "ABCD"[q.a] + "）",
+            "她刚刚做对了一道高中数学选择题（" + q.t + "）。按你的性格夸她 / 鼓励她 1~2 句，带表情标签，每句一行。不要讲题、不要太长。最后另起一行写 <情绪>…<情绪>。");
+          const segs = parse(raw).slice(0, 3);
+          if (!segs.length) return "";
+          for (const sg of segs) {
+            if ((S.gen || 0) !== gen) break;
+            if (S.actors[sg.who]) lineFace(sg.who, sg.emo);
+            pushLine(sg.who, sg.text);
+            S.mem.log.push({ role: "them", who: sg.who, text: sg.text, t: Date.now() });
+          }
+          addAff(1);
+          saveState();
+          (async () => {
+            for (const sg of segs) {
+              if ((S.gen || 0) !== gen) break;
+              try { await speak(sg.who, sg.text, sg.emo); } catch (e) {}
+            }
+          })();
+          return segs.map(s => s.text).join(" ");
+        } catch (e) {
+          toast("没生成出来：" + (e.message || e));
+          return "";
+        } finally {
+          if ((S.gen || 0) === gen) S.busy = false;
+        }
+      },
+    });
+  }
 
   /* ---------------- 数字炸弹 ---------------- */
   function openBomb() {
@@ -2306,6 +2355,7 @@ function layout() {
   if (window.BOX_MATCH3) window.BOX_MATCH3.bind();
   if (window.BOX_CLAW) window.BOX_CLAW.bind();
   if (window.BOX_BOMB) window.BOX_BOMB.bind();
+  if (window.BOX_STUDY) window.BOX_STUDY.bind();
   layout();
   $("#voice-state").textContent = LS.get("box_voice", false) ? "开" : "关";
   $("#auto-state").textContent = LS.get("box_auto", false) ? "开" : "关";
@@ -2335,6 +2385,7 @@ function layout() {
     if (q.get("claw") === "1") setTimeout(() => { if (window.BOX_CLAW) window.BOX_CLAW.open(() => {}); }, 600);
     if (q.get("game") === "1") setTimeout(() => { if (window.BOX_MATCH3) window.BOX_MATCH3.open(() => {}); }, 600);
     if (q.get("bomb") === "1") setTimeout(() => { try { openBomb(); } catch (e) {} }, 500);
+    if (q.get("study") === "1") setTimeout(() => { try { openStudy(); } catch (e) {} }, 600);
     if (q.get("m3play") === "1") setTimeout(async () => {
       if (window.BOX_MATCH3) await window.BOX_MATCH3.debugPlay();
     }, 1400);
