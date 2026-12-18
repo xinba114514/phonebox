@@ -762,3 +762,9 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
   overflow:auto;align-items:flex-end}
 #study-bubble .study-msg{max-width:88%;align-self:flex-end;text-align:left;
   border-radius:12px 12px 4px 12px}
+
+
+.study-levels{display:flex;gap:6px}
+.st-lv{padding:6px 16px;border-radius:999px;border:1px solid rgba(255,246,230,.45);
+  background:rgba(20,14,10,.35);color:#fff6e6;font-family:inherit;font-size:13px;cursor:pointer}
+.st-lv.on{background:#fff6e6;color:#3a322c;border-color:transparent}
