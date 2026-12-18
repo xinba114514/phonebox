@@ -473,6 +473,58 @@ function layout() {
     if (b) b.classList.toggle("on", !!on);
   }
 
+  /* ---------------- 导入记忆（文本 → 大模型整理 → 写进记忆） ---------------- */
+  function openMemory() {
+    const box = $("#memory");
+    if (!box) return;
+    const st = $("#mem-status");
+    if (st) { st.hidden = true; st.textContent = ""; }
+    box.hidden = false;
+    const m = $("#menu"); if (m) m.hidden = true;
+  }
+  async function importMemory() {
+    const ta = $("#mem-text");
+    const text = ta ? String(ta.value || "").trim() : "";
+    const st = $("#mem-status");
+    if (text.length < 5) { toast("先粘贴一段文字，或选一个文本文件"); return; }
+    const keys = LS.get("box_keys", {});
+    keys.deepseek = cleanKey(keys.deepseek);
+    if (!keys.deepseek) { toast("先去设置里填 DeepSeek Key"); return; }
+    if (!S.mode) { toast("先进到某一本里，再导入记忆"); return; }
+    const btn = $("#mem-import");
+    if (btn) btn.disabled = true;
+    if (st) { st.hidden = false; st.textContent = "正在交给大模型整理…"; }
+    try {
+      const src = text.slice(0, 15000);
+      const r = await fetch("https://api.deepseek.com/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + keys.deepseek },
+        body: JSON.stringify({ model: "deepseek-chat", temperature: 0.3, max_tokens: 1200,
+          messages: [{ role: "user", content:
+            "下面是一段用户想让你（角色）长期记住的记忆 / 设定 / 回忆。请把它整理成简洁、客观的记忆条目，供角色之后在聊天中自然使用：\n" +
+            "1) 用第三人称写清楚「她」和「你（角色）」之间发生过什么、她的喜好 / 习惯 / 重要的事；\n" +
+            "2) 合并重复的信息，不猜测，不编造原文没有的内容；\n" +
+            "3) 输出 200~400 字以内的纯文本记忆条目，不要解释、不要标题、不要引号；\n" +
+            "4) 如果原文是她的第一人称回忆，请改写成客观记忆。\n\n原文：\n" + src }] }),
+      });
+      if (!r.ok) throw new Error("模型 " + r.status);
+      const jj = await r.json();
+      let s = ((jj.choices || [{}])[0].message || {}).content || "";
+      s = String(s).replace(/^["「『]|["」』]$/g, "").trim();
+      if (!s) throw new Error("模型没有返回内容");
+      S.mem = S.mem || { log: [], summary: "", visited: [] };
+      if (!S.mem.summary) S.mem.summary = "";
+      S.mem.summary = ((S.mem.summary) + "\n【她告诉你的记忆】" + s).slice(-2500);
+      saveState();
+      if (ta) ta.value = "";
+      if (st) st.textContent = "已导入（" + s.length + " 字），他会记住这些：\n" + s;
+      toast("记忆已导入");
+    } catch (e) {
+      if (st) st.textContent = "导入失败：" + (e.message || e);
+      toast("导入失败：" + (e.message || e));
+    } finally { if (btn) btn.disabled = false; }
+  }
+
   /* ---------------- 人物远近（1远 2中 3近） ---------------- */
   function applyDist() {
     const n = Math.max(1, Math.min(3, Number(S.dist) || 2));
@@ -724,7 +776,7 @@ function layout() {
       });
       const j = await r.json();
       const s = ((j.choices || [{}])[0].message || {}).content || "";
-      if (s) { S.mem.summary = ((S.mem.summary || "") + "\n" + s).slice(-1000); S.mem.log = S.mem.log.slice(-6); saveState(); }
+      if (s) { S.mem.summary = ((S.mem.summary || "") + "\n" + s).slice(-2500); S.mem.log = S.mem.log.slice(-6); saveState(); }
     } catch (e) {}
   }
 
@@ -1745,6 +1797,7 @@ function layout() {
     stopAuto();
     const hbox = $("#history"); if (hbox) hbox.hidden = true;
     const mbox = $("#music"); if (mbox) mbox.hidden = true;
+    const membox = $("#memory"); if (membox) membox.hidden = true;
     S.actors = {};
     S.subLines = [];
     $("#actors").innerHTML = "";
@@ -1917,6 +1970,23 @@ function layout() {
   $("#music-close") && $("#music-close").addEventListener("click", () => { const b = $("#music"); if (b) b.hidden = true; });
   $("#bgm-toggle") && $("#bgm-toggle").addEventListener("click", () => bgmToggle());
   $("#bgm-stop") && $("#bgm-stop").addEventListener("click", () => bgmStop());
+  $("#mem-close") && $("#mem-close").addEventListener("click", () => { const b = $("#memory"); if (b) b.hidden = true; });
+  $("#mem-pick") && $("#mem-pick").addEventListener("click", () => { const f = $("#mem-file"); if (f) f.click(); });
+  $("#mem-file") && $("#mem-file").addEventListener("change", (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (f.size > 2 * 1024 * 1024) { toast("文件太大了（最多 2MB 文本）"); return; }
+    const st = $("#mem-status"), ta = $("#mem-text");
+    if (st) { st.hidden = false; st.textContent = "读取文本中…"; }
+    (f.text ? f.text() : Promise.reject(new Error("浏览器不支持读取")))
+      .then((t) => {
+        if (ta) ta.value = String(t || "").slice(0, 15000);
+        if (st) st.textContent = "已读取 " + (ta ? ta.value.length : 0) + " 字，点「导入记忆」交给大模型整理。";
+      })
+      .catch(() => { if (st) st.textContent = "读取失败（只支持 txt / md 等纯文本文件）"; toast("读取失败"); });
+    e.target.value = "";
+  });
+  $("#mem-import") && $("#mem-import").addEventListener("click", () => importMemory());
   $("#btn-ride") && $("#btn-ride").addEventListener("click", (e) => { e.stopPropagation(); rideToggle(); });
   $("#btn-kitchen") && $("#btn-kitchen").addEventListener("click", (e) => {
     e.stopPropagation();
@@ -2056,6 +2126,7 @@ function layout() {
     else if (act === "album") { $("#menu").hidden = true; window.BOX_CAM && window.BOX_CAM.openAlbum(); }
     else if (act === "history") openHistory();
     else if (act === "music") openMusic();
+    else if (act === "memory") openMemory();
     else if (act === "home") goHome();
     else if (act === "outfit") openOutfits();
     else if (act === "voice") {
