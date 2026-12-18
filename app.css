@@ -689,3 +689,13 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 
 #bomb-result.light{background:transparent;pointer-events:none;justify-content:flex-end;padding-bottom:22px}
 #bomb-result.light .bomb-res-btns{pointer-events:auto}
+
+
+/* ---------- 导入记忆 ---------- */
+#memory{left:calc(var(--u)*330) !important;right:calc(var(--u)*330) !important;width:auto}
+#mem-text{width:100%;min-height:calc(var(--u)*120);border:1px solid rgba(190,170,140,.55);
+  border-radius:calc(var(--u)*10);background:#fffaf1;color:var(--ink);font-family:inherit;
+  font-size:calc(var(--u)*14);line-height:1.6;padding:calc(var(--u)*8) calc(var(--u)*10);
+  outline:none;resize:vertical;box-sizing:border-box}
+.mem-hint{font-size:calc(var(--u)*12);color:var(--soft);padding:0 calc(var(--u)*4) calc(var(--u)*4)}
+#mem-status{white-space:pre-wrap;word-break:break-word}
