@@ -284,6 +284,48 @@ function layout() {
     back.classList.add("on"); front.classList.remove("on");
     st.front = 1 - st.front; st.emo = emo; st.cur = src;
   }
+  /* 每说 1~2 句就换一个表情：模型给的表情不变时，从同情绪的变体里轮换 */
+  const EMO_VARIANTS = {
+    normal: ["smile", "cold", "okfine", "fun", "happy"],
+    smile: ["happy", "fun", "tease", "cute", "normal"],
+    happy: ["smile", "fun", "cute", "tease"],
+    shy: ["cute", "okfine", "smile", "happy"],
+    worry: ["sad", "okfine", "cold"],
+    sad: ["worry", "cold", "okfine"],
+    angry: ["cold", "normal", "okfine"],
+    cold: ["normal", "okfine"],
+    tease: ["fun", "smile", "happy"],
+    okfine: ["smile", "normal", "fun"],
+    cute: ["shy", "happy", "smile", "okfine"],
+    fun: ["happy", "smile", "tease"],
+    scared: ["worry", "sad", "angry"],
+  };
+  function faceForLine(who, emo) {
+    const st = S.actors[who];
+    if (!st) return emo;
+    const cur = st.showEmo || st.emo || "normal";
+    st.showRun = st.showRun || 0;
+    if (emo === cur) {
+      st.showRun++;
+      if (st.showRun >= 2) {
+        const pool = (EMO_VARIANTS[emo] || []).filter(e => e !== cur);
+        st.showRun = 0;
+        if (pool.length) {
+          st.showEmo = pool[Math.floor(Math.random() * pool.length)];
+          return st.showEmo;
+        }
+      }
+      st.showEmo = emo;
+      return emo;
+    }
+    st.showRun = 0;
+    st.showEmo = emo;
+    return emo;
+  }
+  function lineFace(who, emo) {
+    if (!S.actors[who]) return;
+    setFace(who, faceForLine(who, emo));
+  }
   function setFocus(id) {
     S.focus = id;
     Object.entries(S.actors).forEach(([k, st]) => {
@@ -653,7 +695,7 @@ function layout() {
       const segs = parse(await ask(userText, hint)).slice(0, 3);
       for (const s of segs) {
         if ((S.gen || 0) !== gen) break;           // 被打断就停
-        if (S.actors[s.who]) setFace(s.who, s.emo);
+        if (S.actors[s.who]) lineFace(s.who, s.emo);
         if (Object.keys(S.actors).length > 1) setFocus(s.who);
         pushLine(s.who, s.text);
         await speak(s.who, s.text, s.emo);
@@ -1099,7 +1141,7 @@ function layout() {
       const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
       for (const s of segs) {
         if ((S.gen || 0) !== gen) break;
-        if (S.actors[s.who]) setFace(s.who, s.emo);
+        if (S.actors[s.who]) lineFace(s.who, s.emo);
         pushLine(s.who, s.text);
         await speak(s.who, s.text, s.emo);
         S.mem.log.push({ role: "them", who: s.who, text: s.text, t: Date.now() });
@@ -1177,7 +1219,7 @@ function layout() {
         "不要客气话套话，符合你的性格。");
       const segs = parse(raw).slice(0, 3);
       for (const s of segs) {
-        if (S.actors[s.who]) setFace(s.who, s.emo);
+        if (S.actors[s.who]) lineFace(s.who, s.emo);
         pushLine(s.who, s.text);
         await speak(s.who, s.text, s.emo);
         S.mem.log.push({ role: "them", who: s.who, text: s.text, t: Date.now() });
@@ -1215,7 +1257,7 @@ function layout() {
           const segs = parse(raw).slice(0, 4);
           for (const s of segs) {
             if (!S.riding || (S.gen || 0) !== gen) break;
-            if (S.actors[s.who]) setFace(s.who, s.emo);
+            if (S.actors[s.who]) lineFace(s.who, s.emo);
             pushLine(s.who, s.text);
             await speak(s.who, s.text, s.emo);
             S.mem.log.push({ role: "them", who: s.who, text: s.text, t: Date.now() });
@@ -1274,7 +1316,7 @@ function layout() {
               "你看了看沙面，说 1~2 句，带表情标签，符合你的性格。不要问太多。");
             for (const s of parse(raw).slice(0, 3)) {
               if ((S.gen || 0) !== gen) break;
-              if (S.actors[s.who]) setFace(s.who, s.emo);
+              if (S.actors[s.who]) lineFace(s.who, s.emo);
               pushLine(s.who, s.text);
               await speak(s.who, s.text, s.emo);
               S.mem.log.push({ role: "them", who: s.who, text: s.text, t: Date.now() });
@@ -1303,7 +1345,7 @@ function layout() {
       const segs = parse(raw).slice(0, 3);
       for (const s of segs) {
         if ((S.gen || 0) !== gen) break;
-        if (S.actors[s.who]) setFace(s.who, s.emo);
+        if (S.actors[s.who]) lineFace(s.who, s.emo);
         pushLine(s.who, s.text);
         await speak(s.who, s.text, s.emo);
         S.mem.log.push({ role: "them", who: s.who, text: s.text, t: Date.now() });
@@ -1361,7 +1403,7 @@ function layout() {
       const segs = parse(raw).slice(0, 10);
       for (const s of segs) {
         if ((S.gen || 0) !== gen) break;
-        if (S.actors[s.who]) setFace(s.who, s.emo);
+        if (S.actors[s.who]) lineFace(s.who, s.emo);
         pushLine(s.who, s.text);
         await speak(s.who, s.text, s.emo);
         S.mem.log.push({ role: "them", who: s.who, text: s.text, t: Date.now() });
@@ -1441,7 +1483,7 @@ function layout() {
       const segs1 = parse(raw1).slice(0, 4);
       for (const sg of segs1) {
         if ((S.gen || 0) !== gen) break;
-        if (S.actors[sg.who]) setFace(sg.who, sg.emo);
+        if (S.actors[sg.who]) lineFace(sg.who, sg.emo);
         pushLine(sg.who, sg.text);
         await speak(sg.who, sg.text, sg.emo);
         S.mem.log.push({ role: "them", who: sg.who, text: sg.text, t: Date.now() });
@@ -1470,7 +1512,7 @@ function layout() {
       blackout(false); black = false;
       for (const sg of segs) {
         if ((S.gen || 0) !== gen || !S.jealousyMode) break;
-        if (S.actors[sg.who]) setFace(sg.who, sg.emo);
+        if (S.actors[sg.who]) lineFace(sg.who, sg.emo);
         pushLine(sg.who, sg.text);
         await speak(sg.who, sg.text, sg.emo);
         S.mem.log.push({ role: "them", who: sg.who, text: sg.text, t: Date.now() });
@@ -1509,6 +1551,7 @@ function layout() {
     S.subLines = [];
     renderSub();
     setFace(who, "normal");
+    if (S.actors[who]) { S.actors[who].showEmo = "normal"; S.actors[who].showRun = 0; }
     arriveAt(loc);
     if (first) { addAff(5); toast("第一次来「" + loc.name + "」 好感 +5"); }
     updateSandSpot();
@@ -1576,6 +1619,7 @@ function layout() {
     const emo = EMO_ROT[i % EMO_ROT.length];
     S.emoI[id] = i + 1;
     setFace(id, emo);
+    if (S.actors[id]) { S.actors[id].showEmo = emo; S.actors[id].showRun = 0; }
     // 2) 让台词配合这个表情
     const base = POKE_HINTS[Math.floor(Math.random() * POKE_HINTS.length)];
     const h = base + " 这一句必须用 <" + emo + "> 开头（现在的表情是「" + (EMO_CN[emo] || emo) + "」），表情要和台词一致。";
@@ -1608,7 +1652,7 @@ function layout() {
         const segs = parse(await ask("（谁都没说话。）",
           "你们在同一个地方，她刚没开口。按现在的场景说一句，一行。")).slice(0, 2);
         for (const s of segs) {
-          if (S.actors[s.who]) setFace(s.who, s.emo);
+          if (S.actors[s.who]) lineFace(s.who, s.emo);
           pushLine(s.who, s.text);
           S.mem.log.push({ role: "them", who: s.who, text: s.text, t: Date.now() });
           await new Promise(r => setTimeout(r, 240));
@@ -1965,7 +2009,7 @@ function layout() {
       const segs = parse(raw).slice(0, 6);
       for (const sg of segs) {
         if ((S.gen || 0) !== gen) break;
-        if (S.actors[sg.who]) setFace(sg.who, sg.emo);
+        if (S.actors[sg.who]) lineFace(sg.who, sg.emo);
         if (window.BOX_BOMB) window.BOX_BOMB.say(sg.text, "opp");
         pushLine(sg.who, sg.text);
         S.mem.log.push({ role: "them", who: sg.who, text: sg.text, t: Date.now() });
