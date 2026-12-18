@@ -2066,6 +2066,40 @@ function layout() {
           if ((S.gen || 0) === gen) S.busy = false;
         }
       },
+      onExplain: async (q, kind, pickedIdx) => {
+        const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
+        if (S.busy) return;
+        S.busy = true; S.lastAct = Date.now();
+        const gen = S.gen || 0;
+        const pickTxt = (pickedIdx >= 0 && q.o[pickedIdx]) ? ("　我选了 " + "ABCD"[pickedIdx] + ". " + q.o[pickedIdx]) : "";
+        const kindTxt = kind === "help" ? "我不会这道题，向你求助" : "我做错了这道题";
+        try {
+          const raw = await ask("（我在图书馆做这道高中数学题：" + q.q + pickTxt + "　" + kindTxt + "）",
+            "她" + kindTxt + "。请你用温柔、有耐心的语气给她讲解这道高中数学选择题（" + q.t + "）：\n" +
+            "按下面的参考解析把关键步骤讲清楚，可以分成 3~5 句，每句一行、带表情标签；语气温柔有温度，不要责怪她，不要只报答案。\n" +
+            "最后另起一行写 <情绪>…<情绪>。\n\n" +
+            "题目：" + q.q + "\n选项：" + q.o.map((o, i) => "ABCD"[i] + ". " + o).join("　") + "\n" +
+            "正确答案：" + "ABCD"[q.a] + ". " + q.o[q.a] + "\n参考解析：" + q.e);
+          const segs = parse(raw).slice(0, 6);
+          if (!segs.length) throw new Error("空回复");
+          for (const sg of segs) {
+            if ((S.gen || 0) !== gen) break;
+            if (S.actors[sg.who]) lineFace(sg.who, sg.emo);
+            pushLine(sg.who, sg.text);
+            S.mem.log.push({ role: "them", who: sg.who, text: sg.text, t: Date.now() });
+            await speak(sg.who, sg.text, sg.emo);
+            await waitGap(240);
+          }
+          saveState();
+        } catch (e) {
+          if (S.actors[who]) lineFace(who, "normal");
+          pushLine(who, q.e);
+          S.mem.log.push({ role: "them", who, text: q.e, t: Date.now() });
+          saveState();
+        } finally {
+          if ((S.gen || 0) === gen) S.busy = false;
+        }
+      },
     });
   }
 
