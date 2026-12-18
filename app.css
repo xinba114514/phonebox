@@ -755,3 +755,10 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 .study-msg .sm-name{display:block;font-size:11.5px;color:#b0664e;margin-bottom:2px}
 .study-msg.explain{background:#fff8ea;border-color:#d8b888}
 @keyframes smIn{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+
+
+/* 批注放到第二页右下角 */
+#study-bubble{margin-top:auto;align-self:stretch;display:flex;flex-direction:column;gap:8px;
+  overflow:auto;align-items:flex-end}
+#study-bubble .study-msg{max-width:88%;align-self:flex-end;text-align:left;
+  border-radius:12px 12px 4px 12px}
