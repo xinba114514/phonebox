@@ -229,6 +229,28 @@
     document.querySelectorAll("#study-opts .st-opt").forEach((b) => { b.disabled = true; });
   }
 
+  function resume() {
+    const box = $("#study"), cover = $("#study-cover"), book = $("#study-book");
+    if (!box) return;
+    box.hidden = false;
+    if (cover) cover.hidden = true;
+    if (book) book.hidden = false;
+    box.classList.add("opened");
+    renderQuestion();
+    const fb = $("#study-feedback");
+    if (fb) fb.textContent = "他刚讲完啦，再选一次吧";
+  }
+
+  async function explainAndReturn(kind, pickedIdx) {
+    if (busy) return;
+    busy = true;
+    const q = cur;
+    close();
+    try { if (opts.onExplain) await opts.onExplain(q, kind, pickedIdx); } catch (e) {}
+    busy = false;
+    resume();
+  }
+
   async function pick(i, btn) {
     if (answered || busy) return;
     if (i === cur.a) {
@@ -241,21 +263,18 @@
       setProg();
       let msg = "";
       try { msg = await (opts.onCorrect ? opts.onCorrect(cur) : ""); } catch (e) { msg = ""; }
-      if (msg) addBubble(opts.charName || "他", msg);
+      if (msg) addBubble((opts.charName || "他") + " 的批注", msg);
       busy = false;
       const nxt = $("#study-next"); if (nxt) nxt.hidden = false;
     } else {
       btn.classList.add("wrong");
-      btn.disabled = true;
-      const fb = $("#study-feedback"); if (fb) fb.textContent = "不对，再想想～ 不会的话可以点「求助」";
+      await explainAndReturn("wrong", i);       // 做错：回到场景，由他通过对话框讲解
     }
   }
 
   function help() {
-    if (answered) return;
-    const hp = $("#study-help"); if (hp) hp.disabled = true;
-    addBubble(opts.charName || "他", "这题的思路是：" + cur.e, "explain");
-    const fb = $("#study-feedback"); if (fb) fb.textContent = "他给你讲了这道题，再选一次吧";
+    if (answered || busy) return;
+    explainAndReturn("help", -1);               // 求助：回到场景，由他讲解
   }
 
   function next() {
