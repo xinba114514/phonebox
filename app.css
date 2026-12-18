@@ -699,3 +699,59 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
   outline:none;resize:vertical;box-sizing:border-box}
 .mem-hint{font-size:calc(var(--u)*12);color:var(--soft);padding:0 calc(var(--u)*4) calc(var(--u)*4)}
 #mem-status{white-space:pre-wrap;word-break:break-word}
+
+
+/* ---------- 图书馆自习 ---------- */
+#study{position:fixed;inset:0;z-index:180;background:#1a140f url(assets/study/room.webp?v=10) center/cover no-repeat;
+  display:flex;align-items:center;justify-content:center}
+#study[hidden]{display:none}
+#study::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center, rgba(20,14,10,.04), rgba(20,14,10,.55))}
+#study-cover{position:relative;z-index:2;max-height:64vh;max-width:60vw;object-fit:contain;border-radius:10px;
+  box-shadow:0 18px 50px rgba(0,0,0,.45);transition:transform .95s ease,opacity .8s ease;opacity:1}
+#study-cover.go{transform:scale(2.4);opacity:0}
+#study-book{position:relative;z-index:2;width:min(92vw,1120px);height:min(82vh,620px);display:flex;flex-direction:column;gap:8px;
+  opacity:0;transform:scale(.86);transition:transform .6s ease,opacity .6s ease}
+#study.opened #study-book{opacity:1;transform:scale(1)}
+#study-book[hidden]{display:none}
+#study-book.turn .study-spread{animation:stTurn .26s ease}
+@keyframes stTurn{from{transform:rotateY(8deg) scale(.985);opacity:.6}to{transform:none;opacity:1}}
+.study-head{display:flex;align-items:center;gap:18px;color:#fff6e6;text-shadow:0 2px 6px rgba(0,0,0,.6);
+  font-size:15px;letter-spacing:.08em;padding:0 6px}
+.study-title{font-size:17px}
+.study-prog{flex:1;opacity:.85}
+#study-close{padding:8px 18px;border:none;border-radius:999px;background:#fffaf1;color:#3a322c;
+  font-family:inherit;font-size:13px;cursor:pointer}
+.study-spread{flex:1;min-height:0;display:flex;background:#fbf4e6;border-radius:10px;
+  box-shadow:0 18px 50px rgba(0,0,0,.45);overflow:hidden;position:relative}
+.study-spread::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:18px;transform:translateX(-50%);
+  background:linear-gradient(90deg,rgba(120,96,60,0),rgba(120,96,60,.18),rgba(120,96,60,0));pointer-events:none}
+.study-left{flex:1.15;min-width:0;padding:18px 26px 14px 28px;overflow:auto;display:flex;flex-direction:column;gap:10px;
+  background:repeating-linear-gradient(#fbf4e6,#fbf4e6 34px,rgba(170,150,120,.16) 35px)}
+.study-right{flex:1;min-width:0;padding:16px 22px 14px 28px;overflow:auto;display:flex;flex-direction:column;gap:8px;
+  background:repeating-linear-gradient(#f8f0e0,#f8f0e0 30px,rgba(170,150,120,.12) 31px)}
+.st-topic{display:inline-block;align-self:flex-start;font-size:12px;color:#8a6a4a;background:rgba(198,110,88,.14);
+  border-radius:999px;padding:2px 10px}
+.st-qtext{font-size:18px;line-height:1.9;color:#2e2620;font-weight:600}
+#study-opts{display:flex;flex-direction:column;gap:8px}
+.st-opt{display:flex;align-items:flex-start;gap:6px;text-align:left;background:rgba(255,255,255,.7);
+  border:1px solid rgba(170,140,100,.4);border-radius:10px;padding:9px 12px;font-family:inherit;
+  font-size:15px;line-height:1.6;color:#2e2620;cursor:pointer;transition:background .15s,border-color .15s}
+.st-opt b{color:#b0664e}
+.st-opt:hover{background:#fff}
+.st-opt.right{background:#dff0d8;border-color:#6aa860;color:#1e5a26}
+.st-opt.wrong{background:#f7dcd7;border-color:#c66e58;color:#8a2f1c;opacity:.7}
+.study-actions{display:flex;gap:10px}
+#study-help,#study-next{padding:9px 20px;border-radius:999px;border:1px dashed rgba(176,142,84,.7);
+  background:#fff7ea;color:#5a4630;font-family:inherit;font-size:14px;cursor:pointer}
+#study-next{background:#c66e58;color:#fff8f1;border:none}
+#study-help:disabled{opacity:.5}
+#study-feedback{font-size:13.5px;color:#7a6248;min-height:18px}
+#study-next[hidden],#study-help[hidden]{display:none}
+.study-right-title{font-size:13px;color:#8a6a4a;letter-spacing:.1em}
+#study-bubble{display:flex;flex-direction:column;gap:8px;overflow:auto}
+.study-msg{background:#fffdf8;border:1px solid rgba(170,140,100,.35);border-radius:12px 12px 12px 4px;
+  padding:8px 12px;font-size:14.5px;line-height:1.65;color:#33291f;box-shadow:0 3px 8px rgba(90,60,30,.12);
+  animation:smIn .22s ease}
+.study-msg .sm-name{display:block;font-size:11.5px;color:#b0664e;margin-bottom:2px}
+.study-msg.explain{background:#fff8ea;border-color:#d8b888}
+@keyframes smIn{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
