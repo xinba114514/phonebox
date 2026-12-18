@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0c10">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=108">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=108">
-<link rel="icon" href="favicon.ico?v=108">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=108">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=109">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=109">
+<link rel="icon" href="favicon.ico?v=109">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=109">
 <title>空盒子</title>
-<link rel="stylesheet" href="app.css?v=108">
+<link rel="stylesheet" href="app.css?v=109">
 </head>
 <body>
 
@@ -36,7 +36,7 @@
     <div id="gate-msg"></div>
     <div class="gate-tip">一个口令只能在一台设备上使用一次</div>
     <div class="gate-dev">本机设备码：<b id="gate-dev-code">—</b></div>
-    <a class="dl-apk gate-dl" href="EmptyBox.apk?v=108" download>⬇ 下载安卓安装包（APK）</a>
+    <a class="dl-apk gate-dl" href="EmptyBox.apk?v=109" download>⬇ 下载安卓安装包（APK）</a>
   </div>
 </div>
 
@@ -51,7 +51,7 @@
       <div class="bgimg"></div>
       <div id="actors"></div>
       <div id="beach-spot" hidden></div>
-      <img id="shell-spot" src="assets/props/shell.png?v=108" alt="" hidden>
+      <img id="shell-spot" src="assets/props/shell.png?v=109" alt="" hidden>
       <div id="shelf" hidden></div>
       <div id="sand-tip" hidden><i>✎</i>点沙地写字</div>
       <div id="blackout"></div>
@@ -117,7 +117,7 @@
 
     <div id="map" hidden>
       <div id="map-wrap">
-        <img id="map-img" src="assets/map.png?v=108" alt="地图">
+        <img id="map-img" src="assets/map.png?v=109" alt="地图">
         <div id="map-hots"></div>
       </div>
       <button id="map-close">合上</button>
@@ -136,6 +136,7 @@
       <button data-act="album">相册</button>
       <button data-act="history">对话记录</button>
       <button data-act="music">音乐</button>
+      <button data-act="memory">导入记忆</button>
       <button data-act="settings">设置</button>
       <button data-act="reset">清空这本（记忆+好感）</button>
       <button data-act="close">收起来</button>
@@ -173,8 +174,21 @@
       <div class="row"><button id="music-close">收起来</button></div>
     </div>
 
+    <div id="memory" class="sheet" hidden>
+      <div class="sheet-title">导入记忆 · 交给大模型整理后写进角色的记忆</div>
+      <textarea id="mem-text" placeholder="把想让他记住的文字贴在这里（回忆、设定、以前聊过的事……）"></textarea>
+      <div class="mem-hint">也可以选一个 txt / md 文本文件；手机用户直接粘贴文字就行</div>
+      <div class="row">
+        <input id="mem-file" type="file" accept=".txt,.md,.text,text/plain,text/markdown" hidden>
+        <button id="mem-pick">选择文本文件</button>
+        <button id="mem-import">导入记忆</button>
+      </div>
+      <div id="mem-status" class="tts-status" hidden></div>
+      <div class="row"><button id="mem-close">收起来</button></div>
+    </div>
+
     <div id="shell-view" hidden>
-      <img class="sv-img" src="assets/props/shell.png?v=108" alt="">
+      <img class="sv-img" src="assets/props/shell.png?v=109" alt="">
       <div class="sv-title">海边捡到的贝壳</div>
       <div class="sv-btns">
         <button id="sv-give">送给 <span id="sv-who">Load</span></button>
@@ -278,15 +292,15 @@
   </div>
 </div>
 
-<script src="faces.js?v=108"></script>
-<script src="data.js?v=108"></script>
-<script src="gate.js?v=108"></script>
-<script src="sand.js?v=108"></script>
-<script src="camera.js?v=108"></script>
-<script src="food.js?v=108"></script>
-<script src="match3.js?v=108"></script>
-<script src="claw.js?v=108"></script>
-<script src="bomb.js?v=108"></script>
-<script src="app.js?v=108"></script>
+<script src="faces.js?v=109"></script>
+<script src="data.js?v=109"></script>
+<script src="gate.js?v=109"></script>
+<script src="sand.js?v=109"></script>
+<script src="camera.js?v=109"></script>
+<script src="food.js?v=109"></script>
+<script src="match3.js?v=109"></script>
+<script src="claw.js?v=109"></script>
+<script src="bomb.js?v=109"></script>
+<script src="app.js?v=109"></script>
 </body>
 </html>
