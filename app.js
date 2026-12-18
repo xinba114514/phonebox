@@ -1161,6 +1161,7 @@ function layout() {
     if (loc && loc.id === "library") {
       loadImg("assets/study/room.webp?v=10");
       loadImg("assets/study/notebook_close.webp?v=10");
+      loadImg("assets/loc/study.webp?v=10");
     }
     if (!atHome && S.inKitchen) { S.inKitchen = false; setBg(bgFor(loc)); }
     const km = $("#kitchen-menu");
@@ -1724,6 +1725,7 @@ function layout() {
 
   /* ---------------- 进入 ---------------- */
   function enter(mode) {
+    S.studyBg = false;
     const prevChar = LS.get("box_last_char", "");
     const prevAt = LS.get("box_last_char_at", 0);
     LS.set("box_last_char", mode);
@@ -1802,6 +1804,7 @@ function layout() {
     if (S.jealousyMode) { toast("他还没满意，现在走不了"); return; }
     if (window.BOX_STUDY) window.BOX_STUDY.close();
     if (window.BOX_BOMB) window.BOX_BOMB.close();
+    S.studyBg = false;
     stopAuto();
     const hbox = $("#history"); if (hbox) hbox.hidden = true;
     const mbox = $("#music"); if (mbox) mbox.hidden = true;
@@ -2033,6 +2036,8 @@ function layout() {
   function openStudy() {
     const who = Object.keys(S.actors).length > 1 ? S.focus : S.mode;
     if (!window.BOX_STUDY) { toast("自习没加载出来，刷新一下"); return; }
+    S.studyBg = true;
+    setBg("study");
     window.BOX_STUDY.open({
       charName: CHAR[who] ? CHAR[who].name : "他",
       onCorrect: async (q) => {
@@ -2098,6 +2103,13 @@ function layout() {
           saveState();
         } finally {
           if ((S.gen || 0) === gen) S.busy = false;
+        }
+      },
+      onClose: () => {
+        if (S.studyBg) {
+          S.studyBg = false;
+          const loc = LOCS.find(l => l.id === S.loc) || LOCS[0];
+          setBg(bgFor(loc));
         }
       },
     });
