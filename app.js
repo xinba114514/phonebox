@@ -266,6 +266,47 @@ function layout() {
     const o = outfits[idx]; if (!o) return Promise.resolve();
     return Promise.all(Object.values(o.faces || {}).map(f => loadImg("assets/" + o.prefix + f + ".webp?v=10")));
   }
+  let lastOutfitCmd = "";
+  function outfitByArg(who, arg) {
+    const s = String(arg || "").trim();
+    if (!s) return null;
+    const arr = F[who] || [];
+    const low = s.toLowerCase();
+    const hit = arr.find(o => String(o.id || "").toLowerCase() === low);
+    if (hit) return hit;
+    let best = null, bestLen = 0;
+    arr.forEach(o => {
+      [o.name].concat(o.keys || []).forEach(k => {
+        if (k && s.includes(k) && k.length > bestLen) { best = o; bestLen = k.length; }
+      });
+    });
+    return best;
+  }
+  function outfitMentioned(text, who) {
+    const s = String(text || "");
+    if (!s) return null;
+    const low = s.toLowerCase();
+    const arr = F[who] || [];
+    let best = null, bestLen = 0;
+    arr.forEach(o => {
+      [o.name].concat(o.keys || []).forEach(k => {
+        if (k && s.includes(k) && k.length > bestLen) { best = o; bestLen = k.length; }
+      });
+      const id = String(o.id || "").toLowerCase();
+      if (id && low.includes(id) && id.length > bestLen) { best = o; bestLen = id.length; }
+    });
+    return best;
+  }
+  async function applyOutfit(who, o) {
+    if (!o || S.jealousyMode) return false;
+    const arr = F[who] || [];
+    const i = arr.indexOf(o);
+    if (i < 0) return false;
+    LS.set("box_outfit_" + who, i);
+    await preloadOutfit(who, i);
+    if (S.actors[who]) await setFace(who, S.actors[who].emo || "normal");
+    return true;
+  }
   async function setFace(id, emo) {
     const st = S.actors[id]; if (!st) return;
     const src = faceSrc(id, emo); if (!src) return;
@@ -626,6 +667,15 @@ function layout() {
       sys += charBlock(S.mode);
       sys += "\n\n【格式】每行以 <表情> 开头（只能取：" + EMO + "），后面是台词。1~2 行，短。不要旁白、不要日语。";
     }
+    if (S.actors.load) {
+      const curO = outfitOf("load");
+      const newOs = (F.load || []).filter(o => o.keys && o.keys.length);
+      if (newOs.length) {
+        sys += "\n\n【换装】你现在穿的是「" + ((curO && curO.name) || "制服") + "」。你可以换这些新衣服（左边是中文名，右边是写指令用的英文名）：\n";
+        newOs.forEach(o => { sys += "- " + o.name + " → " + o.id + "\n"; });
+        sys += "换装规则（必须遵守）：当你想换衣服、或她提到想看你穿某套时，必须在回复最开头单独一行写 <outfit 服装名>（例如 <outfit x_blue_shirt>），再写 <表情>台词；只在台词里说“我换了”不算——没有这行指令衣服不会变。指令里用上面的英文名。没有要换衣服时不要写指令。";
+      }
+    }
     sys += "\n\n【情绪格式】每次回复的最后另起一行输出：<情绪>开心+2 生气-1 安全感+1 吃醋+2</情绪>" +
            "（数字在 -15~+15 之间，没变化就写 <情绪></情绪>；吃醋只在 Load 线有效）。" +
            "如果她提到左见或林创的好话，Load 的吃醋要增加。";
@@ -697,6 +747,11 @@ function layout() {
     const out = [];
     const EMO_RE = /^(normal|smile|happy|shy|worry|sad|angry|cold|tease|okfine|cute|fun|scared)\b[:：]?[ \t]*/i;
     let rawText = (raw || "");
+    lastOutfitCmd = "";
+    rawText = rawText
+      .replace(/<\s*outfit\s*>\s*([^<>]{1,40}?)\s*<\s*\/\s*outfit\s*>/gi, (m, a) => { if (!lastOutfitCmd) lastOutfitCmd = a.trim(); return ""; })
+      .replace(/<\s*outfit\s*[:：]?\s*([^<>]{1,40}?)\s*>/gi, (m, a) => { if (!lastOutfitCmd) lastOutfitCmd = a.trim(); return ""; })
+      .replace(/<\s*(?:换装|服装)\s*[:：]?\s*([^<>]{1,40}?)\s*>/gi, (m, a) => { if (!lastOutfitCmd) lastOutfitCmd = a.trim(); return ""; });
     let moodTxt = null;
     const mm = /<情绪>([\s\S]*?)<\/情绪>/.exec(rawText);
     if (mm) {
@@ -744,7 +799,16 @@ function layout() {
     S.busy = true; $("#send").disabled = true; S.lastAct = Date.now();
     const gen = S.gen || 0;
     try {
-      const segs = parse(await ask(userText, hint)).slice(0, 3);
+      const rawReply = await ask(userText, hint);
+      const segs = parse(rawReply).slice(0, 3);
+      if (S.actors.load) {
+        let of = lastOutfitCmd ? outfitByArg("load", lastOutfitCmd) : null;
+        if (!of) of = outfitMentioned(userText, "load");
+        if (!of) of = outfitMentioned(rawReply, "load");
+        if (of && (!outfitOf("load") || outfitOf("load").id !== of.id)) {
+          try { await applyOutfit("load", of); } catch (e) {}
+        }
+      }
       for (const s of segs) {
         if ((S.gen || 0) !== gen) break;           // 被打断就停
         if (S.actors[s.who]) lineFace(s.who, s.emo);
@@ -1694,6 +1758,12 @@ function layout() {
     addAff(1);
     mentionJealousy(text);
     comfortMood(text);
+    if (S.actors.load) {
+      const kwO = outfitMentioned(text, "load");
+      if (kwO && (!outfitOf("load") || outfitOf("load").id !== kwO.id)) {
+        try { await applyOutfit("load", kwO); } catch (e) {}
+      }
+    }
     const hint = Object.keys(S.actors).length > 1
       ? "她在对 " + CHAR[S.focus].name + " 说话，另一个人也在场。" : "";
     interrupt();                                 // 新消息优先，丢掉还没说完的旧台词
