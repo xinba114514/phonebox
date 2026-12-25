@@ -53,8 +53,6 @@
     "GV9GRRYVPTVK",
     "G9GDNF6FPPMN",
     "V6PMH9LXNMVT",
-  ,
-    "6NDQUVTDZAR2",
     "LXLPHTQ6SK69",
     "GGFQ7JHEPSAC",
     "MTQB4PSD79D4",
@@ -290,7 +288,17 @@
   }
 
   function boot() {
-    const lic = saved();
+    let lic = saved();
+
+    // 口令被移出白名单后，旧设备上的本地授权也一并失效（用于收回口令）
+    if (lic && lic.code && !ALLOWED.includes(norm(lic.code))) {
+      try {
+        localStorage.removeItem(KEY);
+        localStorage.removeItem("box_caller");
+      } catch (e) {}
+      lic = null;
+    }
+
     // 老用户还没有称呼：去记录本里按设备名补一个
     if (lic && lic.code && !localStorage.getItem("box_caller")) {
       Promise.resolve().then(ledgerRead).then((r) => {
