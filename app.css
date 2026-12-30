@@ -475,6 +475,10 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
   background:#fdf7ec;padding:calc(var(--u)*18);
   box-shadow:0 18px 44px rgba(0,0,0,.55), inset 0 0 0 1px rgba(190,170,140,.4);
   transform:rotate(-1.2deg)}
+.fv-sprite{width:min(50vh,460px);aspect-ratio:1/1;border-radius:calc(var(--u)*14);
+  background-color:#fdf7ec;background-repeat:no-repeat;background-size:600% 400%;
+  box-shadow:0 18px 44px rgba(0,0,0,.55), inset 0 0 0 1px rgba(190,170,140,.4);
+  transform:rotate(-1.2deg)}
 .fv-title{color:#f7eddd;font-size:16px;letter-spacing:.16em}
 .fv-close{padding:10px 24px;border:none;border-radius:999px;font-family:inherit;font-size:14px;
   background:#fffaf1;color:#3a322c}
@@ -489,8 +493,55 @@ html,body{height:100%;margin:0;background:#0a0c10;color:var(--ink);overflow:hidd
 #kitchen-menu{left:auto !important;right:calc(var(--u)*42) !important;width:calc(var(--u)*196);
   top:calc(var(--u)*250) !important;bottom:auto !important;max-height:52%}
 
-#buy-menu{left:auto !important;right:calc(var(--u)*42) !important;width:calc(var(--u)*236);
-  top:calc(var(--u)*250) !important;bottom:auto !important;max-height:52%}
+/* 便利店：大商品柜 */
+#buy-menu{position:fixed;inset:0;z-index:160;display:flex;align-items:center;justify-content:center;
+  padding:clamp(12px,2.4vh,26px);background:rgba(24,18,12,.72);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.cab-panel{width:min(1080px,94vw);max-height:92vh;display:flex;flex-direction:column;
+  background:#fffaf1;border:1px solid rgba(190,170,140,.6);border-radius:clamp(16px,2.4vh,26px);
+  box-shadow:0 26px 70px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.55);
+  overflow:hidden;transform:rotate(-.15deg)}
+.cab-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:clamp(12px,2vh,20px) clamp(16px,2.4vw,28px);
+  background:linear-gradient(180deg,#fffdf8,#f7efe1);border-bottom:1px solid rgba(190,170,140,.35)}
+.cab-title{font-size:clamp(18px,2.8vh,26px);font-weight:700;letter-spacing:.06em;color:#3a322c}
+.cab-sub{font-size:clamp(11px,1.5vh,13px);color:#8b7f6f;margin-top:3px;letter-spacing:.04em}
+.cab-close{padding:clamp(7px,1.2vh,10px) clamp(16px,2vw,24px);border:1px dashed rgba(176,142,84,.6);
+  border-radius:999px;background:#fffaf1;color:#3a322c;font-family:inherit;
+  font-size:clamp(12px,1.6vh,14px);cursor:pointer;flex:0 0 auto}
+.cab-close:active{background:#fff2e2}
+.cab-body{flex:1;min-height:0;overflow-y:auto;padding:clamp(10px,1.8vh,18px) clamp(14px,2.2vw,26px) clamp(16px,2.4vh,24px);
+  background:
+    repeating-linear-gradient(0deg, rgba(120,100,80,.045) 0 1px, transparent 1px 44px),
+    linear-gradient(180deg,#fffaf1,#f7eedf)}
+.cab-section + .cab-section{margin-top:clamp(12px,2vh,20px)}
+.cab-sec-title{font-size:clamp(12px,1.7vh,15px);color:#9b7a4d;letter-spacing:.2em;padding:0 2px 8px;
+  display:flex;align-items:center;gap:10px}
+.cab-sec-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(176,142,84,.45),transparent)}
+.cab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(86px,13.5vh,132px),1fr));
+  gap:clamp(8px,1.4vh,14px)}
+.cab-item{display:flex;flex-direction:column;align-items:center;gap:clamp(4px,.8vh,8px);
+  padding:clamp(7px,1.2vh,12px) clamp(6px,1vw,10px);border:1px solid rgba(190,170,140,.45);
+  border-radius:clamp(12px,1.8vh,18px);background:linear-gradient(180deg,#fffdf9,#fbf4e8);
+  color:#3a322c;cursor:pointer;font-family:inherit;box-shadow:0 6px 14px rgba(90,70,40,.08);
+  transition:transform .12s ease, box-shadow .12s ease, background .12s ease}
+.cab-item:active{transform:scale(.95);background:#fff3e2;box-shadow:0 2px 7px rgba(90,70,40,.12)}
+.cab-pic{position:relative;width:100%;aspect-ratio:1/1;border-radius:clamp(8px,1.2vh,12px);
+  background:radial-gradient(circle at 50% 45%, #fffdf7 0%, #f6eddf 100%);overflow:hidden}
+.cab-sprite{position:absolute;inset:4%;background-repeat:no-repeat;background-size:600% 400%;
+  filter:drop-shadow(0 5px 5px rgba(80,60,35,.18))}
+.cab-name{font-size:clamp(12px,1.7vh,15px);line-height:1.2;text-align:center;letter-spacing:.01em}
+@media (max-height:520px){
+  .cab-panel{max-height:94vh}
+  .cab-head{padding:8px 14px}
+  .cab-title{font-size:16px}
+  .cab-sub{display:none}
+  .cab-body{padding:8px 12px 12px}
+  .cab-sec-title{font-size:11px;padding-bottom:4px}
+  .cab-grid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px}
+  .cab-item{padding:6px 5px;gap:4px;border-radius:12px}
+  .cab-name{font-size:11px}
+}
 
 /* ---------- 电玩城消消乐 ---------- */
 #match3{position:fixed;inset:0;z-index:170;background:rgba(18,14,10,.9);
