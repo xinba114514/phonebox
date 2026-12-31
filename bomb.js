@@ -189,6 +189,7 @@
     opts = o || {};
     const box = $("#bomb");
     if (!box) return;
+    if (window.BOX_WALLET && !window.BOX_WALLET.spend(3, "电玩城·数字炸弹")) return;
     const nm = $("#bomb-pet-name");
     if (nm) nm.textContent = opts.charName || "";
     box.hidden = false;
@@ -215,7 +216,10 @@
     if (res) res.addEventListener("click", (e) => {
       const b = e.target.closest("button"); if (!b) return;
       const act = b.dataset.bact;
-      if (act === "again") { hideResult(); start(); }
+      if (act === "again") {
+        if (window.BOX_WALLET && !window.BOX_WALLET.spend(3, "电玩城·数字炸弹")) return;
+        hideResult(); start();
+      }
       else if (act === "leave-me") {
         const cb = opts.onPlayerLose; close();
         if (cb) cb();
