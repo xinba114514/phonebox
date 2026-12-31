@@ -21,6 +21,11 @@
       desc: "擦桌子、端盘子、招呼客人。连点 6 下「干活」，忙完领工资。",
       min: 15, max: 20,
     },
+    flower: {
+      title: "花店·整理花束",
+      desc: "修剪枝叶、包花束、给花浇水。连点 6 下「干活」，忙完领工资。",
+      min: 14, max: 18,
+    },
   };
 
   function rand(n) { return Math.floor(Math.random() * n); }
@@ -107,6 +112,16 @@
         border-radius:calc(var(--u)*10);backdrop-filter:blur(8px);
         box-shadow:0 calc(var(--u)*3) calc(var(--u)*10) rgba(40,30,20,.16);line-height:1.4}
       #wallet-hud b{color:var(--brass);font-size:calc(var(--u)*16);font-weight:600;font-variant-numeric:tabular-nums}
+      .hot.named{width:auto;height:auto;min-width:calc(var(--u)*72);padding:calc(var(--u)*5) calc(var(--u)*12);
+        margin:calc(var(--u)*-17) 0 0 calc(var(--u)*-36);border-radius:999px;
+        display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*5);
+        font-family:inherit;font-size:calc(var(--u)*14);color:var(--ink);
+        background:rgba(255,250,241,.94);border:1px dashed rgba(198,110,88,.65);
+        box-shadow:0 calc(var(--u)*3) calc(var(--u)*8) rgba(70,52,36,.18);white-space:nowrap}
+      .hot.named::before{content:"✿";color:#c66e58;font-size:calc(var(--u)*14)}
+      .hot.named::after{content:attr(data-label)}
+      .hot.named.locked{color:#9a8f7f;border-color:rgba(150,138,120,.5);background:rgba(243,236,224,.94)}
+      .hot.named.now{background:#fff2e2;animation:pulse 2s infinite}
       .order-wallet,.cab-wallet{font-size:calc(var(--u)*13);color:var(--soft);white-space:nowrap}
       .order-wallet{margin:calc(var(--u)*2) calc(var(--u)*8) calc(var(--u)*4);font-size:13px}
       .cab-wallet b{color:var(--brass);font-size:1.1em}
@@ -194,6 +209,7 @@
     const loc = (document.getElementById("hud-loc") || {}).textContent || "";
     if (loc.indexOf("便利店") >= 0) return "store";
     if (loc.indexOf("咖啡馆") >= 0) return "cafe";
+    if (loc.indexOf("花店") >= 0) return "flower";
     return "";
   }
   let jobBtn = null;
