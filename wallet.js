@@ -10,7 +10,7 @@
   const NEXT_SUPPORT_MIN = 2 * 3600 * 1000;
   const NEXT_SUPPORT_MAX = 5 * 3600 * 1000;
   const ASK_COOLDOWN = 60 * 60 * 1000; // 向角色要资助的冷却
-  const ASK_RE = /(资助|给点钱|给钱|打钱|转点钱|转钱|借点钱|救济|赏点|要钱|包养|零花钱不够|没钱了)/;
+  const ASK_RE = /(资助|给点钱|给钱|打钱|转点钱|转钱|借点钱|救济|赏点|要钱|包养|零花钱不够|没钱了|爆金币|爆点金币|金币|爆点|求资助|打款|给点)/;
 
   const JOB_INFO = {
     store: {
@@ -311,11 +311,13 @@
     if (who !== "zuo" && who !== "load") {
       who = Math.random() < 0.5 ? "load" : "zuo";
     }
-    const amount = randBetween(2, 6) * 5; // 10 ~ 30
+    const amount = who === "zuo"
+      ? randBetween(10, 20) * 1000   // 左见：10000 ~ 20000
+      : randBetween(8, 15) * 1000;   // Load：8000 ~ 15000
     const name = who === "zuo" ? "左见" : "Load";
     const lines = who === "zuo"
       ? ["给你转了点零花钱，拿去玩！", "刚想起来，给你转了点钱。别客气啊。", "拿着，今天心情好。"]
-      : ["拿着。买点想吃的。", "……给你转了点钱。别省着。", "不够再跟我说。"];
+      : ["拿着。买点想吃的。", "……给你转了点钱。不够再跟我说。", "不够再跟我说。"];
     const line = lines[rand(lines.length)];
     state.balance += amount;
     state.nextSupportAt = now + between(NEXT_SUPPORT_MIN, NEXT_SUPPORT_MAX);
@@ -332,13 +334,15 @@
     const name = who === "zuo" ? "左见" : "Load";
     if (now - state.lastAskAt < ASK_COOLDOWN) {
       const mins = Math.ceil((ASK_COOLDOWN - (now - state.lastAskAt)) / 60000);
-      notify(name + "：才刚给过你，省着点花。\n（" + mins + " 分钟后可以再问）", 2600);
+      notify(name + "：钱已经转给你了。\n（" + mins + " 分钟后可以再问）", 2600);
       return;
     }
-    const amount = randBetween(2, 6) * 5;
+    const amount = who === "zuo"
+      ? randBetween(10, 30) * 100    // 左见主动资助：1000 ~ 3000
+      : randBetween(5, 20) * 100;    // Load主动资助：500 ~ 2000
     const lines = who === "zuo"
-      ? ["行行行，给你转过去了。拿去买东西。", "真拿你没办法。转你了，别乱花啊。", "给你转了，下次直接说。"]
-      : ["……知道了。已经转给你了。", "拿去买点想吃的。别省。", "给你转了。不够再告诉我。"];
+      ? ["行行行，给你转过去了。这点钱不算什么，想买什么买什么。", "真拿你没办法。转你了，不够再跟我说。", "给你转了，下次直接说，别跟我客气。"]
+      : ["……知道了。已经转给你了。", "拿去买点想吃的。不够再跟我说。", "给你转了。想买什么就买什么。"];
     state.lastAskAt = now;
     state.nextSupportAt = Math.max(state.nextSupportAt || 0, now + between(NEXT_SUPPORT_MIN, NEXT_SUPPORT_MAX));
     state.balance += amount;
