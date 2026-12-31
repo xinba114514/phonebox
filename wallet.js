@@ -9,6 +9,8 @@
   const SUPPORT_MAX = 4 * 3600 * 1000;
   const NEXT_SUPPORT_MIN = 2 * 3600 * 1000;
   const NEXT_SUPPORT_MAX = 5 * 3600 * 1000;
+  const ASK_COOLDOWN = 60 * 60 * 1000; // 向角色要资助的冷却
+  const ASK_RE = /(资助|给点钱|给钱|打钱|转点钱|转钱|借点钱|救济|赏点|要钱|包养|零花钱不够|没钱了)/;
 
   const JOB_INFO = {
     store: {
@@ -37,6 +39,7 @@
     balance: START,
     nextSupportAt: 0,
     lastJobAt: 0,
+    lastAskAt: 0,
     createdAt: 0,
   };
 
@@ -49,6 +52,7 @@
       s.balance = Number.isFinite(+s.balance) ? Math.max(0, Math.floor(+s.balance)) : START;
       s.nextSupportAt = Number(s.nextSupportAt) || 0;
       s.lastJobAt = Number(s.lastJobAt) || 0;
+      s.lastAskAt = Number(s.lastAskAt) || 0;
       s.createdAt = Number(s.createdAt) || 0;
       return s;
     } catch (e) {
@@ -320,6 +324,29 @@
     notify(name + " 转来 " + fmt(amount) + "\n「" + line + "」", 4200, "good");
   }
 
+  /* ---------- 玩家主动开口要资助 ---------- */
+  function askSupport(who, text) {
+    if (!text || !ASK_RE.test(String(text))) return;
+    if (who !== "load" && who !== "zuo") return; // 只有左见和 Load 会资助
+    const now = Date.now();
+    const name = who === "zuo" ? "左见" : "Load";
+    if (now - state.lastAskAt < ASK_COOLDOWN) {
+      const mins = Math.ceil((ASK_COOLDOWN - (now - state.lastAskAt)) / 60000);
+      notify(name + "：才刚给过你，省着点花。\n（" + mins + " 分钟后可以再问）", 2600);
+      return;
+    }
+    const amount = randBetween(2, 6) * 5;
+    const lines = who === "zuo"
+      ? ["行行行，给你转过去了。拿去买东西。", "真拿你没办法。转你了，别乱花啊。", "给你转了，下次直接说。"]
+      : ["……知道了。已经转给你了。", "拿去买点想吃的。别省。", "给你转了。不够再告诉我。"];
+    state.lastAskAt = now;
+    state.nextSupportAt = Math.max(state.nextSupportAt || 0, now + between(NEXT_SUPPORT_MIN, NEXT_SUPPORT_MAX));
+    state.balance += amount;
+    save();
+    emit();
+    notify(name + " 转来 " + fmt(amount) + "\n「" + lines[rand(lines.length)] + "」", 4000, "good");
+  }
+
   function debugSupport() {
     state.nextSupportAt = Date.now();
     checkSupport();
@@ -339,6 +366,10 @@
     setTimeout(checkSupport, 1400);
     setInterval(checkSupport, 30000);
     window.addEventListener("box-wallet-changed", paintBalance);
+    window.addEventListener("box-user-said", (e) => {
+      const d = e && e.detail ? e.detail : {};
+      askSupport(d.who, d.text);
+    });
   }
 
   window.BOX_WALLET = {
