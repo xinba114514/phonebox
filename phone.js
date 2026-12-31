@@ -342,6 +342,9 @@
     input.value = "";
     state.chats[id].push({ role: "me", text, t: Date.now() });
     writeStore();
+    try {
+      window.dispatchEvent(new CustomEvent("box-user-said", { detail: { text, who: id, from: "phone" } }));
+    } catch (e) {}
     busy[id] = true;
     if (currentView === "chat" && currentChat === id) renderChat();
     try {
