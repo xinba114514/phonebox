@@ -1778,6 +1778,11 @@ function layout() {
     box.value = "";
     pushLine("me", text);
     S.mem.log.push({ role: "me", text, t: Date.now() });
+    try {
+      window.dispatchEvent(new CustomEvent("box-user-said", {
+        detail: { text, who: Object.keys(S.actors).length > 1 ? S.focus : S.mode },
+      }));
+    } catch (e) {}
     addAff(1);
     mentionJealousy(text);
     comfortMood(text);
