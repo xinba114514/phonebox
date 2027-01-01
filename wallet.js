@@ -13,6 +13,7 @@
   const NEXT_SUPPORT_MAX = 5 * 3600 * 1000;
   const ASK_COOLDOWN = 0; // 主控开口要钱不设冷却，角色无条件满足
   const ASK_RE = /(资助|给点钱|给钱|打钱|转点钱|转钱|借点钱|救济|赏点|要钱|包养|零花钱不够|没钱了|爆金币|爆点金币|金币|爆点|求资助|打款|给点)/;
+  const RELATIVE_CARD_RE = /(亲属卡|亲属卡绑定|绑定亲属卡|绑定.*亲属卡|给我.*亲属卡)/;
 
   const JOB_INFO = {
     store: {
@@ -42,6 +43,8 @@
     nextSupportAt: 0,
     lastJobAt: 0,
     lastAskAt: 0,
+    zuoCardBound: false,
+    payMethod: "wallet",
     createdAt: 0,
   };
 
@@ -55,6 +58,8 @@
       s.nextSupportAt = Number(s.nextSupportAt) || 0;
       s.lastJobAt = Number(s.lastJobAt) || 0;
       s.lastAskAt = Number(s.lastAskAt) || 0;
+      s.zuoCardBound = !!s.zuoCardBound;
+      s.payMethod = s.payMethod === "zuo" ? "zuo" : "wallet";
       s.createdAt = Number(s.createdAt) || 0;
       return s;
     } catch (e) {
@@ -86,6 +91,10 @@
   function spend(n, reason) {
     const amount = Math.max(0, Math.floor(+n || 0));
     if (!amount) return true;
+    if (state.zuoCardBound && state.payMethod === "zuo") {
+      notify("左见的亲属卡支付 " + fmt(amount) + (reason ? " · " + reason : ""), 1700, "good");
+      return true;
+    }
     if (state.balance < amount) {
       notify("零花钱不够，还差 " + fmt(amount - state.balance), 2400, "bad");
       return false;
@@ -118,6 +127,10 @@
         border-radius:calc(var(--u)*10);backdrop-filter:blur(8px);
         box-shadow:0 calc(var(--u)*3) calc(var(--u)*10) rgba(40,30,20,.16);line-height:1.4}
       #wallet-hud b{color:var(--brass);font-size:calc(var(--u)*16);font-weight:600;font-variant-numeric:tabular-nums}
+      #wallet-method{margin-left:calc(var(--u)*4);padding:calc(var(--u)*2) calc(var(--u)*8);border-radius:999px;
+        border:1px solid rgba(176,142,84,.45);background:#fff7e8;color:#8b6a3e;font-family:inherit;
+        font-size:calc(var(--u)*11);line-height:1.4;cursor:pointer;white-space:nowrap}
+      #wallet-method[hidden]{display:none}
       .hot.named{width:auto;height:auto;min-width:calc(var(--u)*72);padding:calc(var(--u)*5) calc(var(--u)*12);
         margin:calc(var(--u)*-17) 0 0 calc(var(--u)*-36);border-radius:999px;
         display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*5);
@@ -134,6 +147,20 @@
       .cab-actions{display:flex;align-items:center;gap:12px;flex:0 0 auto}
       .cab-price{font-size:11px;color:#b08e54;margin-top:2px;font-variant-numeric:tabular-nums}
       .order-price{display:inline-block;margin-left:6px;color:#b08e54;font-size:.86em;font-style:normal}
+      #zuo-bind{position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;
+        padding:16px;background:rgba(18,13,8,.78);backdrop-filter:blur(6px)}
+      .zb-panel{width:min(560px,94vw);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#fffaf0,#f6ead2);
+        border:1px solid rgba(214,176,104,.75);border-radius:22px;padding:20px;
+        box-shadow:0 28px 80px rgba(0,0,0,.6);text-align:center;color:#3a322c}
+      .zb-title{font-size:20px;font-weight:700;letter-spacing:.08em;color:#7a5a2f}
+      .zb-sub{font-size:12px;color:#9b7a4d;margin-top:4px}
+      .zb-card{display:block;width:min(360px,80vw);margin:16px auto 0;border-radius:14px;
+        box-shadow:0 16px 38px rgba(50,30,10,.45)}
+      .zb-text{font-size:14px;line-height:1.85;color:#5b4a37;margin:14px 0 4px;white-space:pre-line}
+      .zb-actions{display:flex;justify-content:center;gap:10px;margin-top:14px}
+      .zb-actions button{padding:10px 22px;border-radius:999px;border:none;font-family:inherit;font-size:14px;cursor:pointer}
+      .zb-ok{background:#b08e54;color:#fffaf1}
+      .zb-later{background:rgba(176,142,84,.14);color:#7a5a2f}
       .w-toast{position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-8px);
         z-index:400;max-width:min(520px,90vw);padding:10px 16px;border-radius:14px;
         background:rgba(255,250,241,.96);color:#3a322c;font-size:14px;line-height:1.55;
@@ -142,7 +169,7 @@
       .w-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
       .w-toast.good{border-color:rgba(127,170,120,.7)}
       .w-toast.bad{border-color:rgba(198,110,88,.75)}
-      .w-card-pop{position:fixed;left:50%;top:50%;z-index:401;display:flex;align-items:center;gap:16px;
+      .w-card-pop{position:fixed;left:50%;top:50%;z-index:10001;display:flex;align-items:center;gap:16px;
         padding:14px 18px;border-radius:18px;background:rgba(18,13,8,.94);
         border:1px solid rgba(230,190,110,.6);box-shadow:0 22px 60px rgba(0,0,0,.6);
         max-width:min(760px,94vw);opacity:0;pointer-events:none;
@@ -245,14 +272,30 @@
     if (!frame) return;
     const d = document.createElement("div");
     d.id = "wallet-hud";
-    d.innerHTML = '<span>零花钱</span><b id="wallet-amount">' + fmt(state.balance) + "</b>";
+    d.innerHTML = '<span>零花钱</span><b id="wallet-amount">' + fmt(state.balance) +
+      '</b><button id="wallet-method" type="button" hidden></button>';
     frame.appendChild(d);
+    const mb = d.querySelector("#wallet-method");
+    if (mb) mb.addEventListener("click", (e) => { e.stopPropagation(); togglePayMethod(); });
+  }
+  function togglePayMethod() {
+    if (!state.zuoCardBound) return;
+    state.payMethod = state.payMethod === "zuo" ? "wallet" : "zuo";
+    save();
+    paintBalance();
+    notify(state.payMethod === "zuo" ? "支付方式：左见的亲属卡" : "支付方式：零花钱", 1700, "good");
   }
   function paintBalance() {
     const el = document.getElementById("wallet-amount");
     if (el) el.textContent = fmt(state.balance);
     const hud = document.getElementById("wallet-hud");
     if (hud) hud.title = "零花钱：" + fmt(state.balance);
+    const mb = document.getElementById("wallet-method");
+    if (mb) {
+      mb.hidden = !state.zuoCardBound;
+      mb.textContent = state.payMethod === "zuo" ? "付：左见卡" : "付：零钱";
+      mb.title = state.payMethod === "zuo" ? "当前使用左见的亲属卡支付，点击切换为零花钱" : "当前使用零花钱支付，点击切换为左见的亲属卡";
+    }
   }
 
   /* ---------- 零工 ---------- */
@@ -359,8 +402,8 @@
       who = Math.random() < 0.5 ? "load" : "zuo";
     }
     const amount = who === "zuo"
-      ? randBetween(5, 20) * 100000   // 左见主动资助：50万 ~ 200万
-      : randBetween(5, 20) * 10000;   // Load主动资助：5万 ~ 20万
+      ? randBetween(5, 30) * 100     // 左见随机资助：500 ~ 3000
+      : randBetween(2, 15) * 100;    // Load随机资助：200 ~ 1500
     const name = who === "zuo" ? "左见" : "Load";
     const lines = who === "zuo"
       ? ["给你转了点零花钱，拿去玩！", "刚想起来，给你转了点钱。别客气啊。", "拿着，今天心情好。"]
@@ -386,8 +429,8 @@
       return;
     }
     const amount = who === "zuo"
-      ? randBetween(1, 5) * 1000000   // 左见：100万 ~ 500万
-      : randBetween(1, 3) * 100000;   // Load：10万 ~ 30万
+      ? randBetween(3, 8) * 1000      // 左见：3000 ~ 8000
+      : randBetween(2, 6) * 1000;     // Load：2000 ~ 6000
     const lines = who === "zuo"
       ? ["给你转过去了。这点钱不算什么，想买什么买什么。", "转你了，不够再跟我说。", "给你转了，想买什么就买什么，别跟我客气。"]
       : ["转给你了。想买什么就买什么。", "拿着。不够再告诉我。", "钱的事不用你操心。想买什么就买什么。"];
@@ -399,6 +442,39 @@
     emit();
     if (who === "zuo") showZuoCard(amount, line);
     else notify(name + " 转来 " + fmt(amount) + "\n「" + line + "」", 4000, "good");
+  }
+
+  /* ---------- 左见亲属卡绑定剧情 ---------- */
+  function bindZuoCard() {
+    state.zuoCardBound = true;
+    state.payMethod = "zuo";
+    save();
+    paintBalance();
+    notify("已绑定左见的亲属卡。付款时可以选择「左见卡」。", 2800, "good");
+  }
+  function showBindScene() {
+    let m = document.getElementById("zuo-bind");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "zuo-bind";
+      document.body.appendChild(m);
+    }
+    m.innerHTML =
+      '<div class="zb-panel">' +
+        '<div class="zb-title">左见 · 亲属卡</div>' +
+        '<div class="zb-sub">绑定后，付款时可以选择零花钱或左见的亲属卡</div>' +
+        '<img class="zb-card" src="' + ZUO_CARD + '" alt="左见的银行金卡">' +
+        '<div class="zb-text">左见把那张金卡推到你面前。\n' +
+          '「绑我的卡。以后想买什么，直接刷这张。」\n' +
+          '「额度？没有上限。你高兴就好。」</div>' +
+        '<div class="zb-actions">' +
+          '<button class="zb-later" type="button">再想想</button>' +
+          '<button class="zb-ok" type="button">收下并绑定</button>' +
+        '</div>' +
+      '</div>';
+    m.querySelector(".zb-later").onclick = () => { m.hidden = true; };
+    m.querySelector(".zb-ok").onclick = () => { m.hidden = true; bindZuoCard(); };
+    m.hidden = false;
   }
 
   function debugSupport() {
@@ -422,7 +498,13 @@
     window.addEventListener("box-wallet-changed", paintBalance);
     window.addEventListener("box-user-said", (e) => {
       const d = e && e.detail ? e.detail : {};
-      askSupport(d.who, d.text);
+      const text = d.text || "";
+      if (d.who === "zuo" && RELATIVE_CARD_RE.test(text)) {
+        if (state.zuoCardBound) notify("亲属卡已经绑好了，付款时选「左见卡」就行。", 2500, "good");
+        else showBindScene();
+        return;
+      }
+      askSupport(d.who, text);
     });
   }
 
