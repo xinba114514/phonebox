@@ -91,6 +91,9 @@
         padding:16px;background:rgba(20,15,10,.72);backdrop-filter:blur(5px)}
       .fl-gift-panel{width:min(520px,92vw);background:#fffaf1;border:1px solid rgba(190,170,140,.6);
         border-radius:22px;padding:20px;box-shadow:0 24px 64px rgba(0,0,0,.5);text-align:center;color:#3a322c}
+      .fl-gift-self{margin-top:10px;width:100%;padding:9px 14px;border:1px dashed rgba(176,142,84,.6);
+        border-radius:999px;background:#fffaf1;color:#7a5a2f;font-family:inherit;font-size:13px;cursor:pointer}
+      .fl-gift-self:active{transform:scale(.98);background:#fff3e2}
       .fl-gift-title{font-size:19px;font-weight:700}
       .fl-gift-sub{font-size:12px;color:#8b7f6f;margin-top:5px;line-height:1.6}
       .fl-gift-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
@@ -167,12 +170,14 @@
     }
     gift.innerHTML =
       '<div class="fl-gift-panel"><div class="fl-gift-title">把「' + f.name + '」送给谁？</div>' +
-        '<div class="fl-gift-sub">送出去以后，会摆在家里的客厅。</div>' +
+        '<div class="fl-gift-sub">送给角色会由对方收下；也可以自己留着摆在家里。</div>' +
         '<div class="fl-gift-list">' +
           Object.keys(CHARS).map((id) => '<button class="fl-gift-one" type="button" data-who="' + id + '">' +
             '<img src="' + CHARS[id].avatar + '" alt=""><span>' + CHARS[id].name + "</span></button>").join("") +
-        "</div></div>";
-    gift.querySelectorAll(".fl-gift-one").forEach((btn) => {
+        "</div>" +
+        '<button class="fl-gift-self" type="button" data-who="self">自己留着</button>' +
+      "</div>";
+    gift.querySelectorAll(".fl-gift-one, .fl-gift-self").forEach((btn) => {
       btn.onclick = () => {
         const who = btn.dataset.who;
         state.items.push({ id: f.id, name: f.name, who, at: Date.now() });
@@ -180,7 +185,10 @@
         save();
         gift.hidden = true;
         closeShop();
-        notify(CHARS[who].name + " 收下了「" + f.name + "」\n已经摆在客厅里。", 3200, "good");
+        const msg = who === "self"
+          ? "把「" + f.name + "」留在了家里。\n已经摆在客厅里。"
+          : CHARS[who].name + " 收下了「" + f.name + "」\n已经摆在客厅里。";
+        notify(msg, 3200, "good");
         renderHomeFlowers();
       };
     });
