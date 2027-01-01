@@ -4,6 +4,8 @@
 
   const KEY = "box_wallet_v1";
   const START = 100;
+  const ZUO_CARD = "assets/props/zuo_gold_card.webp?v=123";
+  const ZUO_CARD_BALANCE = "¥88,888,888";
   const JOB_COOLDOWN = 10 * 60 * 1000;
   const SUPPORT_MIN = 1.5 * 3600 * 1000;
   const SUPPORT_MAX = 4 * 3600 * 1000;
@@ -79,7 +81,7 @@
   }
   function getBalance() { return state.balance; }
   function canAfford(n) { return state.balance >= Math.max(0, Math.floor(+n || 0)); }
-  function fmt(n) { return "¥" + Math.max(0, Math.floor(+n || 0)); }
+  function fmt(n) { return "¥" + Math.max(0, Math.floor(+n || 0)).toLocaleString("en-US"); }
 
   function spend(n, reason) {
     const amount = Math.max(0, Math.floor(+n || 0));
@@ -140,6 +142,30 @@
       .w-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
       .w-toast.good{border-color:rgba(127,170,120,.7)}
       .w-toast.bad{border-color:rgba(198,110,88,.75)}
+      .w-card-pop{position:fixed;left:50%;top:50%;z-index:401;display:flex;align-items:center;gap:16px;
+        padding:14px 18px;border-radius:18px;background:rgba(18,13,8,.94);
+        border:1px solid rgba(230,190,110,.6);box-shadow:0 22px 60px rgba(0,0,0,.6);
+        max-width:min(760px,94vw);opacity:0;pointer-events:none;
+        transform:translate(-50%,-46%) scale(.94);transition:opacity .22s ease,transform .22s ease}
+      .w-card-pop.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+      .w-card-pop img{display:block;width:min(330px,42vw);border-radius:12px;
+        box-shadow:0 10px 26px rgba(0,0,0,.45);flex:0 0 auto}
+      .w-card-copy{color:#f7e7c8;min-width:0}
+      .w-card-name{font-size:13px;letter-spacing:.12em;color:#d9b56f}
+      .w-card-amount{font-size:clamp(20px,3.2vh,30px);font-weight:700;color:#ffe4a3;margin-top:4px;
+        font-variant-numeric:tabular-nums;white-space:nowrap}
+      .w-card-line{font-size:13px;line-height:1.6;color:rgba(255,245,225,.86);margin-top:8px}
+      .w-card-bal{font-size:11px;color:rgba(217,181,111,.72);margin-top:8px;letter-spacing:.04em}
+      @media (max-width:700px){
+        .w-card-pop{gap:10px;padding:10px 12px}
+        .w-card-pop img{width:min(220px,40vw)}
+        .w-card-line{font-size:12px}
+      }
+      @media (max-height:520px){
+        .w-card-pop{top:52%;padding:10px 14px;gap:10px}
+        .w-card-pop img{width:min(220px,34vw)}
+        .w-card-amount{font-size:20px}
+      }
       #btn-job{margin-top:0}
       #wallet-job{position:fixed;inset:0;z-index:185;display:flex;align-items:center;justify-content:center;
         padding:16px;background:rgba(24,18,12,.7);backdrop-filter:blur(5px)}
@@ -190,6 +216,27 @@
     el.className = "w-toast show" + (cls ? " " + cls : "");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { el.className = "w-toast" + (cls ? " " + cls : ""); }, ms || 2200);
+  }
+
+  let cardPop = null, cardTimer = null;
+  function showZuoCard(amount, line) {
+    if (!cardPop) {
+      cardPop = document.createElement("div");
+      cardPop.id = "zuo-card-pop";
+      cardPop.className = "w-card-pop";
+      document.body.appendChild(cardPop);
+    }
+    cardPop.innerHTML =
+      '<img src="' + ZUO_CARD + '" alt="左见的银行金卡">' +
+      '<div class="w-card-copy">' +
+        '<div class="w-card-name">左见 · 转账</div>' +
+        '<div class="w-card-amount">+' + fmt(amount) + "</div>" +
+        '<div class="w-card-line">「' + line + "」</div>" +
+        '<div class="w-card-bal">金卡余额 ' + ZUO_CARD_BALANCE + "</div>" +
+      "</div>";
+    cardPop.classList.add("show");
+    clearTimeout(cardTimer);
+    cardTimer = setTimeout(() => cardPop.classList.remove("show"), 4600);
   }
 
   function ensureHud() {
@@ -312,8 +359,8 @@
       who = Math.random() < 0.5 ? "load" : "zuo";
     }
     const amount = who === "zuo"
-      ? randBetween(10, 20) * 1000   // 左见：10000 ~ 20000
-      : randBetween(10, 18) * 1000;  // Load：10000 ~ 18000
+      ? randBetween(5, 20) * 100000   // 左见主动资助：50万 ~ 200万
+      : randBetween(5, 20) * 10000;   // Load主动资助：5万 ~ 20万
     const name = who === "zuo" ? "左见" : "Load";
     const lines = who === "zuo"
       ? ["给你转了点零花钱，拿去玩！", "刚想起来，给你转了点钱。别客气啊。", "拿着，今天心情好。"]
@@ -323,7 +370,8 @@
     state.nextSupportAt = now + between(NEXT_SUPPORT_MIN, NEXT_SUPPORT_MAX);
     save();
     emit();
-    notify(name + " 转来 " + fmt(amount) + "\n「" + line + "」", 4200, "good");
+    if (who === "zuo") showZuoCard(amount, line);
+    else notify(name + " 转来 " + fmt(amount) + "\n「" + line + "」", 4200, "good");
   }
 
   /* ---------- 玩家主动开口要资助 ---------- */
@@ -338,17 +386,19 @@
       return;
     }
     const amount = who === "zuo"
-      ? randBetween(10, 30) * 100    // 左见主动资助：1000 ~ 3000
-      : randBetween(5, 20) * 100;    // Load主动资助：500 ~ 2000
+      ? randBetween(1, 5) * 1000000   // 左见：100万 ~ 500万
+      : randBetween(1, 3) * 100000;   // Load：10万 ~ 30万
     const lines = who === "zuo"
       ? ["给你转过去了。这点钱不算什么，想买什么买什么。", "转你了，不够再跟我说。", "给你转了，想买什么就买什么，别跟我客气。"]
       : ["转给你了。想买什么就买什么。", "拿着。不够再告诉我。", "钱的事不用你操心。想买什么就买什么。"];
     state.lastAskAt = now;
     state.nextSupportAt = Math.max(state.nextSupportAt || 0, now + between(NEXT_SUPPORT_MIN, NEXT_SUPPORT_MAX));
+    const line = lines[rand(lines.length)];
     state.balance += amount;
     save();
     emit();
-    notify(name + " 转来 " + fmt(amount) + "\n「" + lines[rand(lines.length)] + "」", 4000, "good");
+    if (who === "zuo") showZuoCard(amount, line);
+    else notify(name + " 转来 " + fmt(amount) + "\n「" + line + "」", 4000, "good");
   }
 
   function debugSupport() {
