@@ -78,6 +78,9 @@
     },
   ];
 
+  /* 所有场景全时段开放 */
+  VENUES.forEach((v) => { v.periods = ["day", "dusk", "night"]; });
+
   const HOUR_FORCE = (() => {
     const v = Number(new URLSearchParams(location.search).get("hour"));
     return Number.isFinite(v) && v >= 0 && v <= 23 ? v : null;
@@ -89,7 +92,10 @@
     if (h >= 17 && h <= 18) return "dusk";
     return "night";
   }
-  function periodText(periods) { return periods.map((p) => PERIODS[p]).join(" / "); }
+  function periodText(periods) {
+    if (periods.length >= 3) return "全时段开放";
+    return periods.map((p) => PERIODS[p]).join(" / ");
+  }
   function charName() {
     try {
       const id = localStorage.getItem("box_last_char") || "";
