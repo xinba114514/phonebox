@@ -103,7 +103,9 @@
         font-size:13px;cursor:pointer;min-height:48px}
       .ck-pay.selected{border-color:#b08e54;background:#fff3e0;box-shadow:0 0 0 2px rgba(176,142,84,.18)}
       .ck-pay:disabled{opacity:.5;cursor:not-allowed}
-      .ck-pay img{width:48px;height:auto;border-radius:4px;box-shadow:0 2px 5px rgba(60,40,10,.3)}
+      .ck-pay img{width:48px;height:auto;border-radius:4px;box-shadow:0 2px 5px rgba(60,40,10,.3);flex:0 0 auto}
+      .ck-pay span{display:block;text-align:left;line-height:1.35}
+      .ck-pay small{display:block;font-size:10px;color:#8b7f6f;margin-top:2px}
       .ck-actions{display:flex;gap:10px;justify-content:flex-end}
       .ck-back{padding:10px 18px;border:1px dashed rgba(176,142,84,.55);border-radius:999px;
         background:#fffaf1;color:#3a322c;font-family:inherit;font-size:13px;cursor:pointer}
@@ -213,8 +215,8 @@
         "零钱支付（余额 " + W.fmt(W.getBalance()) + "）</button>" +
       (bound
         ? '<button class="ck-pay' + (checkoutMethod === "zuo" ? " selected" : "") + '" type="button" data-method="zuo">' +
-            '<img src="' + CARD_IMG + '" alt="">左见亲属卡</button>'
-        : '<button class="ck-pay" type="button" disabled>左见亲属卡（未绑定）</button>');
+            '<img src="' + CARD_IMG + '" alt=""><span>左见亲属卡<small>余额 ¥88,888,888</small></span></button>'
+        : '<button class="ck-pay" type="button" disabled><img src="' + CARD_IMG + '" alt=""><span>左见亲属卡<small>余额 ¥88,888,888 · 未绑定</small></span></button>');
     checkout.innerHTML =
       '<div class="ck-panel">' +
         '<div class="ck-head"><div><div class="ck-title">生鲜超市 · 收银台</div>' +
