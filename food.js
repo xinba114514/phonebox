@@ -200,10 +200,10 @@
     inv[id] = getCount(id) + Math.max(1, Math.floor(+n || 1));
     saveInv();
   }
-  function buyIngredient(id) {
+  async function buyIngredient(id) {
     const it = ING_MAP[id];
     if (!it) return false;
-    if (window.BOX_WALLET && !window.BOX_WALLET.spend(it.price, "生鲜超市·" + it.name)) return false;
+    if (window.BOX_WALLET && !(await window.BOX_WALLET.pay(it.price, "生鲜超市·" + it.name))) return false;
     addIngredient(id, 1);
     if (window.BOX_WALLET && window.BOX_WALLET.notify) {
       window.BOX_WALLET.notify("买了「" + it.name + "」\n已有 " + getCount(id) + " 份", 1800, "good");
@@ -225,11 +225,11 @@
     return { ok: true };
   }
 
-  function pay(key, source) {
+  async function pay(key, source) {
     const item = DISH[key];
     const price = item && item.price ? item.price : 0;
     if (!price || !window.BOX_WALLET) return true;
-    return window.BOX_WALLET.spend(price, source + "·" + item.cn);
+    return await window.BOX_WALLET.pay(price, source + "·" + item.cn);
   }
   function walletText() {
     return window.BOX_WALLET ? ("零花钱 " + window.BOX_WALLET.fmt(window.BOX_WALLET.getBalance())) : "";
@@ -296,8 +296,8 @@
       b.className = "order-row";
       b.innerHTML = '<img src="' + DISH[k].img + '" alt=""><span>' + DISH[k].cn +
         '<em class="order-price">¥' + (DISH[k].price || 0) + "</em></span>";
-      b.onclick = () => {
-        if (!pay(k, "咖啡馆")) return;
+      b.onclick = async () => {
+        if (!(await pay(k, "咖啡馆"))) return;
         box.hidden = true;
         if (onPick) onPick(k);
       };
@@ -342,10 +342,10 @@
     const close = () => { box.hidden = true; };
     box.querySelector(".cab-close").onclick = (e) => { e.stopPropagation(); close(); };
     box.querySelectorAll(".cab-item").forEach((btn) => {
-      btn.onclick = (e) => {
+      btn.onclick = async (e) => {
         e.stopPropagation();
         const k = btn.dataset.key;
-        if (!pay(k, "便利店")) return;
+        if (!(await pay(k, "便利店"))) return;
         close();
         if (onPick) onPick(k);
       };
