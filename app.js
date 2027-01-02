@@ -70,7 +70,7 @@
       bgVariants: { day: "street", evening: "street_night" } },
     { id: "store", name: "便利店", x: 1000, y: 700, bg: "store", unlock: 0 },
     { id: "flower", name: "花店", x: 1150, y: 610, bg: "flower", unlock: 0, named: true, icon: "✿" },
-    { id: "freshmart", name: "生鲜超市", x: 1240, y: 500, bg: "freshmart", unlock: 0, named: true, icon: "鲜" },
+    { id: "freshmart", name: "生鲜超市", x: 1240, y: 500, bg: "freshmart_produce", unlock: 0, named: true, icon: "鲜" },
     { id: "station", name: "车站", x: 1080, y: 430, bg: "station", unlock: 0 },
 
     { id: "river", name: "河边", x: 450, y: 650, bg: "river", unlock: 70 },
