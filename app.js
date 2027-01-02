@@ -96,17 +96,17 @@
     { id: "beach", name: "海滩", x: 210, y: 880, bg: "beach", unlock: 70,
       sand: true },
     { id: "snowpark", name: "雪山", x: 1300, y: 175, bg: "snowpark", unlock: 90 },
-    /* 山海度假村 · 只能乘机抵达，不出现在城市地图上 */
-    { id: "resort_salon", name: "迎宾黑胶与古书沙龙", bg: "resort_salon", unlock: 0, hidden: true },
-    { id: "resort_omakase", name: "Omakase 板前料理厅", bg: "resort_omakase", unlock: 0, hidden: true },
-    { id: "resort_onsen", name: "山间私汤温泉别院", bg: "resort_onsen", unlock: 0, hidden: true },
-    { id: "resort_stars", name: "山顶玻璃观星台", bg: "resort_stars", unlock: 0, hidden: true },
-    { id: "resort_gallery", name: "私人画廊", bg: "resort_gallery", unlock: 0, hidden: true },
-    { id: "resort_hall", name: "小型室内音乐厅", bg: "resort_hall", unlock: 0, hidden: true },
-    { id: "resort_perfume", name: "独立调香工坊", bg: "resort_perfume", unlock: 0, hidden: true },
-    { id: "resort_marina", name: "私人游艇码头", bg: "resort_marina", unlock: 0, hidden: true },
-    { id: "resort_equestrian", name: "马术俱乐部草场", bg: "resort_equestrian", unlock: 0, hidden: true },
-    { id: "resort_jewelry", name: "高定礼服与私人珠宝沙龙", bg: "resort_jewelry", unlock: 0, hidden: true },
+    /* 第零海岸 · 只能乘机抵达，不出现在城市地图上 */
+    { id: "resort_salon", name: "拾音书廊", bg: "resort_salon", unlock: 0, hidden: true },
+    { id: "resort_omakase", name: "潮汐之席", bg: "resort_omakase", unlock: 0, hidden: true },
+    { id: "resort_onsen", name: "雾隐汤院", bg: "resort_onsen", unlock: 0, hidden: true },
+    { id: "resort_stars", name: "观星穹顶", bg: "resort_stars", unlock: 0, hidden: true },
+    { id: "resort_gallery", name: "静默画廊", bg: "resort_gallery", unlock: 0, hidden: true },
+    { id: "resort_hall", name: "休止乐厅", bg: "resort_hall", unlock: 0, hidden: true },
+    { id: "resort_perfume", name: "调香密室", bg: "resort_perfume", unlock: 0, hidden: true },
+    { id: "resort_marina", name: "未命名港", bg: "resort_marina", unlock: 0, hidden: true },
+    { id: "resort_equestrian", name: "听风牧场", bg: "resort_equestrian", unlock: 0, hidden: true },
+    { id: "resort_jewelry", name: "鎏光工坊", bg: "resort_jewelry", unlock: 0, hidden: true },
   ];
 
 
