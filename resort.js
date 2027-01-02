@@ -127,7 +127,7 @@
     const st = document.createElement("style");
     st.id = "resort-style";
     st.textContent = `
-      #resort-flight-entry{position:absolute;right:2.5%;bottom:3%;z-index:20;padding:9px 18px;
+      #resort-flight-entry{position:absolute;right:2.5%;bottom:3%;z-index:20;pointer-events:auto;padding:9px 18px;
         border:1px solid rgba(214,180,120,.75);border-radius:999px;
         background:linear-gradient(180deg,rgba(60,48,38,.94),rgba(36,29,24,.94));color:#f6e4be;
         font-family:inherit;font-size:14px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35);white-space:nowrap}
