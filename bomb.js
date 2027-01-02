@@ -185,11 +185,11 @@
   }
 
   /* ---------- 开关 ---------- */
-  function open(o) {
+  async function open(o) {
     opts = o || {};
     const box = $("#bomb");
     if (!box) return;
-    if (window.BOX_WALLET && !window.BOX_WALLET.spend(3, "电玩城·数字炸弹")) return;
+    if (window.BOX_WALLET && !(await window.BOX_WALLET.pay(3, "电玩城·数字炸弹"))) return;
     const nm = $("#bomb-pet-name");
     if (nm) nm.textContent = opts.charName || "";
     box.hidden = false;
@@ -213,11 +213,11 @@
     const closeBtn = $("#bomb-close");
     if (closeBtn) closeBtn.addEventListener("click", () => { close(); if (opts.onClose) opts.onClose(); });
     const res = $("#bomb-result");
-    if (res) res.addEventListener("click", (e) => {
+    if (res) res.addEventListener("click", async (e) => {
       const b = e.target.closest("button"); if (!b) return;
       const act = b.dataset.bact;
       if (act === "again") {
-        if (window.BOX_WALLET && !window.BOX_WALLET.spend(3, "电玩城·数字炸弹")) return;
+        if (window.BOX_WALLET && !(await window.BOX_WALLET.pay(3, "电玩城·数字炸弹"))) return;
         hideResult(); start();
       }
       else if (act === "leave-me") {
