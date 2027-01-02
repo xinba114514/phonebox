@@ -155,12 +155,14 @@
         font-family:inherit;font-size:14px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35);white-space:nowrap}
       #resort-flight-entry:active{transform:scale(.97)}
       #resort-flight{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;
-        padding:20px;background:radial-gradient(circle at 50% 120%,#f0a777 0%,#8b6d86 40%,#2e314d 80%,#1d2037 100%);
-        font-family:inherit;color:#f8efe2;overflow:hidden}
-      #resort-flight::before{content:"";position:absolute;inset:0;
-        background:radial-gradient(ellipse at 20% 30%,rgba(255,235,200,.16),transparent 45%),
-          radial-gradient(ellipse at 80% 60%,rgba(255,200,160,.12),transparent 40%);
-        pointer-events:none}
+        padding:20px;background:#161210;font-family:inherit;color:#f8efe2;overflow:hidden}
+      .rf-bg{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat}
+      .rf-bg::after{content:"";position:absolute;inset:0;
+        background:linear-gradient(180deg,rgba(16,12,10,.2),rgba(16,12,10,.52))}
+      .rf-board{width:min(760px,94vw);background:rgba(24,20,24,.7)}
+      .rf-sub{font-size:12px;color:rgba(248,239,226,.82);margin-top:8px;letter-spacing:.06em}
+      .rf-ticket-img{display:block;width:min(650px,88vw);max-height:48vh;object-fit:contain;margin:14px auto 0;
+        filter:drop-shadow(0 18px 28px rgba(0,0,0,.45))}
       .rf-panel{position:relative;width:min(720px,94vw);background:rgba(28,24,30,.72);
         border:1px solid rgba(240,210,160,.35);border-radius:22px;padding:24px;
         box-shadow:0 30px 80px rgba(0,0,0,.5);backdrop-filter:blur(10px);text-align:center}
@@ -287,6 +289,9 @@
   }
 
   /* ---------- 飞机抵达 / 返程 ---------- */
+  const AIRPORT_BG = "assets/loc/airport_hall.webp?v=139";
+  const CABIN_BG = "assets/loc/cabin.webp?v=139";
+  const TICKET_IMG = "assets/loc/flight_ticket.webp?v=139";
   let flight = null;
   function closeFlight() { if (flight) flight.hidden = true; }
   function openFlight(direction) {
@@ -299,19 +304,21 @@
     const from = toResort ? "空城" : "第零海岸";
     const to = toResort ? "第零海岸" : "空城";
     flight.innerHTML =
-      '<div class="rf-panel">' +
-        '<div class="rf-kicker">SHANHAI PRIVATE AIR</div>' +
-        '<div class="rf-title">' + (toResort ? "乘机前往第零海岸" : "乘机返回空城") + "</div>" +
-        '<div class="rf-route"><b>' + from + '</b><span>✈</span><b>' + to + "</b></div>" +
-        '<div class="rf-ticket"><div class="rf-ticket-top"><span>登机牌 · BOARDING PASS</span><span>SH-2027</span></div>' +
-          '<div class="rf-ticket-main"><div><b>' + from + ' → ' + to + "</b><small>第零海岸专属航线</small></div>" +
-          '<div class="rf-ticket-stub">座位 1A<br>登机口 A1<br>头等舱</div></div></div>' +
-        '<div class="rf-actions"><button class="rf-cancel" type="button">先不去了</button>' +
+      '<div class="rf-bg" style="background-image:url(\'' + (toResort ? AIRPORT_BG : CABIN_BG) + '\')"></div>' +
+      '<div class="rf-panel rf-board">' +
+        '<div class="rf-kicker">' + (toResort ? "KONGCITY INTERNATIONAL AIRPORT" : "ZEROTH COAST AIR") + "</div>" +
+        '<div class="rf-title">' + (toResort ? "空城国际机场 · 等候厅" : "返程航班") + "</div>" +
+        '<div class="rf-sub">' + (toResort ? "登机口 A1 · 头等舱 · 前往第零海岸" : "第零海岸 → 空城") + "</div>" +
+        (toResort
+          ? '<img class="rf-ticket-img" src="' + TICKET_IMG + '" alt="登机牌">'
+          : '<div class="rf-route"><b>' + from + '</b><span>✈</span><b>' + to + "</b></div>") +
+        '<div class="rf-actions"><button class="rf-cancel" type="button">' + (toResort ? "先不去了" : "先不回去了") + "</button>" +
           '<button class="rf-go" type="button">' + (toResort ? "登机出发" : "登机返程") + "</button></div>" +
       "</div>";
     flight.querySelector(".rf-cancel").onclick = closeFlight;
     flight.querySelector(".rf-go").onclick = () => {
       flight.innerHTML =
+        '<div class="rf-bg" style="background-image:url(\'' + CABIN_BG + '\')"></div>' +
         '<div class="rf-panel"><div class="rf-kicker">IN FLIGHT</div>' +
         '<div class="rf-title">飞机已经起飞</div>' +
         '<div class="rf-flying">正在穿过云层，前往' + to + "……</div>" +
