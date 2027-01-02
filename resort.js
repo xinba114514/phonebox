@@ -239,7 +239,10 @@
         border-radius:18px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
       .rm-sheet-title{font-size:18px;font-weight:700;text-align:center;color:#6c4e28}
       .rm-props{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:14px}
-      .rm-prop{text-align:center;padding:10px;border:1px solid rgba(190,170,140,.4);border-radius:12px;background:#fffdf8}
+      .rm-prop{text-align:center;padding:10px;border:1px solid rgba(190,170,140,.4);border-radius:12px;background:#fffdf8;
+        font-family:inherit;color:#3a322c;cursor:pointer;transition:transform .12s ease,background .12s ease}
+      .rm-prop:hover{background:#fff3e2}
+      .rm-prop:active{transform:scale(.96)}
       .rm-prop-pic{position:relative;width:100%;aspect-ratio:1/1;margin-bottom:5px;
         background:url('${PROPS_SPRITE}') 0 0/500% 100% no-repeat}
       .rm-prop-name{font-size:12px;line-height:1.4}
@@ -248,6 +251,19 @@
       .rm-record{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;
         background:rgba(190,170,140,.12);font-size:12px;line-height:1.5}
       .rm-empty{text-align:center;color:#8b7f6f;font-size:12px;padding:24px 0}
+      #resort-prop-view{position:fixed;inset:0;z-index:2100;display:flex;align-items:center;justify-content:center;
+        padding:16px;background:rgba(12,10,8,.84);backdrop-filter:blur(7px)}
+      .rp-card{width:min(500px,92vw);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#fffaf0,#f6ead2);
+        border:1px solid rgba(214,176,104,.7);border-radius:22px;padding:20px;text-align:center;color:#3a322c;
+        box-shadow:0 28px 80px rgba(0,0,0,.6)}
+      .rp-kicker{font-size:11px;letter-spacing:.2em;color:#b08e54}
+      .rp-name{font-size:21px;font-weight:700;margin-top:4px;color:#6c4e28}
+      .rp-pic{width:min(380px,76vw);aspect-ratio:1/1;margin:14px auto 8px;background-repeat:no-repeat;
+        filter:drop-shadow(0 12px 22px rgba(80,55,25,.28))}
+      .rp-count{font-size:13px;color:#8b6a3e}
+      .rp-desc{font-size:12px;color:#8b7f6f;margin-top:6px;line-height:1.7}
+      .rp-close{display:block;margin:14px auto 0;padding:8px 22px;border-radius:999px;border:1px dashed #b08e54;
+        background:#fffaf1;color:#7a5a2f;font-family:inherit;font-size:12px;cursor:pointer}
       .rm-sheet-close{display:block;margin:14px auto 0;padding:8px 20px;border-radius:999px;border:1px dashed #b08e54;
         background:#fffaf1;color:#7a5a2f;font-family:inherit;font-size:12px;cursor:pointer}
       @media (max-height:540px){
@@ -453,8 +469,8 @@
       const keys = Object.keys(PROPS).filter((k) => (Number(state.props[k]) || 0) > 0);
       body = keys.length
         ? '<div class="rm-props">' + keys.map((k) =>
-            '<div class="rm-prop"><div class="rm-prop-pic" style="' + propStyle(k) + '"></div>' +
-            '<div class="rm-prop-name">' + PROPS[k].name + '</div><div class="rm-prop-count">×' + state.props[k] + "</div></div>"
+            '<button class="rm-prop" type="button" data-prop="' + k + '"><div class="rm-prop-pic" style="' + propStyle(k) + '"></div>' +
+            '<div class="rm-prop-name">' + PROPS[k].name + '</div><div class="rm-prop-count">×' + state.props[k] + "</div></button>"
           ).join("") + "</div>"
         : '<div class="rm-empty">还没有纪念品。完成一次场地体验就会留下专属纪念。</div>';
       sheet.innerHTML = '<div class="rm-sheet-panel"><div class="rm-sheet-title">纪念品</div>' + body +
@@ -472,6 +488,33 @@
     const close = sheet.querySelector(".rm-sheet-close");
     if (close) close.onclick = () => { sheet.hidden = true; };
     sheet.onclick = (e) => { if (e.target === sheet) sheet.hidden = true; };
+    if (kind === "props") {
+      sheet.querySelectorAll(".rm-prop").forEach((btn) => {
+        btn.onclick = (e) => { e.stopPropagation(); openPropView(btn.dataset.prop); };
+      });
+    }
+  }
+
+  let propView = null;
+  function openPropView(key) {
+    const p = PROPS[key];
+    if (!p) return;
+    if (!propView) {
+      propView = document.createElement("div");
+      propView.id = "resort-prop-view";
+      document.body.appendChild(propView);
+      propView.addEventListener("click", (e) => { if (e.target === propView) propView.hidden = true; });
+    }
+    const count = Number(state.props[key]) || 0;
+    propView.innerHTML =
+      '<div class="rp-card"><div class="rp-kicker">第零海岸 · 纪念品</div>' +
+        '<div class="rp-name">' + p.name + "</div>" +
+        '<div class="rp-pic" style="' + propStyle(key) + '"></div>' +
+        '<div class="rp-count">已收藏 ×' + count + "</div>" +
+        '<div class="rp-desc">完成对应场地体验后留下的专属纪念。</div>' +
+        '<button class="rp-close" type="button">收起</button></div>';
+    propView.querySelector(".rp-close").onclick = () => { propView.hidden = true; };
+    propView.hidden = false;
   }
 
   function init() {
