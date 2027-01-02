@@ -150,11 +150,11 @@
       "</div>";
     shop.querySelector(".fl-close").onclick = closeShop;
     shop.querySelectorAll(".fl-item").forEach((btn) => {
-      btn.onclick = (e) => {
+      btn.onclick = async (e) => {
         e.stopPropagation();
         const f = byId(btn.dataset.fid);
         if (!f) return;
-        if (window.BOX_WALLET && !window.BOX_WALLET.spend(f.price, "花店·" + f.name)) return;
+        if (window.BOX_WALLET && !(await window.BOX_WALLET.pay(f.price, "花店·" + f.name))) return;
         openGift(f);
       };
     });
