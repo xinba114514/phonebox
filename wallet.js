@@ -93,10 +93,6 @@
   function spend(n, reason) {
     const amount = Math.max(0, Math.floor(+n || 0));
     if (!amount) return true;
-    if (state.zuoCardBound && state.payMethod === "zuo") {
-      notify("左见的亲属卡支付 " + fmt(amount) + (reason ? " · " + reason : ""), 1700, "good");
-      return true;
-    }
     if (state.balance < amount) {
       notify("零花钱不够，还差 " + fmt(amount - state.balance), 2400, "bad");
       return false;
@@ -106,6 +102,81 @@
     emit();
     return true;
   }
+  /* ---------- 统一付款时选择支付方式 ---------- */
+  let payChooser = null, payResolve = null;
+  function closePayChooser(ok) {
+    if (payChooser) payChooser.hidden = true;
+    const fn = payResolve;
+    payResolve = null;
+    if (fn) fn(!!ok);
+  }
+  function canPay(method, amount, bound) {
+    return method === "zuo" ? !!bound : state.balance >= amount;
+  }
+  function pay(amount, reason) {
+    const total = Math.max(0, Math.floor(+amount || 0));
+    if (!total) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      if (payResolve) closePayChooser(false);
+      payResolve = resolve;
+      if (!payChooser) {
+        payChooser = document.createElement("div");
+        payChooser.id = "pay-chooser";
+        document.body.appendChild(payChooser);
+        payChooser.addEventListener("click", (e) => { if (e.target === payChooser) closePayChooser(false); });
+      }
+      const bound = !!state.zuoCardBound;
+      const walletOk = state.balance >= total;
+      let sel = walletOk || !bound ? "wallet" : "zuo";
+      const cardSub = "余额 " + ZUO_CARD_BALANCE + (bound ? "" : " · 未绑定");
+      payChooser.innerHTML =
+        '<div class="pc-panel">' +
+          '<div class="pc-title">选择支付方式</div>' +
+          '<div class="pc-amount">' + fmt(total) + "</div>" +
+          '<div class="pc-reason">' + (reason || "") + "</div>" +
+          '<div class="pc-list">' +
+            '<button class="pc-opt" type="button" data-method="wallet">' +
+              '<span class="pc-opt-main"><span class="pc-opt-name">零花钱</span>' +
+              '<span class="pc-opt-sub">余额 ' + fmt(state.balance) + (walletOk ? "" : " · 余额不足") + "</span></span>" +
+            "</button>" +
+            '<button class="pc-opt" type="button" data-method="zuo"' + (bound ? "" : " disabled") + ">" +
+              '<img class="pc-card-icon" src="' + ZUO_CARD + '" alt="左见的金卡">' +
+              '<span class="pc-opt-main"><span class="pc-opt-name">左见的亲属卡</span>' +
+              '<span class="pc-opt-sub">' + cardSub + "</span></span>" +
+            "</button>" +
+          "</div>" +
+          '<div class="pc-actions"><button class="pc-cancel" type="button">取消</button>' +
+            '<button class="pc-confirm" type="button">确认支付</button></div>' +
+        "</div>";
+      const walletOpt = payChooser.querySelector('[data-method="wallet"]');
+      const zuoOpt = payChooser.querySelector('[data-method="zuo"]');
+      if (walletOpt) walletOpt.disabled = !walletOk;
+      if (zuoOpt && !bound) zuoOpt.disabled = true;
+      const confirm = payChooser.querySelector(".pc-confirm");
+      const opts = payChooser.querySelectorAll(".pc-opt");
+      function refresh() {
+        opts.forEach((o) => o.classList.toggle("selected", o.dataset.method === sel));
+        if (confirm) confirm.disabled = !canPay(sel, total, bound);
+      }
+      opts.forEach((o) => {
+        o.onclick = () => {
+          if (o.disabled) return;
+          sel = o.dataset.method;
+          refresh();
+        };
+      });
+      refresh();
+      payChooser.querySelector(".pc-cancel").onclick = () => closePayChooser(false);
+      if (confirm) confirm.onclick = () => {
+        if (!canPay(sel, total, bound)) return;
+        payResolve = null;
+        if (payChooser) payChooser.hidden = true;
+        resolve(payWith(sel, total, reason));
+      };
+      payChooser.hidden = false;
+    });
+  }
+
   /* 收银台显式选择的支付方式：wallet=零钱，zuo=左见亲属卡 */
   function payWith(method, n, reason) {
     const amount = Math.max(0, Math.floor(+n || 0));
@@ -172,6 +243,33 @@
       .cab-actions{display:flex;align-items:center;gap:12px;flex:0 0 auto}
       .cab-price{font-size:11px;color:#b08e54;margin-top:2px;font-variant-numeric:tabular-nums}
       .order-price{display:inline-block;margin-left:6px;color:#b08e54;font-size:.86em;font-style:normal}
+      #pay-chooser{position:fixed;inset:0;z-index:10004;display:flex;align-items:center;justify-content:center;
+        padding:16px;background:rgba(18,13,8,.76);backdrop-filter:blur(6px)}
+      .pc-panel{width:min(500px,92vw);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#fffaf0,#f6ead2);
+        border:1px solid rgba(214,176,104,.7);border-radius:22px;padding:20px;
+        box-shadow:0 28px 80px rgba(0,0,0,.6);color:#3a322c}
+      .pc-title{font-size:19px;font-weight:700;letter-spacing:.05em;text-align:center;color:#6c4e28}
+      .pc-amount{text-align:center;font-size:26px;font-weight:700;color:#a57c42;margin-top:8px;font-variant-numeric:tabular-nums}
+      .pc-reason{text-align:center;font-size:12px;color:#8b7f6f;margin-top:4px;line-height:1.6}
+      .pc-list{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+      .pc-opt{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;text-align:left;
+        border:1px solid rgba(190,170,140,.5);border-radius:14px;background:#fffdf8;color:#3a322c;
+        font-family:inherit;font-size:13px;cursor:pointer}
+      .pc-opt.selected{border-color:#b08e54;background:#fff3e0;box-shadow:0 0 0 2px rgba(176,142,84,.16)}
+      .pc-opt:disabled{opacity:.5;cursor:not-allowed}
+      .pc-opt-main{flex:1;min-width:0}
+      .pc-opt-name{display:block;font-size:14px;font-weight:600}
+      .pc-opt-sub{display:block;font-size:11px;color:#8b7f6f;margin-top:2px}
+      .pc-card-icon{width:64px;height:auto;border-radius:5px;box-shadow:0 3px 8px rgba(60,40,10,.35);flex:0 0 auto}
+      .pc-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+      .pc-actions button{padding:9px 20px;border-radius:999px;font-family:inherit;font-size:13px;cursor:pointer}
+      .pc-cancel{border:1px dashed rgba(176,142,84,.6);background:#fffaf1;color:#7a5a2f}
+      .pc-confirm{border:none;background:#b08e54;color:#fffaf1}
+      .pc-confirm:disabled{opacity:.45;cursor:not-allowed}
+      @media (max-height:520px){
+        .pc-panel{padding:14px}.pc-title{font-size:16px}.pc-amount{font-size:22px}
+        .pc-opt{padding:7px 9px}.pc-card-icon{width:50px}
+      }
       #zuo-bind{position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;
         padding:16px;background:rgba(18,13,8,.78);backdrop-filter:blur(6px)}
       .zb-panel{width:min(560px,94vw);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#fffaf0,#f6ead2);
@@ -297,11 +395,8 @@
     if (!frame) return;
     const d = document.createElement("div");
     d.id = "wallet-hud";
-    d.innerHTML = '<span>零花钱</span><b id="wallet-amount">' + fmt(state.balance) +
-      '</b><button id="wallet-method" type="button" hidden></button>';
+    d.innerHTML = '<span>零花钱</span><b id="wallet-amount">' + fmt(state.balance) + "</b>";
     frame.appendChild(d);
-    const mb = d.querySelector("#wallet-method");
-    if (mb) mb.addEventListener("click", (e) => { e.stopPropagation(); togglePayMethod(); });
   }
   function togglePayMethod() {
     if (!state.zuoCardBound) return;
@@ -315,14 +410,6 @@
     if (el) el.textContent = fmt(state.balance);
     const hud = document.getElementById("wallet-hud");
     if (hud) hud.title = "零花钱：" + fmt(state.balance);
-    const mb = document.getElementById("wallet-method");
-    if (mb) {
-      mb.hidden = !state.zuoCardBound;
-      mb.innerHTML = state.payMethod === "zuo"
-        ? '<img class="wm-card" src="' + ZUO_CARD + '" alt="">付：左见亲属卡'
-        : "付：零钱";
-      mb.title = state.payMethod === "zuo" ? "当前使用左见的亲属卡支付，点击切换为零花钱" : "当前使用零花钱支付，点击切换为左见的亲属卡";
-    }
   }
 
   /* ---------- 零工 ---------- */
@@ -555,7 +642,7 @@
   }
 
   window.BOX_WALLET = {
-    getBalance, canAfford, spend, payWith, earn, fmt,
+    getBalance, canAfford, spend, pay, payWith, earn, fmt,
     notify, checkSupport, debugSupport, debugSet,
     get state() { return { ...state }; },
   };
