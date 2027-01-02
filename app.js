@@ -1283,7 +1283,7 @@ function layout() {
     S.inKitchen = true;
     setBg("kitchen");
     const km = $("#kitchen-menu");
-    if (km) km.hidden = false;
+    if (km) km.hidden = true;
     updateServiceBtns();
   }
 
