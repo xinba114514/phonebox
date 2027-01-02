@@ -128,7 +128,6 @@
       const bound = !!state.zuoCardBound;
       const walletOk = state.balance >= total;
       let sel = walletOk || !bound ? "wallet" : "zuo";
-      const cardSub = "余额 " + ZUO_CARD_BALANCE + (bound ? "" : " · 未绑定");
       payChooser.innerHTML =
         '<div class="pc-panel">' +
           '<div class="pc-title">选择支付方式</div>' +
@@ -137,12 +136,14 @@
           '<div class="pc-list">' +
             '<button class="pc-opt" type="button" data-method="wallet">' +
               '<span class="pc-opt-main"><span class="pc-opt-name">零花钱</span>' +
-              '<span class="pc-opt-sub">余额 ' + fmt(state.balance) + (walletOk ? "" : " · 余额不足") + "</span></span>" +
+              '<span class="pc-opt-sub">余额 <b class="pc-balance">' + fmt(state.balance) + "</b>" +
+              (walletOk ? "" : ' <em class="pc-warn">余额不足</em>') + "</span></span>" +
             "</button>" +
             '<button class="pc-opt" type="button" data-method="zuo"' + (bound ? "" : " disabled") + ">" +
               '<img class="pc-card-icon" src="' + ZUO_CARD + '" alt="左见的金卡">' +
               '<span class="pc-opt-main"><span class="pc-opt-name">左见的亲属卡</span>' +
-              '<span class="pc-opt-sub">' + cardSub + "</span></span>" +
+              '<span class="pc-opt-sub">余额 <b class="pc-balance pc-balance-card">' + ZUO_CARD_BALANCE + "</b>" +
+              (bound ? "" : ' <em class="pc-warn">未绑定</em>') + "</span></span>" +
             "</button>" +
           "</div>" +
           '<div class="pc-actions"><button class="pc-cancel" type="button">取消</button>' +
@@ -252,15 +253,18 @@
       .pc-amount{text-align:center;font-size:26px;font-weight:700;color:#a57c42;margin-top:8px;font-variant-numeric:tabular-nums}
       .pc-reason{text-align:center;font-size:12px;color:#8b7f6f;margin-top:4px;line-height:1.6}
       .pc-list{display:flex;flex-direction:column;gap:9px;margin-top:14px}
-      .pc-opt{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;text-align:left;
+      .pc-opt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;
         border:1px solid rgba(190,170,140,.5);border-radius:14px;background:#fffdf8;color:#3a322c;
         font-family:inherit;font-size:13px;cursor:pointer}
       .pc-opt.selected{border-color:#b08e54;background:#fff3e0;box-shadow:0 0 0 2px rgba(176,142,84,.16)}
       .pc-opt:disabled{opacity:.5;cursor:not-allowed}
       .pc-opt-main{flex:1;min-width:0}
-      .pc-opt-name{display:block;font-size:14px;font-weight:600}
-      .pc-opt-sub{display:block;font-size:11px;color:#8b7f6f;margin-top:2px}
-      .pc-card-icon{width:64px;height:auto;border-radius:5px;box-shadow:0 3px 8px rgba(60,40,10,.35);flex:0 0 auto}
+      .pc-opt-name{display:block;font-size:15px;font-weight:600}
+      .pc-opt-sub{display:block;font-size:13px;color:#7a6a57;margin-top:4px;line-height:1.35}
+      .pc-balance{color:#8b5f2f;font-size:18px;font-weight:700;margin-left:2px;font-variant-numeric:tabular-nums}
+      .pc-balance-card{color:#9b6a2b;font-size:19px}
+      .pc-warn{font-style:normal;font-size:11px;color:#b06a4a;margin-left:4px}
+      .pc-card-icon{width:76px;height:auto;border-radius:6px;box-shadow:0 3px 8px rgba(60,40,10,.35);flex:0 0 auto}
       .pc-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
       .pc-actions button{padding:9px 20px;border-radius:999px;font-family:inherit;font-size:13px;cursor:pointer}
       .pc-cancel{border:1px dashed rgba(176,142,84,.6);background:#fffaf1;color:#7a5a2f}
@@ -268,7 +272,8 @@
       .pc-confirm:disabled{opacity:.45;cursor:not-allowed}
       @media (max-height:520px){
         .pc-panel{padding:14px}.pc-title{font-size:16px}.pc-amount{font-size:22px}
-        .pc-opt{padding:7px 9px}.pc-card-icon{width:50px}
+        .pc-opt{padding:8px 10px}.pc-card-icon{width:58px}.pc-opt-sub{font-size:12px}
+        .pc-balance{font-size:16px}.pc-balance-card{font-size:17px}
       }
       #zuo-bind{position:fixed;inset:0;z-index:10002;display:flex;align-items:center;justify-content:center;
         padding:16px;background:rgba(18,13,8,.78);backdrop-filter:blur(6px)}
