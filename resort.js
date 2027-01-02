@@ -28,52 +28,52 @@
   const VENUES = [
     {
       id: "marina", name: "未命名港", loc: "resort_marina", layer: "coast", x: 34, y: 84,
-      periods: ["dusk"], price: 20000, prop: null, chars: ["左见"],
+      periods: ["dusk"], price: 288888, prop: null, chars: ["左见"],
       desc: "日落私人航线，游艇只为你一个人开。",
     },
     {
       id: "equestrian", name: "听风牧场", loc: "resort_equestrian", layer: "coast", x: 76, y: 81,
-      periods: ["day"], price: 3000, prop: null, chars: ["林创"],
+      periods: ["day"], price: 28888, prop: null, chars: ["林创"],
       desc: "白天的草场与马术体验，风很轻。",
     },
     {
       id: "salon", name: "拾音书廊", loc: "resort_salon", layer: "coast", x: 21, y: 55,
-      periods: ["day", "dusk", "night"], price: 0, prop: "vinyl", chars: ["左见"],
+      periods: ["day", "dusk", "night"], price: 2888, prop: "vinyl", chars: ["左见"],
       desc: "入住接待、黑胶试听与古书阅读，随时可以来。",
     },
     {
       id: "omakase", name: "潮汐之席", loc: "resort_omakase", layer: "mid", x: 43, y: 47,
-      periods: ["dusk"], price: 8000, prop: "wine", chars: ["左见"],
+      periods: ["dusk"], price: 88888, prop: "wine", chars: ["左见"],
       desc: "黄昏时分的六到八席私密板前料理。",
     },
     {
       id: "gallery", name: "静默画廊", loc: "resort_gallery", layer: "mid", x: 63, y: 46,
-      periods: ["day", "night"], price: 5000, prop: null, chars: ["Load", "林创"],
+      periods: ["day", "night"], price: 58888, prop: null, chars: ["Load", "林创"],
       desc: "白天看常规展，夜晚是只对她开放的闭馆夜展。",
     },
     {
       id: "hall", name: "休止乐厅", loc: "resort_hall", layer: "mid", x: 78, y: 55,
-      periods: ["night"], price: 6000, prop: "vinyl", chars: ["左见"],
+      periods: ["night"], price: 68888, prop: "vinyl", chars: ["左见"],
       desc: "包场包厢里的私人音乐会。",
     },
     {
       id: "perfume", name: "调香密室", loc: "resort_perfume", layer: "mid", x: 74, y: 62,
-      periods: ["day"], price: 4000, prop: "perfume", chars: ["林创"],
+      periods: ["day"], price: 48888, prop: "perfume", chars: ["林创"],
       desc: "一对一调香定制，留下专属的香气编号。",
     },
     {
       id: "jewelry", name: "鎏光工坊", loc: "resort_jewelry", layer: "mid", x: 87, y: 60,
-      periods: ["day"], price: 12000, prop: "watch", chars: ["Load"],
+      periods: ["day"], price: 128888, prop: "watch", chars: ["Load"],
       desc: "高定礼服、孤品珠宝与限量时计鉴赏。",
     },
     {
       id: "onsen", name: "雾隐汤院", loc: "resort_onsen", layer: "peak", x: 18, y: 39,
-      periods: ["night"], price: 15000, prop: "tea", chars: ["Load"],
+      periods: ["night"], price: 158888, prop: "tea", chars: ["Load"],
       desc: "山间的私汤别院，过夜留宿与深夜谈心。",
     },
     {
       id: "stars", name: "观星穹顶", loc: "resort_stars", layer: "peak", x: 31, y: 20,
-      periods: ["night"], price: 18000, prop: null, chars: ["Load"],
+      periods: ["night"], price: 188888, prop: null, chars: ["Load"],
       desc: "整夜包场的观星穹顶，压轴星夜。",
     },
   ];
