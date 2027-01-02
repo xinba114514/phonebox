@@ -1,4 +1,4 @@
-/* 空盒子 · 山海度假村（独立模块） */
+/* 空盒子 · 第零海岸（独立模块） */
 (() => {
   "use strict";
 
@@ -7,11 +7,11 @@
   const PROPS_SPRITE = "assets/loc/resort_props.webp?v=132";
 
   const PROPS = {
-    perfume: { name: "定制香水瓶", col: 0 },
-    watch: { name: "手工机械腕表", col: 1 },
-    tea: { name: "日式茶具组", col: 2 },
-    wine: { name: "陈年红酒与高脚杯", col: 3 },
-    vinyl: { name: "黑胶唱片", col: 4 },
+    perfume: { name: "编号私香", col: 0 },
+    watch: { name: "停滞之钟", col: 1 },
+    tea: { name: "雾庭茶器", col: 2 },
+    wine: { name: "暮色陈酿", col: 3 },
+    vinyl: { name: "深夜原声", col: 4 },
   };
 
   const LAYERS = {
@@ -27,54 +27,54 @@
 
   const VENUES = [
     {
-      id: "marina", name: "私人游艇码头", loc: "resort_marina", layer: "coast", x: 34, y: 84,
+      id: "marina", name: "未命名港", loc: "resort_marina", layer: "coast", x: 34, y: 84,
       periods: ["dusk"], price: 20000, prop: null, chars: ["左见"],
       desc: "日落私人航线，游艇只为你一个人开。",
     },
     {
-      id: "equestrian", name: "马术俱乐部草场", loc: "resort_equestrian", layer: "coast", x: 76, y: 81,
+      id: "equestrian", name: "听风牧场", loc: "resort_equestrian", layer: "coast", x: 76, y: 81,
       periods: ["day"], price: 3000, prop: null, chars: ["林创"],
       desc: "白天的草场与马术体验，风很轻。",
     },
     {
-      id: "salon", name: "迎宾黑胶与古书沙龙", loc: "resort_salon", layer: "coast", x: 21, y: 55,
+      id: "salon", name: "拾音书廊", loc: "resort_salon", layer: "coast", x: 21, y: 55,
       periods: ["day", "dusk", "night"], price: 0, prop: "vinyl", chars: ["左见"],
       desc: "入住接待、黑胶试听与古书阅读，随时可以来。",
     },
     {
-      id: "omakase", name: "预约制 Omakase 板前料理厅", loc: "resort_omakase", layer: "mid", x: 43, y: 47,
+      id: "omakase", name: "潮汐之席", loc: "resort_omakase", layer: "mid", x: 43, y: 47,
       periods: ["dusk"], price: 8000, prop: "wine", chars: ["左见"],
       desc: "黄昏时分的六到八席私密板前料理。",
     },
     {
-      id: "gallery", name: "私人画廊闭馆夜展", loc: "resort_gallery", layer: "mid", x: 63, y: 46,
+      id: "gallery", name: "静默画廊", loc: "resort_gallery", layer: "mid", x: 63, y: 46,
       periods: ["day", "night"], price: 5000, prop: null, chars: ["Load", "林创"],
       desc: "白天看常规展，夜晚是只对她开放的闭馆夜展。",
     },
     {
-      id: "hall", name: "小型室内音乐厅", loc: "resort_hall", layer: "mid", x: 78, y: 55,
+      id: "hall", name: "休止乐厅", loc: "resort_hall", layer: "mid", x: 78, y: 55,
       periods: ["night"], price: 6000, prop: "vinyl", chars: ["左见"],
       desc: "包场包厢里的私人音乐会。",
     },
     {
-      id: "perfume", name: "独立调香工坊", loc: "resort_perfume", layer: "mid", x: 74, y: 62,
+      id: "perfume", name: "调香密室", loc: "resort_perfume", layer: "mid", x: 74, y: 62,
       periods: ["day"], price: 4000, prop: "perfume", chars: ["林创"],
       desc: "一对一调香定制，留下专属的香气编号。",
     },
     {
-      id: "jewelry", name: "高定礼服与私人珠宝沙龙", loc: "resort_jewelry", layer: "mid", x: 87, y: 60,
+      id: "jewelry", name: "鎏光工坊", loc: "resort_jewelry", layer: "mid", x: 87, y: 60,
       periods: ["day"], price: 12000, prop: "watch", chars: ["Load"],
-      desc: "高定礼服、孤品珠宝与限量机械腕表鉴赏。",
+      desc: "高定礼服、孤品珠宝与限量时计鉴赏。",
     },
     {
-      id: "onsen", name: "山间私汤温泉别院", loc: "resort_onsen", layer: "peak", x: 18, y: 39,
+      id: "onsen", name: "雾隐汤院", loc: "resort_onsen", layer: "peak", x: 18, y: 39,
       periods: ["night"], price: 15000, prop: "tea", chars: ["Load"],
       desc: "山间的私汤别院，过夜留宿与深夜谈心。",
     },
     {
-      id: "stars", name: "山顶玻璃观星台", loc: "resort_stars", layer: "peak", x: 31, y: 20,
+      id: "stars", name: "观星穹顶", loc: "resort_stars", layer: "peak", x: 31, y: 20,
       periods: ["night"], price: 18000, prop: null, chars: ["Load"],
-      desc: "整夜包场的玻璃观星台，压轴星夜。",
+      desc: "整夜包场的观星穹顶，压轴星夜。",
     },
   ];
 
@@ -102,12 +102,28 @@
     return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
   }
 
+  const LEGACY_NAMES = {
+    "迎宾黑胶与古书沙龙": "拾音书廊",
+    "预约制 Omakase 板前料理厅": "潮汐之席",
+    "Omakase 板前料理厅": "潮汐之席",
+    "山间私汤温泉别院": "雾隐汤院",
+    "山顶玻璃观星台": "观星穹顶",
+    "私人画廊闭馆夜展": "静默画廊",
+    "私人画廊": "静默画廊",
+    "小型室内音乐厅": "休止乐厅",
+    "独立调香工坊": "调香密室",
+    "私人游艇码头": "未命名港",
+    "马术俱乐部草场": "听风牧场",
+    "高定礼服与私人珠宝沙龙": "鎏光工坊",
+  };
   function readState() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY) || "null");
       const out = {
         inResort: !!(s && s.inResort),
-        visits: s && Array.isArray(s.visits) ? s.visits.slice(-100) : [],
+        visits: s && Array.isArray(s.visits)
+          ? s.visits.slice(-100).map((it) => ({ ...it, name: LEGACY_NAMES[it.name] || it.name }))
+          : [],
         props: s && s.props && typeof s.props === "object" ? s.props : {},
       };
       return out;
@@ -258,15 +274,15 @@
       document.body.appendChild(flight);
     }
     const toResort = direction !== "back";
-    const from = toResort ? "空城" : "山海度假村";
-    const to = toResort ? "山海度假村" : "空城";
+    const from = toResort ? "空城" : "第零海岸";
+    const to = toResort ? "第零海岸" : "空城";
     flight.innerHTML =
       '<div class="rf-panel">' +
         '<div class="rf-kicker">SHANHAI PRIVATE AIR</div>' +
-        '<div class="rf-title">' + (toResort ? "乘机前往山海度假村" : "乘机返回空城") + "</div>" +
+        '<div class="rf-title">' + (toResort ? "乘机前往第零海岸" : "乘机返回空城") + "</div>" +
         '<div class="rf-route"><b>' + from + '</b><span>✈</span><b>' + to + "</b></div>" +
         '<div class="rf-ticket"><div class="rf-ticket-top"><span>登机牌 · BOARDING PASS</span><span>SH-2027</span></div>' +
-          '<div class="rf-ticket-main"><div><b>' + from + ' → ' + to + "</b><small>山海度假村专属航线</small></div>" +
+          '<div class="rf-ticket-main"><div><b>' + from + ' → ' + to + "</b><small>第零海岸专属航线</small></div>" +
           '<div class="rf-ticket-stub">座位 1A<br>登机口 A1<br>头等舱</div></div></div>' +
         '<div class="rf-actions"><button class="rf-cancel" type="button">先不去了</button>' +
           '<button class="rf-go" type="button">' + (toResort ? "登机出发" : "登机返程") + "</button></div>" +
@@ -293,7 +309,7 @@
     const cmap = document.getElementById("map");
     if (cmap) cmap.hidden = true;
     if (window.BOX_RESORT_GO) window.BOX_RESORT_GO("resort_salon");
-    window.BOX_WALLET && window.BOX_WALLET.notify("飞机已降落 · 欢迎来到山海度假村", 2600, "good");
+    window.BOX_WALLET && window.BOX_WALLET.notify("飞机已降落 · 欢迎来到第零海岸", 2600, "good");
     setTimeout(() => openResortMap(), 260);
   }
   function returnToCity() {
@@ -312,7 +328,7 @@
     const b = document.createElement("button");
     b.id = "resort-flight-entry";
     b.type = "button";
-    b.textContent = "✈ 乘机前往山海度假村";
+    b.textContent = "✈ 乘机前往第零海岸";
     b.onclick = (e) => { e.stopPropagation(); openFlight("to"); };
     box.appendChild(b);
   }
@@ -375,7 +391,7 @@
     }
     rmapEl.innerHTML =
       '<div class="rm-map">' +
-        '<div class="rm-head"><div><div class="rm-title">山海度假村</div>' +
+        '<div class="rm-head"><div><div class="rm-title">第零海岸</div>' +
           '<div class="rm-sub">' + LAYERS.coast + " · " + LAYERS.mid + " · " + LAYERS.peak + " · 现在" + PERIODS[periodNow()] + "</div></div>" +
           '<div class="rm-tools"><button class="rm-btn" type="button" data-act="props">纪念品</button>' +
           '<button class="rm-btn" type="button" data-act="records">来访记录</button>' +
@@ -393,7 +409,7 @@
       if (!v || !isOpenNow(v) || !canAccess(v)) return;
       if (v.price > 0) {
         if (!window.BOX_WALLET) return;
-        const ok = await window.BOX_WALLET.pay(v.price, "山海度假村·" + v.name);
+        const ok = await window.BOX_WALLET.pay(v.price, "第零海岸·" + v.name);
         if (!ok) return;
       }
       recordVisit(v);
@@ -418,7 +434,7 @@
     if (state.visits.length > 100) state.visits = state.visits.slice(-100);
     save();
     if (prop && window.BOX_WALLET) {
-      window.BOX_WALLET.notify("已留下纪念：" + PROPS[prop].name + "\n已收进度假村纪念品。", 2800, "good");
+      window.BOX_WALLET.notify("已留下纪念：" + PROPS[prop].name + "\n已收进第零海岸纪念品。", 2800, "good");
     }
   }
 
