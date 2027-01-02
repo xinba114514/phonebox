@@ -141,7 +141,7 @@
         font-family:inherit;font-size:calc(var(--u)*14);color:var(--ink);
         background:rgba(255,250,241,.94);border:1px dashed rgba(198,110,88,.65);
         box-shadow:0 calc(var(--u)*3) calc(var(--u)*8) rgba(70,52,36,.18);white-space:nowrap}
-      .hot.named::before{content:"✿";color:#c66e58;font-size:calc(var(--u)*14)}
+      .hot.named::before{content:attr(data-icon);color:#c66e58;font-size:calc(var(--u)*14)}
       .hot.named::after{content:attr(data-label)}
       .hot.named.locked{color:#9a8f7f;border-color:rgba(150,138,120,.5);background:rgba(243,236,224,.94)}
       .hot.named.now{background:#fff2e2;animation:pulse 2s infinite}
