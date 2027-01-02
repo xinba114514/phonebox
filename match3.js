@@ -225,8 +225,8 @@
                           : ("得分 " + score + " / " + GOAL);
       const again = document.createElement("button");
       again.textContent = "再来一局";
-      again.onclick = () => {
-        if (window.BOX_WALLET && !window.BOX_WALLET.spend(5, "电玩城·消消乐")) return;
+      again.onclick = async () => {
+        if (window.BOX_WALLET && !(await window.BOX_WALLET.pay(5, "电玩城·消消乐"))) return;
         res.hidden = true; start();
       };
       const quit = document.createElement("button");
@@ -244,11 +244,11 @@
     newBoard(); paint(); updateHud(); startTimer();
   }
 
-  function open(cb) {
+  async function open(cb) {
     onFinish = cb;
     const box = $("#match3");
     if (!box) return;
-    if (window.BOX_WALLET && !window.BOX_WALLET.spend(5, "电玩城·消消乐")) return;
+    if (window.BOX_WALLET && !(await window.BOX_WALLET.pay(5, "电玩城·消消乐"))) return;
     box.hidden = false;
     start();
   }
