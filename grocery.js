@@ -98,14 +98,15 @@
       .ck-total b{font-size:22px;color:#8b5f2f;font-variant-numeric:tabular-nums}
       .ck-pay-title{font-size:13px;color:#7a6a57;margin-bottom:7px}
       .ck-pay-list{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
-      .ck-pay{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border-radius:12px;
+      .ck-pay{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 14px;border-radius:12px;
         border:1px solid rgba(190,170,140,.5);background:#fffdf8;color:#3a322c;font-family:inherit;
-        font-size:13px;cursor:pointer;min-height:48px}
+        font-size:14px;cursor:pointer;min-height:58px}
       .ck-pay.selected{border-color:#b08e54;background:#fff3e0;box-shadow:0 0 0 2px rgba(176,142,84,.18)}
       .ck-pay:disabled{opacity:.5;cursor:not-allowed}
-      .ck-pay img{width:48px;height:auto;border-radius:4px;box-shadow:0 2px 5px rgba(60,40,10,.3);flex:0 0 auto}
+      .ck-pay img{width:58px;height:auto;border-radius:5px;box-shadow:0 2px 5px rgba(60,40,10,.3);flex:0 0 auto}
       .ck-pay span{display:block;text-align:left;line-height:1.35}
-      .ck-pay small{display:block;font-size:10px;color:#8b7f6f;margin-top:2px}
+      .ck-pay small{display:block;font-size:13px;color:#7a6a57;margin-top:3px}
+      .ck-pay small b{font-size:16px;color:#8b5f2f;font-weight:700;font-variant-numeric:tabular-nums}
       .ck-actions{display:flex;gap:10px;justify-content:flex-end}
       .ck-back{padding:10px 18px;border:1px dashed rgba(176,142,84,.55);border-radius:999px;
         background:#fffaf1;color:#3a322c;font-family:inherit;font-size:13px;cursor:pointer}
@@ -212,11 +213,11 @@
     const total = cartTotal();
     const payOpts =
       '<button class="ck-pay' + (checkoutMethod === "wallet" ? " selected" : "") + '" type="button" data-method="wallet">' +
-        "零钱支付（余额 " + W.fmt(W.getBalance()) + "）</button>" +
+        '<span>零钱支付<small>余额 <b>' + W.fmt(W.getBalance()) + "</b></small></span></button>" +
       (bound
         ? '<button class="ck-pay' + (checkoutMethod === "zuo" ? " selected" : "") + '" type="button" data-method="zuo">' +
-            '<img src="' + CARD_IMG + '" alt=""><span>左见亲属卡<small>余额 ¥88,888,888</small></span></button>'
-        : '<button class="ck-pay" type="button" disabled><img src="' + CARD_IMG + '" alt=""><span>左见亲属卡<small>余额 ¥88,888,888 · 未绑定</small></span></button>');
+            '<img src="' + CARD_IMG + '" alt=""><span>左见亲属卡<small>余额 <b>¥88,888,888</b></small></span></button>'
+        : '<button class="ck-pay" type="button" disabled><img src="' + CARD_IMG + '" alt=""><span>左见亲属卡<small>余额 <b>¥88,888,888</b> · 未绑定</small></span></button>');
     checkout.innerHTML =
       '<div class="ck-panel">' +
         '<div class="ck-head"><div><div class="ck-title">生鲜超市 · 收银台</div>' +
