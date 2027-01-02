@@ -69,7 +69,8 @@
     { id: "street", name: "小巷", x: 800, y: 585, bg: "street", unlock: 0,
       bgVariants: { day: "street", evening: "street_night" } },
     { id: "store", name: "便利店", x: 1000, y: 700, bg: "store", unlock: 0 },
-    { id: "flower", name: "花店", x: 1150, y: 610, bg: "flower", unlock: 0, named: true },
+    { id: "flower", name: "花店", x: 1150, y: 610, bg: "flower", unlock: 0, named: true, icon: "✿" },
+    { id: "freshmart", name: "生鲜超市", x: 1240, y: 500, bg: "freshmart", unlock: 0, named: true, icon: "鲜" },
     { id: "station", name: "车站", x: 1080, y: 430, bg: "station", unlock: 0 },
 
     { id: "river", name: "河边", x: 450, y: 650, bg: "river", unlock: 70 },
@@ -1298,6 +1299,15 @@ function layout() {
   async function serveDish(key) {
     const info = DISH_HINT[key];
     if (!info) return;
+    if (window.BOX_FOOD && typeof window.BOX_FOOD.tryCook === "function") {
+      const res = window.BOX_FOOD.tryCook(key);
+      if (!res.ok) {
+        const msg = "食材不够，还差：" + (res.missing || []).join("、");
+        if (window.BOX_WALLET && window.BOX_WALLET.notify) window.BOX_WALLET.notify(msg, 3200, "bad");
+        else toast(msg);
+        return;
+      }
+    }
     if (window.BOX_FOOD) window.BOX_FOOD.show(key);
     if (S.busy) return;
     S.busy = true; S.lastAct = Date.now();
@@ -1737,6 +1747,7 @@ function layout() {
       const locked = S.aff < l.unlock;
       const b = el("button", "hot" + (locked ? " locked" : "") + (l.id === S.loc ? " now" : "") + (l.named ? " named" : ""));
       if (l.named) b.dataset.label = l.name;
+      if (l.named) b.dataset.icon = l.icon || "✿";
       b.style.left = (l.x / 1600 * 100) + "%";
       b.style.top = (l.y / 1000 * 100) + "%";
       b.onclick = () => showMapInfo(l, locked);
