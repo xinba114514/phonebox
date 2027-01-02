@@ -1296,15 +1296,54 @@ function layout() {
     updateServiceBtns();
   }
 
+  function showMissingDishDialog(key, missing) {
+    if (!document.getElementById("missing-dish-style")) {
+      const st = document.createElement("style");
+      st.id = "missing-dish-style";
+      st.textContent =
+        "#missing-dish{position:fixed;inset:0;z-index:10003;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(18,13,8,.72);backdrop-filter:blur(5px)}" +
+        ".md-panel{width:min(460px,92vw);background:#fffaf1;border:1px solid rgba(190,170,140,.6);border-radius:20px;padding:22px;box-shadow:0 24px 64px rgba(0,0,0,.5);text-align:center;color:#3a322c}" +
+        ".md-title{font-size:19px;font-weight:700;letter-spacing:.04em}" +
+        ".md-text{font-size:13px;line-height:1.8;color:#7a6a57;margin-top:10px}" +
+        ".md-text b{color:#b06a4a}" +
+        ".md-btns{display:flex;justify-content:center;gap:10px;margin-top:18px}" +
+        ".md-btns button{padding:9px 18px;border-radius:999px;font-family:inherit;font-size:13px;cursor:pointer}" +
+        ".md-later{border:1px dashed rgba(176,142,84,.6);background:#fffaf1;color:#7a5a2f}" +
+        ".md-go{border:none;background:#b08e54;color:#fffaf1}";
+      document.head.appendChild(st);
+    }
+    let dlg = document.getElementById("missing-dish");
+    if (!dlg) {
+      dlg = document.createElement("div");
+      dlg.id = "missing-dish";
+      document.body.appendChild(dlg);
+    }
+    const name = (DISH_HINT[key] && DISH_HINT[key][0]) || "这道菜";
+    dlg.innerHTML =
+      '<div class="md-panel"><div class="md-title">食材不够</div>' +
+      '<div class="md-text">做「' + name + "」还差：<br><b>" + (missing || []).join("、") + "</b></div>" +
+      '<div class="md-btns"><button class="md-later" type="button">算了</button>' +
+      '<button class="md-go" type="button">去生鲜超市购买</button></div></div>';
+    dlg.querySelector(".md-later").onclick = () => { dlg.hidden = true; };
+    dlg.querySelector(".md-go").onclick = () => {
+      dlg.hidden = true;
+      goTo("freshmart");
+      if (S.loc === "freshmart") {
+        setTimeout(() => {
+          if (window.BOX_GROCERY && window.BOX_GROCERY.open) window.BOX_GROCERY.open();
+        }, 450);
+      }
+    };
+    dlg.hidden = false;
+  }
+
   async function serveDish(key) {
     const info = DISH_HINT[key];
     if (!info) return;
     if (window.BOX_FOOD && typeof window.BOX_FOOD.tryCook === "function") {
       const res = window.BOX_FOOD.tryCook(key);
       if (!res.ok) {
-        const msg = "食材不够，还差：" + (res.missing || []).join("、");
-        if (window.BOX_WALLET && window.BOX_WALLET.notify) window.BOX_WALLET.notify(msg, 3200, "bad");
-        else toast(msg);
+        showMissingDishDialog(key, res.missing || []);
         return;
       }
     }
