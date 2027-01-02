@@ -96,6 +96,17 @@
     { id: "beach", name: "海滩", x: 210, y: 880, bg: "beach", unlock: 70,
       sand: true },
     { id: "snowpark", name: "雪山", x: 1300, y: 175, bg: "snowpark", unlock: 90 },
+    /* 山海度假村 · 只能乘机抵达，不出现在城市地图上 */
+    { id: "resort_salon", name: "迎宾黑胶与古书沙龙", bg: "resort_salon", unlock: 0, hidden: true },
+    { id: "resort_omakase", name: "Omakase 板前料理厅", bg: "resort_omakase", unlock: 0, hidden: true },
+    { id: "resort_onsen", name: "山间私汤温泉别院", bg: "resort_onsen", unlock: 0, hidden: true },
+    { id: "resort_stars", name: "山顶玻璃观星台", bg: "resort_stars", unlock: 0, hidden: true },
+    { id: "resort_gallery", name: "私人画廊", bg: "resort_gallery", unlock: 0, hidden: true },
+    { id: "resort_hall", name: "小型室内音乐厅", bg: "resort_hall", unlock: 0, hidden: true },
+    { id: "resort_perfume", name: "独立调香工坊", bg: "resort_perfume", unlock: 0, hidden: true },
+    { id: "resort_marina", name: "私人游艇码头", bg: "resort_marina", unlock: 0, hidden: true },
+    { id: "resort_equestrian", name: "马术俱乐部草场", bg: "resort_equestrian", unlock: 0, hidden: true },
+    { id: "resort_jewelry", name: "高定礼服与私人珠宝沙龙", bg: "resort_jewelry", unlock: 0, hidden: true },
   ];
 
 
@@ -1777,12 +1788,19 @@ function layout() {
     updateServiceBtns();
     saveState();
   }
+  window.BOX_RESORT_GO = goTo;
+  window.BOX_CURRENT_LOC = () => S.loc;
 
   /* ---------------- 地图 ---------------- */
   function openMap() {
     if (S.jealousyMode) { toast("他还没满意，现在不能出去"); return; }
+    if (window.BOX_RESORT && window.BOX_RESORT.isActive && window.BOX_RESORT.isActive()) {
+      window.BOX_RESORT.openMap();
+      return;
+    }
     const box = $("#map-hots"); box.innerHTML = "";
     LOCS.forEach(l => {
+      if (l.hidden) return;
       const locked = S.aff < l.unlock;
       const b = el("button", "hot" + (locked ? " locked" : "") + (l.id === S.loc ? " now" : "") + (l.named ? " named" : ""));
       if (l.named) b.dataset.label = l.name;
@@ -1792,6 +1810,7 @@ function layout() {
       b.onclick = () => showMapInfo(l, locked);
       box.appendChild(b);
     });
+    if (window.BOX_RESORT && window.BOX_RESORT.injectMapEntry) window.BOX_RESORT.injectMapEntry(box);
     $("#map").hidden = false; $("#map-info").hidden = true;
   }
   function showMapInfo(loc, locked) {
