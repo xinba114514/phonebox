@@ -106,6 +106,27 @@
     emit();
     return true;
   }
+  /* 收银台显式选择的支付方式：wallet=零钱，zuo=左见亲属卡 */
+  function payWith(method, n, reason) {
+    const amount = Math.max(0, Math.floor(+n || 0));
+    if (!amount) return true;
+    if (method === "zuo") {
+      if (!state.zuoCardBound) {
+        notify("左见的亲属卡还没有绑定，先用零钱吧。", 2400, "bad");
+        return false;
+      }
+      notify("左见的亲属卡支付 " + fmt(amount) + (reason ? " · " + reason : ""), 1700, "good");
+      return true;
+    }
+    if (state.balance < amount) {
+      notify("零花钱不够，还差 " + fmt(amount - state.balance), 2400, "bad");
+      return false;
+    }
+    state.balance -= amount;
+    save();
+    emit();
+    return true;
+  }
 
   function earn(n, reason, silent) {
     const amount = Math.max(0, Math.floor(+n || 0));
@@ -534,7 +555,7 @@
   }
 
   window.BOX_WALLET = {
-    getBalance, canAfford, spend, earn, fmt,
+    getBalance, canAfford, spend, payWith, earn, fmt,
     notify, checkSupport, debugSupport, debugSet,
     get state() { return { ...state }; },
   };
