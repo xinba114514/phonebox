@@ -130,7 +130,7 @@
 
   async function drop() {
     if (busy || !running) return;
-    if (window.BOX_WALLET && !window.BOX_WALLET.spend(5, "电玩城·抓娃娃")) return;
+    if (window.BOX_WALLET && !(await window.BOX_WALLET.pay(5, "电玩城·抓娃娃"))) return;
     busy = true;
     const arm = $("#claw-arm");
     try {
