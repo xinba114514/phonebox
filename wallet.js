@@ -12,7 +12,7 @@
   const NEXT_SUPPORT_MIN = 2 * 3600 * 1000;
   const NEXT_SUPPORT_MAX = 5 * 3600 * 1000;
   const ASK_COOLDOWN = 0; // 主控开口要钱不设冷却，角色无条件满足
-  const ASK_RE = /(资助|给点钱|给钱|打钱|转点钱|转钱|借点钱|救济|赏点|要钱|包养|零花钱不够|没钱了|爆金币|爆点金币|金币|爆点|求资助|打款|给点)/;
+  const ASK_RE = /(资助|赞助|支援|救济|救救|给点|给些|给钱|给我.*钱|给.*钱|转.*钱|打.*钱|打款|转账|发.*红包|给.*红包|红包|零花|生活费|饭钱|钱不够|不够花|没钱|缺钱|手头.*紧|吃土|穷死|穷|要钱|求.*钱|借.*钱|借点|还钱|养我|包养|请我|帮我买|买.*给我|给我买|付钱|付款|刷卡|刷我的卡|转点|打点|发点|要.*钱|没.*钱|缺.*钱|爆金币|爆点金币|金币|爆点|v我|V我|支援|求资助|给.*零花|零花.*不够|转我|打给我|给我转|给我打)/i;
   const RELATIVE_CARD_RE = /(亲属卡|亲属卡绑定|绑定亲属卡|绑定.*亲属卡|给我.*亲属卡)/;
 
   const JOB_INFO = {
@@ -404,16 +404,20 @@
     if (now < state.nextSupportAt) return;
     let who = "load";
     try { who = localStorage.getItem("box_last_char") || ""; } catch (e) {}
-    if (who !== "zuo" && who !== "load") {
-      who = Math.random() < 0.5 ? "load" : "zuo";
+    if (who !== "zuo" && who !== "load" && who !== "lc") {
+      who = ["load", "zuo", "lc"][rand(3)];
     }
     const amount = who === "zuo"
       ? randBetween(5, 30) * 100     // 左见随机资助：500 ~ 3000
-      : randBetween(2, 15) * 100;    // Load随机资助：200 ~ 1500
-    const name = who === "zuo" ? "左见" : "Load";
+      : who === "lc"
+        ? randBetween(3, 20) * 100   // 林创随机资助：300 ~ 2000
+        : randBetween(2, 15) * 100;  // Load随机资助：200 ~ 1500
+    const name = who === "zuo" ? "左见" : who === "lc" ? "林创" : "Load";
     const lines = who === "zuo"
       ? ["给你转了点零花钱，拿去玩！", "刚想起来，给你转了点钱。别客气啊。", "拿着，今天心情好。"]
-      : ["拿去，想买什么就买什么。", "给你转了点钱。不够再跟我说。", "拿着，想买什么就买什么。"];
+      : who === "lc"
+        ? ["给你转了点钱。想买什么就买什么。", "拿着，不够再跟我说。", "钱的事不用你操心。"]
+        : ["拿去，想买什么就买什么。", "给你转了点钱。不够再跟我说。", "拿着，想买什么就买什么。"];
     const line = lines[rand(lines.length)];
     state.balance += amount;
     state.nextSupportAt = now + between(NEXT_SUPPORT_MIN, NEXT_SUPPORT_MAX);
@@ -426,9 +430,9 @@
   /* ---------- 玩家主动开口要资助 ---------- */
   function askSupport(who, text) {
     if (!text || !ASK_RE.test(String(text))) return;
-    if (who !== "load" && who !== "zuo") return; // 只有左见和 Load 会资助
+    if (who !== "load" && who !== "zuo" && who !== "lc") return; // 三个人都会资助
     const now = Date.now();
-    const name = who === "zuo" ? "左见" : "Load";
+    const name = who === "zuo" ? "左见" : who === "lc" ? "林创" : "Load";
     if (now - state.lastAskAt < ASK_COOLDOWN) {
       const mins = Math.ceil((ASK_COOLDOWN - (now - state.lastAskAt)) / 60000);
       notify(name + "：钱已经转给你了。\n（" + mins + " 分钟后可以再问）", 2600);
@@ -436,10 +440,14 @@
     }
     const amount = who === "zuo"
       ? randBetween(3, 8) * 1000      // 左见：3000 ~ 8000
-      : randBetween(2, 6) * 1000;     // Load：2000 ~ 6000
+      : who === "lc"
+        ? randBetween(2, 5) * 1000    // 林创：2000 ~ 5000
+        : randBetween(2, 6) * 1000;   // Load：2000 ~ 6000
     const lines = who === "zuo"
       ? ["给你转过去了。这点钱不算什么，想买什么买什么。", "转你了，不够再跟我说。", "给你转了，想买什么就买什么，别跟我客气。"]
-      : ["转给你了。想买什么就买什么。", "拿着。不够再告诉我。", "钱的事不用你操心。想买什么就买什么。"];
+      : who === "lc"
+        ? ["给你转过去了。想买什么就买什么。", "拿着。不够再跟我说。", "转给你了，别跟我客气。"]
+        : ["转给你了。想买什么就买什么。", "拿着。不够再告诉我。", "钱的事不用你操心。想买什么就买什么。"];
     state.lastAskAt = now;
     state.nextSupportAt = Math.max(state.nextSupportAt || 0, now + between(NEXT_SUPPORT_MIN, NEXT_SUPPORT_MAX));
     const line = lines[rand(lines.length)];
